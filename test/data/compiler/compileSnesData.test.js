@@ -154,10 +154,10 @@ describe("compileSnesData - collision bitmap (v2 M13, real user-found bug)", () 
     });
     const blob = out.stats.sceneBlobs[0];
     // header(8) + parallax(6) + playerHit(6), then the ceil(w*h/8) bitmap,
-    // the music preload byte and the has_col_dir flag + table (this scene
-    // paints a lone COLLISION_TOP tile, so there is one).
+    // the two music preload bytes and the has_col_dir flag + table (this
+    // scene paints a lone COLLISION_TOP tile, so there is one).
     const colLen = Math.ceil((w * h) / 8);
-    expect(blob.length).toBe(20 + colLen + 1 + 1 + w * h);
+    expect(blob.length).toBe(20 + colLen + 2 + 1 + w * h);
     const colByte = blob[20];
     // bit i set <=> tile i was solid in the flat 1-bit bitmap. Any nonzero
     // flag byte counts as solid here - the real directional distinction
@@ -181,7 +181,7 @@ describe("compileSnesData - collision bitmap (v2 M13, real user-found bug)", () 
     // (not COLLISION_ALL) is exactly the case that makes colDirBytes a
     // real table instead of just the [0] flag - Update_Platform's own
     // directional/ladder data, independent of the flat bitmap above.
-    const dirStart = 20 + colLen + 1;
+    const dirStart = 20 + colLen + 2;
     expect(blob[dirStart]).toBe(1); // has_col_dir
     const dir = blob.slice(dirStart + 1, dirStart + 1 + w * h);
     expect(dir[0]).toBe(COLLISION_ALL);
@@ -695,9 +695,10 @@ describe("compileSnesData - MUSIC_PLAY preload hoist (v4, 'Space Battle' fix)", 
     ],
   });
 
-  // The scene blob ends with the music preload byte and the has_col_dir flag
-  // (these scenes paint no collision tiles)
-  const musicPreloadByte = (blob) => blob[blob.length - 2];
+  // The scene blob ends with the music preload byte, its loop flag and the
+  // has_col_dir flag (these scenes paint no collision tiles)
+  const musicPreloadByte = (blob) => blob[blob.length - 3];
+  const musicLoopByte = (blob) => blob[blob.length - 2];
   const anyScriptHasMusicOpcode = (out) =>
     out.stats.scriptBytes.some((bytes) => bytes.includes(MUSIC_OPCODE));
 
@@ -717,6 +718,28 @@ describe("compileSnesData - MUSIC_PLAY preload hoist (v4, 'Space Battle' fix)", 
     const blob = out.stats.sceneBlobs[0];
     expect(musicPreloadByte(blob)).toBe(1); // track-b is index 1
     expect(anyScriptHasMusicOpcode(out)).toBe(false);
+  });
+
+  test.each([
+    [{ loop: true }, 1],
+    [{ loop: false }, 0],
+    [{}, 1],
+  ])("a hoisted MUSIC_PLAY keeps its Loop box (%j)", async (args, expected) => {
+    const project = baseProject([
+      {
+        id: "e1",
+        command: "EVENT_MUSIC_PLAY",
+        args: { musicId: TRACK_A_ID, ...args },
+      },
+      { id: "e2", command: "EVENT_END" },
+    ]);
+    const out = await compileSnesData(project, {
+      projectRoot: PROJECT_DIR,
+      warnings: () => {},
+    });
+    const blob = out.stats.sceneBlobs[0];
+    expect(musicPreloadByte(blob)).toBe(0);
+    expect(musicLoopByte(blob)).toBe(expected);
   });
 
   test("MUSIC_PLAY after a conditional (IF_TRUE) does not hoist - compiles normally", async () => {

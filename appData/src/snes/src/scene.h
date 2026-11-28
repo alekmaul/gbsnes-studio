@@ -59,7 +59,8 @@ void ScenePlayerSetSheet(u8 slot);
  * compileSnesData.js's own hoistSceneMusicPreload comment for why: PVSnesLib's
  * spcLoad/spcPlay (prebuilt binary) takes dramatically longer to complete
  * the more CPU load is running concurrently, badly enough to never resolve
- * in a scene with many active On-Update contexts. */
+ * in a scene with many active On-Update contexts. scene_music_preload_loop is
+ * the event's Loop box. */
 extern u8 scene_music_preload;
 
 /* Dummy scenes reuse the M3 64x64 map (SceneInit's fallback when a scene

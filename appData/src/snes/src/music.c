@@ -73,7 +73,7 @@ void MusicInit(void)
     spcAllocateSoundRegion(SFX_REGION_BLOCKS);
 }
 
-void MusicPlay(u8 track)
+void MusicPlay(u8 track, u8 loop)
 {
     if (track >= NUM_MUSIC_TRACKS)
     {
@@ -81,6 +81,7 @@ void MusicPlay(u8 track)
     }
     spcStop();
     spcLoad(MUSIC_MOD_BASE + track);
+    spcSetMusicLoop(loop); /* applies to the next spcPlay */
     spcPlay(0);
 }
 

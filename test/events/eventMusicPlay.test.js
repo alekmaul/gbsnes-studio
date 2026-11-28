@@ -29,3 +29,17 @@ test("Should be able to loop music", () => {
   );
   expect(mockMusicPlay).toBeCalledWith("1", true);
 });
+
+test("Should loop music when the event has no loop setting", () => {
+  const mockMusicPlay = jest.fn();
+
+  compile(
+    {
+      musicId: "1"
+    },
+    {
+      musicPlay: mockMusicPlay
+    }
+  );
+  expect(mockMusicPlay).toBeCalledWith("1", true);
+});

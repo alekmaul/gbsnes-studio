@@ -338,7 +338,8 @@ const MOVE_AI_RANDOM_WALK = 5;
 //           update_idx (2B)]
 // trigger: [tile_x, tile_y, w, h, type(0=walk,1=action), script_idx (2B)]
 // then     the collision bitmap, ceil(width*height/8) bytes,
-//          [MUSIC_PLAY preload, 0xff = none], [has_col_dir = 0]
+//          [MUSIC_PLAY preload, 0xff = none], [its loop flag],
+//          [has_col_dir = 0]
 //
 // Both dummy scenes are Top Down (states.h).
 const SCENE_TYPE_TOPDOWN = 0;
@@ -346,7 +347,7 @@ const word = (n) => [n & 0xff, (n >> 8) & 0xff];
 const noParallax = [0, 0, 0, 0, 0, 0];
 const playerHit = (ev) => [...word(ev), ...word(ev), ...word(ev)];
 const trigger = (x, y, w, h, ev) => [x, y, w, h, 0, ...word(ev)];
-const trailing = [0xff, 0];
+const trailing = [0xff, 0, 0];
 const scene0 = [
   0, 1, 2, ...word(EV_SCENE0), MAP_W, MAP_H, SCENE_TYPE_TOPDOWN, // bg 0 = the 64x64 dummy map
   ...noParallax,

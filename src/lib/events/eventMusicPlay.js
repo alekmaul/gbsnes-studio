@@ -19,7 +19,8 @@ const fields = [
 
 const compile = (input, helpers) => {
   const { musicPlay } = helpers;
-  musicPlay(input.musicId, input.loop);
+  // The box is ticked by default, also for an event saved without it
+  musicPlay(input.musicId, input.loop !== false);
 };
 
 module.exports = {

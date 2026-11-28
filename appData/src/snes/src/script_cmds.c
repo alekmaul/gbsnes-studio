@@ -358,10 +358,10 @@ void Script_ScenePopAllState_b(void)
 
 /* -------- M8: music, sound (see music.c/.h) -------- */
 
-// MUSIC_PLAY. args: musicIndex, loop (0/1 - not wired yet, see music.c).
+// MUSIC_PLAY. args: musicIndex, loop (0/1).
 void Script_MusicPlay_b(void)
 {
-    MusicPlay(script_cmd_args[0]);
+    MusicPlay(script_cmd_args[0], script_cmd_args[1]);
     ADVANCE();
     script_continue = 1;
 }

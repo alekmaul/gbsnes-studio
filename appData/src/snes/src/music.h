@@ -10,7 +10,8 @@
 #include "gbs_types.h"
 
 void MusicInit(void); /* boots the SPC700 driver - call once from main() */
-void MusicPlay(u8 track);
+/* loop: 1 restarts the track when it ends, 0 plays it once */
+void MusicPlay(u8 track, u8 loop);
 void MusicStop(void);
 
 /* which built-in effect SoundPlayEffect plays */

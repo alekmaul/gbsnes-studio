@@ -152,6 +152,7 @@ void ScenePlayerSetSheet(u8 slot)
 
 /* MUSIC_PLAY preload (v4, "Space Battle" fix) - see scene.h's own comment. */
 u8 scene_music_preload;
+u8 scene_music_preload_loop;
 
 /* Projectiles (v4, LAUNCH_PROJECTILE / WEAPON_ATTACK). A small fixed pool -
  * no free-list, just a linear scan for a free slot each spawn. sprite_slot is
@@ -1101,11 +1102,12 @@ void SceneInit(void)
     }
     p += col_bytes;
 
-    /* MUSIC_PLAY preload (v4, "Space Battle" fix): [1] trailing byte - see
-     * scene.h's own comment on scene_music_preload and
+    /* MUSIC_PLAY preload (v4, "Space Battle" fix): [2] bytes, track and loop -
+     * see scene.h's own comment on scene_music_preload and
      * compileSnesData.js's hoistSceneMusicPreload. */
     scene_music_preload = p[0];
-    p += 1;
+    scene_music_preload_loop = p[1];
+    p += 2;
 
     /* Ladders / one-way platforms (Update_Platform): [1] has_col_dir flag,
      * the real last thing in the scene blob now, optionally followed by a
@@ -1176,7 +1178,7 @@ void SceneInit(void)
      * the script instead. */
     if (scene_music_preload != 0xff)
     {
-        MusicPlay(scene_music_preload);
+        MusicPlay(scene_music_preload, scene_music_preload_loop);
     }
 
     run_script(event_ptrs[scene_script_idx], 0);

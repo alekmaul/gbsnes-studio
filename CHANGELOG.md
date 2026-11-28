@@ -22,6 +22,8 @@ changes below are relative to 1.1.9.
   and 0: check any script which relied on it, such as a lives counter. A 16 bit engine field
   takes one variable instead of two.
 - Saved games of a ROM built with 1.x are ignored.
+- **Music: Play Track** now follows its **Loop** box: a track whose box is unticked plays
+  once.
 - The application is now **GB2SNES Studio** (`gb2snes-studio`): it installs next to GBSNES
   Studio 1.x, without its preferences and recent projects.
 

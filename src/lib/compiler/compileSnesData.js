@@ -821,7 +821,7 @@ const compileSnesData = async (
     return MUSIC_PLAY_HOIST_SAFE_LEAF_COMMANDS.has(event.command);
   };
 
-  // Returns { musicIndex, scriptWithoutHoisted } - musicIndex is -1 if
+  // Returns { musicIndex, loop, scriptWithoutHoisted } - musicIndex is -1 if
   // nothing was hoisted (scriptWithoutHoisted is then the original array,
   // untouched - compileSnesData never mutates the input project object).
   const hoistSceneMusicPreload = (sceneScript, music) => {
@@ -833,6 +833,7 @@ const compileSnesData = async (
         if (musicIndex >= 0) {
           return {
             musicIndex,
+            loop: event.args.loop !== false,
             scriptWithoutHoisted: events.slice(0, i).concat(events.slice(i + 1)),
           };
         }
@@ -879,10 +880,11 @@ const compileSnesData = async (
     // MUSIC_PLAY preload - see hoistSceneMusicPreload's own comment above.
     // Never mutates scene.script (or the input project object) - passes a
     // copy with the hoisted event spliced out, if one was found.
-    const { musicIndex: sceneMusicPreload, scriptWithoutHoisted } = hoistSceneMusicPreload(
-      scene.script,
-      projectData.music || []
-    );
+    const {
+      musicIndex: sceneMusicPreload,
+      loop: sceneMusicPreloadLoop,
+      scriptWithoutHoisted,
+    } = hoistSceneMusicPreload(scene.script, projectData.music || []);
     compile(scriptWithoutHoisted, scene, "scene", sceneIndex, sceneIndex, scene, sceneOut);
     const sceneScriptIdx = pushScript(sceneOut);
 
@@ -1116,9 +1118,10 @@ const compileSnesData = async (
       actorEntries,
       triggerEntries,
       collisions,
-      // [1] MUSIC_PLAY preload index (0xff = none) - see
+      // [2] MUSIC_PLAY preload index (0xff = none) and loop flag - see
       // hoistSceneMusicPreload's own comment above.
       sceneMusicPreload >= 0 ? sceneMusicPreload : 0xff,
+      sceneMusicPreloadLoop ? 1 : 0,
       // [1 or 1+w*h] Ladders / one-way platforms: has_col_dir flag,
       // optionally followed by the real per-tile directional-collision
       // table - see colDirBytes' own comment above.
