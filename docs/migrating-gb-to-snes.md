@@ -1,52 +1,53 @@
 ---
-title: Migrating from GB Studio
+title: Upgrading and Migrating
 nav_order: 9
 ---
 
-# Migrating from GB Studio
-
-GB2SNES Studio (`v4`) always targets the Super Nintendo - there's no "target" setting to
-change (see [Settings](settings.html)). Bringing a project over from
-[GB Studio](https://www.gbstudio.dev/) itself is a matter of opening the `.gbsproj` and then
-resizing/reworking assets for the bigger SNES screen, not flipping a flag.
-
-{: .note }
-> If you have an older project from this project's `main` branch (GBGB2SNES Studio, which
-> still keeps a `"target": "gb"` / `"target": "snes"` setting), it opens the same way - the
-> `target` field itself is simply ignored, since GB2SNES Studio only ever compiles to SNES.
-
-## Opening the project
-
-Open your `.gbsproj` like any other project - the app runs its own project migration on load,
-the same way GB Studio itself upgrades an older project when you open it in a newer version.
+# Upgrading and Migrating
 
 {: .important }
-> **This is this fork's own migration chain, not GB Studio's.** It upgrades a project through
-> this fork's own internal version numbers (`_version`/`_release`, topping out at `2.0.0`
-> release 7 - `LATEST_PROJECT_VERSION` in `migrateProject.js`), matched by **exact string
-> equality**. A project whose `_version` doesn't match one of those exact strings - which
-> includes a real, modern GB Studio project, since GB Studio's own version numbering has moved
-> on independently - skips every migration step entirely and loads as-is. In practice this
-> means: a project that already started life in this fork (or an old, genuinely
-> `_version: "1.0.0"`-era GB Studio project) migrates cleanly; a `.gbsproj` freshly exported
-> from a current GB Studio install is more likely to open with its schema unmigrated, and
-> should be checked over carefully (scenes, actors, scripts) rather than trusted at face value.
-> This project's own scripting/event feature set does track relevant changes from GB Studio
-> 3.2.1 (scene types/genres, the Animations panel, and so on - see
-> [Scripting Events](scripting-events.html)), so the two schemas are closer than they'd
-> otherwise be - but that's a feature-set similarity, not a guarantee this migration chain
-> actually runs against a real modern file.
+> Keep a copy of your project before opening it with a new version: opening it converts it.
 
-## What doesn't convert automatically
+## From GBSNES Studio 1.x
+
+Version 2 installs as a new application, **GB2SNES Studio**, next to GBSNES Studio 1.x: you
+can keep the old one, or uninstall it. Its preferences and recent projects aren't taken over.
+
+Open your `.gbsproj` file: the project is converted. Then check the following points.
+
+- **Game Boy** - version 2 only builds Super Nintendo ROMs. The target setting of a 1.x
+  project is ignored.
+- **Backgrounds** must be at least 256x224 pixels.
+- **Sprites** use a new system. Sheets 16 pixels high are converted automatically; any other
+  sheet gets an empty state, whose frames you have to place on the [Sprites](sprites.html) page.
+- **Colors** - custom palettes and their two script events are gone: colors come straight from
+  your PNG files.
+- **Variables** now go from -32768 to 32767. **Variable: Increment By 1** and **Decrement By
+  1** no longer stop at 255 and 0: check the scripts which relied on it, such as a lives
+  counter. A 16 bit engine field now takes one variable instead of two.
+- **Saved games** of a ROM built with 1.x are ignored.
+- **Ejected engine** - if your project has an `assets/engine` folder, your changes have to be
+  made again on the new engine.
+
+## From GB Studio
+
+GB2SNES Studio can open projects of the GB Studio versions it is based on, but isn't able to
+convert everything.
+
+{: .important }
+> Projects are converted up to the format of **GB Studio 2.0.0 beta**. A project saved by a
+> later GB Studio version is opened as it is, without conversion: check its scenes, actors and
+> scripts carefully.
+
+Then adapt your assets to the Super Nintendo:
 
 {: .warning }
-> **Background size** - Game Boy renders at 160x144px, while SNES expects at least
-> 256x224px. An undersized background still compiles (you'll just get a warning in the
-> editor), but it will display smaller than the SNES screen. See
-> [Backgrounds](backgrounds.html) for the real SNES size limits.
+> **Background size** - the Game Boy screen is 160x144 pixels, the Super Nintendo one 256x224.
+> A smaller background still builds, with a warning, but doesn't fill the screen. See
+> [Backgrounds](backgrounds.html).
 
 {: .warning }
-> **Scripting event compatibility** - some Game Boy events have no SNES equivalent, or are
-> inert on SNES. See the full, up-to-date list of [Scripting Events](scripting-events.html).
+> **Scripts** - some events don't exist here, and a few options have no effect. See the
+> [Event Reference](event-reference.html).
 
 <img src="/gbsnes-studio/assets/images/screenshots/background-size-comparison.png" alt="Game Boy (160x144) vs SNES (256x224) title screen size comparison" width="600" />

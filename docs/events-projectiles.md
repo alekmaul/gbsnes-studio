@@ -7,14 +7,16 @@ nav_order: 9
 
 # Projectiles
 
-Fired sprites, momentary melee hitboxes and a Platformer bounce impulse - all share one small,
-real collision system.
+Projectiles and attacks hit the actors, and the player, of the chosen **collision groups**.
+Give an actor a collision group in its properties, then write its **On Hit** scripts; the
+scene's **On Player Hit** scripts answer for the player.
 
-**Launch Projectile** - fires a sprite in a fixed direction from the active actor, with real
-collision against other actors (and the player).
+**Item: Launch Projectile** - sends a sprite from an actor in one of the four directions, at a
+chosen speed. It disappears when it hits something, leaves the scene, or after 3 seconds. A
+scene has at most **4 projectiles** at once; further ones are ignored.
 
-**Weapon: Attack** - a momentary hitbox in the active actor's current facing direction, for a
-melee-style attack.
+**Item: Attack** - a short hit in front of an actor, at a chosen distance, for a sword or a
+punch.
 
-**Player: Bounce** - gives the player a fixed upward velocity impulse; only meaningful on
-Platformer scenes.
+**Actor: Player Bounce** - throws the player upwards (low, medium or high). Platformer scenes
+only.

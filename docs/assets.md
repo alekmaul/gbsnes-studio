@@ -6,25 +6,29 @@ has_children: true
 
 # Assets
 
-Every project includes an `assets` folder, with subfolders for the different asset types
-(`backgrounds`, `sprites`, `music`, `ui`, ...).
+Every project has an `assets` folder, with one subfolder per kind of file:
 
-GB2SNES Studio doesn't currently contain any ability to edit graphics or music directly -
-instead you create assets in an external application, save them into the right `assets`
-subfolder, and they'll appear ready to use in the Project Editor.
+| Folder | Content |
+| --- | --- |
+| `backgrounds` | [Backgrounds](backgrounds.html) of the scenes (PNG) |
+| `sprites` | [Sprite sheets](sprites.html) (PNG) |
+| `music` | [Music](music.html) modules (`.mod`, `.it`) |
+| `sounds` | Your [sound effects](music.html#sound-effects) (`.wav`) |
+| `ui`, `fonts`, `emotes` | [Dialogue box, font and emotes](ui-elements.html) (PNG) |
+
+GB2SNES Studio doesn't edit graphics or music itself: create the files in another
+application and save them in the right folder; they appear in the editor.
 
 ## Recommended tools
 
-- **Sprites & UI elements** - [Aseprite](https://www.aseprite.org/) or Photoshop.
-- **Backgrounds** - [Tiled Map Editor](https://www.mapeditor.org/) works well for staying
-  aligned to the 8px tile grid.
-- **Music** - [OpenMPT](https://openmpt.org/) or [MilkyTracker](https://milkytracker.org/),
-  exporting either a 4-channel `M.K.` ProTracker `.mod` or an Impulse Tracker `.it` file - see
-  [Music](music.html) for the difference and `.it`'s real format limitations.
+- **Sprites and UI elements** - [Aseprite](https://www.aseprite.org/) or Photoshop.
+- **Backgrounds** - [Tiled](https://www.mapeditor.org/) works well to stay aligned on the 8px
+  tile grid.
+- **Music** - [OpenMPT](https://openmpt.org/) or [MilkyTracker](https://milkytracker.org/).
+  See [Music](music.html) for the formats and the limits of `.it` files.
 
 ## Community Assets
 
 The [GB Studio Community Assets](https://github.com/gb-studio-dev/gb-studio-community-assets)
-repository has a lot of free, ready-to-use sprites and backgrounds. Since SNES artwork uses
-a real palette extracted from each PNG, these assets generally still work as a starting point, but will need resizing (see
-[Backgrounds](backgrounds.html) and [Sprites](sprites.html)) to fit the larger SNES screen.
+repository has many free sprites and backgrounds. They can be a good starting point, but were
+made for the smaller Game Boy screen: backgrounds need to be at least 256x224 pixels.

@@ -7,41 +7,51 @@ nav_order: 7
 
 ## Play
 
-Clicking the Play button (&#9654;) in the top right of the app window will build your game
-and, once complete, open a new window where you can play it using the bundled emulator.
+Clicking the Play button (&#9654;) in the top right of the window builds your game and opens
+it in a new window, with the bundled emulator.
 
 ## Build & Run
 
-The _Build & Run_ page (left navigation) gives you full control over building your game:
+The **Build & Run** page gives you full control over building your game:
 
-- **Run** builds your game and opens it in the Play window, the same as the Play button.
-- **Export ROM** builds your game and creates a ROM file in your project's build folder, at
-  `$PROJECT_ROOT/build/rom/game.sfc`. You can play this ROM file in any compatible SNES
-  emulator, such as [Mesen2](https://www.mesen.ca/), [Snes9x](https://www.snes9x.com/), or
-  [bsnes](https://github.com/bsnes-emu/bsnes).
-- **Export Web** builds your game and creates an HTML5 web build in the folder
-  `$PROJECT_ROOT/build/web`. You can upload this folder to any web server and open the
-  `index.html` file to play your game in a browser. On mobile or tablet browsers the game
-  also includes on-screen touch controls.
+- **Run** builds your game and opens it in the Play window, as the Play button does.
+- **Export ROM** builds `build/rom/game.sfc` in your project folder. This file runs in any
+  SNES emulator, such as [Mesen](https://www.mesen.ca/), [Snes9x](https://www.snes9x.com/) or
+  [bsnes](https://github.com/bsnes-emu/bsnes), and on real hardware through a flash cartridge.
+- **Export Web** builds a web version of your game in `build/web`. Upload this folder to any
+  web server and open `index.html` to play in a browser. On a phone or tablet it shows touch
+  controls.
+- **Empty Build Cache** removes the temporary files kept between builds.
 - **Clear** clears the build log.
 
 <img src="/gbsnes-studio/assets/images/screenshots/build-and-run.png" alt="Build & Run page" width="900" />
 
-If you zip the `build/web` folder you can upload it to [itch.io](https://itch.io) as an HTML
-game. The recommended viewport size to use is `512px` x `480px`.
+Read the build log: warnings tell you which limit a scene exceeds and what is left out.
+
+To publish on [itch.io](https://itch.io), zip the `build/web` folder and upload it as an HTML
+game, with a viewport of `512px` x `480px`.
+
+## Emulators
+
+The bundled emulator is meant for quick tests and isn't cycle accurate. Check your game in an
+accurate emulator such as Mesen, or on real hardware, before publishing it.
+
+## For advanced users
+
+The **Game > Advanced** menu also offers:
+
+- **Eject Engine** - copies the C engine into your project's `assets/engine` folder. Your
+  changes there replace the standard engine in the next builds; delete the folder to go back to
+  it. The build warns when an ejected engine comes from another version: eject it again.
+- **Export Project Source** - exports the whole source of your game, to compile it with `make`
+  and your own [PVSnesLib](https://github.com/alekmaul/pvsneslib) installation. It needs a
+  version which provides `oamMetaDrawMix` and `constify`, as the tools bundled with the
+  application do.
+- **Export Project Data** - exports only the files generated from your project.
 
 ## Troubleshooting
 
-On macOS, if you're having trouble building or running your game you may need to install
-Apple's Command Line Tools by opening `Applications/Terminal.app` and entering:
-
-```
-xcode-select --install
-```
-
 {: .warning }
-> On Windows, a build can occasionally fail with an `EPERM: operation not permitted` error on
-> a file under your Temp folder. This is a known class of Windows file-locking issue (GB
-> Studio itself has hit it for years) - if it keeps happening, try adding a Windows
-> Defender/antivirus exclusion for your Temp folder or this app's install folder, then build
-> again.
+> On Windows, a build can occasionally fail with an `EPERM: operation not permitted` error on a
+> file of your Temp folder. If it keeps happening, add an antivirus exclusion for your Temp
+> folder or for the application's folder, then build again.

@@ -5,63 +5,73 @@ nav_order: 2
 
 # Installation
 
-Download a build from the [GitHub Releases page](https://github.com/alekmaul/gbsnes-studio/releases),
-or build it yourself from source (`yarn make:win` / `yarn make:mac` / `yarn make:linux` on the
-`v4` branch).
+Download GB2SNES Studio from [itch.io](https://portabledev.itch.io/gbsnes-studio) or the
+[GitHub Releases page](https://github.com/alekmaul/gbsnes-studio/releases). Everything needed
+to build a ROM comes with the application: there is nothing else to install.
+
+## Requirements
+
+| System | Requirement |
+| --- | --- |
+| Windows | 64 bit (x64) |
+| Linux | 64 bit (x86_64) |
+| macOS | A Mac with Apple Silicon, running macOS 26 or later |
 
 ## Windows
 
-Two versions of GB2SNES Studio are available for Windows. The _Setup_ (Squirrel installer)
-version just requires you to unzip, double click and then wait a few seconds while the
-application installs. Once installed a shortcut will be added to your desktop automatically
-and the application will start. The application will be installed to
-`%LocalAppData%\snes_studio` - if you need to install to a different location, use the
-_zip_ version instead.
+Two versions are available:
 
-The _zip_ version contains the application files, you can unzip this to any location. Once
-unzipped, double click `snes-studio.exe` to start.
+- **Setup** - run `GB2SNES Studio-<version> Setup.exe` and wait a few seconds while it installs.
+  The application is installed in `%LocalAppData%\gb2snes_studio` and starts by itself.
+- **Zip** - unzip it wherever you like, then double click `gb2snes-studio.exe`.
 
 ## macOS
 
-Unzip the downloaded file and move `GB2SNES Studio.app` to your _Applications_ folder. Double
-click to start.
+Unzip the downloaded file, move **GB2SNES Studio.app** to your _Applications_ folder and double
+click it.
 
-{: .note }
-> Only an Intel (x64) build is currently published. On Apple Silicon Macs it runs through
-> Rosetta 2 rather than natively.
+The application isn't signed with an Apple developer certificate, so macOS refuses to open it
+the first time. Open _System Settings > Privacy & Security_ and choose **Open Anyway**.
 
-If you're having trouble building or running your game you may also need to install Apple's
-Command Line Tools by opening `Applications/Terminal.app` and entering the following command:
+{: .important }
+> The tools which build the ROM need **Apple Silicon and macOS 26** or later. The application
+> itself runs through Rosetta 2. Building a game on an Intel Mac isn't supported.
 
-```
-xcode-select --install
-```
+## Debian / Ubuntu Linux
 
-## Ubuntu / Debian-based Linux
-
-For Debian-based Linux distros, download the `.deb` package and run:
+Download the `.deb` package, then install and start it:
 
 ```
-sudo apt-get update
-sudo apt-get install build-essential
-sudo dpkg -i snes-studio_<version>_amd64.deb
-snes-studio
+sudo apt install ./gb2snes-studio_<version>_amd64.deb
+gb2snes-studio
 ```
 
-## Fedora / RPM-based Linux
+## Fedora / RPM based Linux
 
-For RPM-based Linux distros, download the `.rpm` package and run:
+Download the `.rpm` package, then install and start it:
 
 ```
 sudo yum install libXScrnSaver make lsb
-sudo rpm --ignoreos -i snes-studio-<version>.x86_64.rpm
-snes-studio
+sudo rpm --ignoreos -i gb2snes-studio-<version>.x86_64.rpm
+gb2snes-studio
 ```
+
+## Building from source
+
+With [Node.js](https://nodejs.org/) 16 and [Yarn](https://yarnpkg.com/):
+
+```
+yarn
+npm start
+```
+
+`yarn make:win`, `yarn make:mac` or `yarn make:linux` packages the application for the system
+it runs on.
 
 ## Troubleshooting
 
 If on Linux you see graphical glitches, or GB2SNES Studio fails to start, try running it with:
 
 ```
-snes-studio --disable-gpu-sandbox
+gb2snes-studio --disable-gpu-sandbox
 ```

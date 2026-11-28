@@ -7,19 +7,29 @@ nav_order: 6
 
 # Timers & Input
 
-Timer scripts and button input, across all 12 SNES buttons (d-pad, A, B, Select, Start, and
-X / Y / L / R).
+Waiting, timer scripts, and the buttons: the D-Pad, A, B, X, Y, L, R, Start and Select.
 
-**Set Timer Script** - starts one of 4 independent per-scene timer contexts, running a script
-when it elapses.
+## Timers
 
-**Restart Timer** - resets a running timer's countdown.
+**Wait** - pauses the script for a number of seconds.
 
-**Disable Timer** - stops a timer before it elapses.
+**Timer: Set Timer Script** - runs a script again and again at a given interval (0.25 to 60
+seconds). A scene has **4 timers**.
 
-**If Button Pressed** - branches on whether a button is currently held.
+**Timer: Restart Timer** - starts a timer's countdown again.
 
-**Await Input** - pauses the script until one of the given buttons is pressed.
+**Timer: Disable Timer Script** - stops a timer.
 
-**Attach Script to Button** - runs a script whenever a given button is pressed, independent of
-the main script flow; can be removed again later in the same scene.
+A timer script starts only when no other script is running, and timers stop when the scene
+changes.
+
+## Input
+
+**Joypad Input: Pause Script Until Pressed** - waits for one of the chosen buttons.
+
+**Joypad Input: Attach Script To Button** - runs a script each time a button is pressed. It
+stays attached after a scene change, whatever the **Persist Between Scenes** box says.
+
+**Joypad Input: Remove Attached Script** - detaches the script of a button.
+
+See also **If Joypad Input Pressed** in [Control Flow](events-control-flow.html).

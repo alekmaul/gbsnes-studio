@@ -7,22 +7,18 @@ nav_order: 2
 
 # Event Reference
 
-A per-event breakdown of every scripting event with **Full** SNES support, one page per
-category, one event per entry.
-
-For events with only **Partial** support, or that are still inert placeholders, see
-[`appData/src/snes/EVENTS.md`](https://github.com/alekmaul/gbsnes-studio/blob/v4/appData/src/snes/EVENTS.md) -
-the authoritative, per-event support matrix, kept in sync whenever an opcode's behavior changes.
+Every scripting event, under the name shown in the editor. When an option of an event has no
+effect on the Super Nintendo, its description says so.
 
 ## Categories
 
-- [Text](events-text.html) - dialogue, choices, menus, overlays.
-- [Scene](events-scene.html) - scene transitions, state stack, camera, fades, mosaic.
-- [Variables & Math](events-variables.html) - variables, flags, math, expressions.
-- [Control Flow](events-control-flow.html) - conditionals, loops, custom events.
+- [Text](events-text.html) - dialogue, choices, menus, overlay.
+- [Scene](events-scene.html) - scene changes, scene stack, camera, screen effects.
+- [Variables & Math](events-variables.html) - variables, flags, expressions.
+- [Control Flow](events-control-flow.html) - conditions, loops, custom events.
 - [Actors](events-actors.html) - position, movement, appearance, animation.
-- [Timers & Input](events-timers-input.html) - timer scripts, button checks, input scripts.
-- [Music & Sound](events-music.html) - music playback.
-- [Save Data](events-save-data.html) - cartridge SRAM save slots.
-- [Projectiles](events-projectiles.html) - launched sprites, melee attacks, bounce.
-- [Engine Fields](events-engine-fields.html) - runtime reads/writes of per-genre constants.
+- [Timers & Input](events-timers-input.html) - waiting, timers, buttons.
+- [Music & Sound](events-music.html) - music and sound effects.
+- [Save Data](events-save-data.html) - battery backed saves.
+- [Projectiles](events-projectiles.html) - projectiles, attacks, bounce.
+- [Engine Fields](events-engine-fields.html) - reading and changing engine settings.

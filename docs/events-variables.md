@@ -7,39 +7,41 @@ nav_order: 3
 
 # Variables & Math
 
-Reading and writing variables, flags, and evaluating expressions. A variable holds a whole
-number from **-32768 to 32767**; a calculation going past either end wraps around to the other.
-A project can use up to **768** variables, the local and temporary ones of its actors included;
-the build stops beyond that.
+A variable holds a whole number from **-32768 to 32767**; a calculation going past either end
+wraps around to the other. 0 means _false_, any other value _true_.
 
-**Set Variable** - sets a variable to a fixed value, another variable's value, or a property
-(e.g. an actor's x position).
+A project can use up to **768** variables, the local and temporary ones of its actors
+included; the build stops beyond that.
 
-**Increment Variable** - adds 1 to a variable.
+## Changing variables
 
-**Decrement Variable** - subtracts 1 from a variable, which may then go below 0.
+**Variable: Set To Value** - sets a variable to a number, another variable, or a property such
+as an actor's position.
 
-**Set Variable to Random** - sets a variable to a random value within a range.
+**Variable: Set To 'True'** / **Variable: Set To 'False'** - sets a variable to 1 or 0.
 
-**Copy Variable** - copies one variable's value into another.
+**Variable: Increment By 1** - adds 1 to a variable.
 
-**Math** - adds, subtracts, multiplies, divides or takes the modulo of a variable, by a fixed
-value or by another variable. With **Clamp** ticked, the result of an addition or a subtraction
-stays between 0 and 255. Dividing by 0 gives 0.
+**Variable: Decrement By 1** - subtracts 1 from a variable, which may then go below 0.
 
-**If Variable** - branches on a variable's value, compared to a fixed value, another variable,
-or simply whether it's true/false.
+**Variable: Math Functions** - sets, adds, subtracts, multiplies, divides or takes the
+modulus of a variable, with a number, another variable, true, false or a random value. With
+**Clamp** ticked, the result of an addition or a subtraction stays between 0 and 255. Dividing
+by 0 gives 0.
 
-**If Variable Flags Compare** - branches on whether specific bits are set in a variable used as
-a flag register. A variable holds 16 flags.
+**Variable: Evaluate Expression** - computes a whole expression, such as `$00$ * 3 + 2`, and
+stores the result.
 
-**Add Flags** - sets specific bits in a variable.
+**Variable: Reset All Variables To 'False'** - sets every variable to 0.
 
-**Clear Flags** - clears specific bits in a variable.
+## Flags
 
-**Set Flags** - sets a variable to an exact bit pattern.
+A variable also holds **16 flags**, each of them on or off.
 
-**Reset All Variables** - sets every variable back to 0.
+**Variable: Set Flags** - turns on the chosen flags and turns off the others.
 
-**Evaluate Expression** - evaluates a full operator-precedence expression (e.g. `5 + 3 * 2`)
-and stores the result into a variable.
+**Variable: Add Flags** - turns on the chosen flags.
+
+**Variable: Clear Flags** - turns off the chosen flags.
+
+The events which test variables and flags are in [Control Flow](events-control-flow.html).

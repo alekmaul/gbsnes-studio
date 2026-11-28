@@ -6,8 +6,8 @@ nav_order: 1
 
 # Dialogue Variables
 
-Dialogue text fields - **Display Text**, **Display Text with Avatar**, **Display Choice** and
-**Display Menu** - accept a few special codes typed directly into the text, alongside the
+Dialogue text fields - those of **Text: Display Dialogue**, **Text: Display Multiple Choice**
+and **Text: Display Menu** - accept a few special codes typed directly into the text, alongside the
 plain text itself. These are resolved in two stages: the compiler rewrites each code to its
 final, project-independent form when the game is built, and the engine decodes that form at
 runtime while the typewriter effect reveals the text.
@@ -61,12 +61,12 @@ first part at the default speed and the rest at the slowest one.
 
 This is the one inline text command this engine currently implements. Unlike setting speed
 permanently via the **Text: Set Animation Speed** event (see [Text](events-text.html)),
-an inline `!Sx!` code only affects the speed while that one Display Text event is revealing -
-the box's open/close slide speed and any later Display Text event are unaffected.
+an inline `!Sx!` code only affects the speed while that one dialogue is typing - the
+box's open and close speed and later dialogues are unaffected.
 
 ## See also
 
 - **Text: Set Animation Speed** sets the box's slide-in/slide-out speed and a default typewriter
-  speed for every Display Text event that follows, until changed again - use this for a
+  speed for every dialogue that follows, until changed again - use this for a
   project-wide pace, and `!Sx!` for a one-off change mid-sentence.
 - [Scripting Events](scripting-events.html) for the full event list.

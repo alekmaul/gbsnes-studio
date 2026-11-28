@@ -7,24 +7,36 @@ has_children: true
 
 # Scenes
 
-A scene represents a single screen of your game, containing actors and triggers. Games are
-typically made of many scenes, connected together with the Change Scene event.
+A scene represents a single screen or level of your game, containing actors and triggers. Games
+are typically made of many scenes, connected together with the **Scene: Change Scene** event.
 
 ## Adding a scene
 
-Click the Add tool in Editor Tools, select Scene, then click in the Game World to place it.
-Use the sidebar on the right to name the scene and pick a background from your
-`assets/backgrounds` folder.
+Click the Add Scene tool, then click in the Game World to place it. Use the sidebar on the
+right to name the scene and pick a background from your `assets/backgrounds` folder.
 
 ## Scene properties
 
 - **Name**
-- **Scene Type** - Top Down 2D, Platformer, Adventure (work in progress), Shoot Em' Up, or
-  Point and Click. Changes which events and default behaviors are available for actors in
-  the scene. You can also pick a default player sprite per scene type in
-  [Settings](settings.html#default-player-sprites).
+- **Type** - the scene type, see below.
 - **Background** - the background image this scene uses.
-- **Notes** - editor-only text, not shown in the game.
+- **Player Sprite Sheet** - the sheet of the player in this scene. By default, the one chosen
+  for this scene type in [Settings](settings.html#default-player-sprites).
+- **Parallax** (Platformer scenes) - see below.
+- **Notes** - editor only text, not shown in the game.
+
+## Scene types
+
+| Type | Player |
+| --- | --- |
+| Top Down 2D | Walks on a grid in four directions and talks with the **A** button |
+| Platformer | Runs, jumps and climbs ladders, with gravity. By default **B** jumps, **A** runs and interacts |
+| Adventure | Moves freely in eight directions, using the sheet's collision bounding box |
+| Shoot Em' Up | Advances by itself while you move across the screen |
+| Point and Click | Moves a cursor and clicks on actors and triggers |
+
+Movement values (grid size, speeds, gravity, scroll speed) and the buttons used can be changed
+in the [engine settings](settings.html#engine-fields).
 
 ## Navigation
 
@@ -33,24 +45,40 @@ it.
 
 ## Scripting
 
-Select the scene, then use the Add Event button in the sidebar to build its script. See
-[Scripting Events](scripting-events.html).
+Select the scene, then use the **Add Event** button in the sidebar to build its script. **On
+Init** runs when the scene starts; **On Player Hit** runs when the player is hit by an actor or
+a projectile of a collision group. See [Scripting Events](scripting-events.html).
 
-## Adding collision to a scene
+## Collisions
 
 Select the Collisions tool, then click or drag across the scene to draw collision tiles that
 block actor and player movement.
 
 <img src="/gbsnes-studio/assets/images/screenshots/scene-collisions.gif" alt="Scene Collision" width="600" />
 
-**Platformer scenes only** - the Collisions tool also has **Collision Top/Bottom/Left/Right**
-swatches (a tile that's only solid from one side) and a **Ladder** swatch. "Collision Top"
-alone makes a one-way platform: solid to land on, but the player can still jump up through it
-from below. A Ladder tile lets the player climb with Up/Down while standing in its column.
-Every other scene type still only ever uses the plain Solid swatch.
+**Platformer scenes** also use the **Collision Top / Bottom / Left / Right** swatches (a tile
+which is solid from one side only) and the **Ladder** swatch. "Collision Top" alone makes a one
+way platform: solid to land on, but the player can jump up through it from below. A ladder
+lets the player climb with Up and Down. In every other scene type a collision tile is solid
+from all sides, so use the plain **Solid** swatch there.
+
+## Priority tiles
+
+With the Priority tool, mark the background tiles which must be drawn **in front of** the
+sprites: the top of a tree or a doorway the player walks behind, for instance.
+
+{: .warning }
+> Priority tiles have no effect in a scene **wider than 512px**, unless it uses parallax.
+
+## Parallax
+
+In a Platformer scene, the parallax button splits the background into up to **3 horizontal
+bands** which scroll at different speeds when the camera moves. Each band has a height in tiles
+(the last one fills the rest of the screen) and a speed, slower or faster than the camera.
+Parallax is meant for scenes **one screen high**.
 
 ## Scene limits
 
 The status bar under each scene shows `A: n/19`, `S: n/32` and `T: n/30` - actors, sprite
 sheets and triggers. See [Limits](scene-limits.html) for the full numbers, including the
-VRAM budget behind them.
+video memory budget behind them.

@@ -8,46 +8,51 @@ has_children: true
 
 GB2SNES Studio's visual scripting lets you control what happens in your game without writing
 code, by adding a sequence of events to a script. Scripts are attached to scenes, actors and
-triggers, and edited in the Script Editor panel in the sidebar of the World editor.
+triggers, and edited in the sidebar of the Game World.
 
 ## Adding events
 
-Click the **Add Event** button at the point in the script where you want to add one, then
-search or browse by category for the event you want. Events are grouped the same way as on the
-[Event Reference](event-reference.html) pages.
+Click the **Add Event** button at the point of the script where you want to add one, then
+search, or browse by category. The [Event Reference](event-reference.html) describes every
+event.
 
 ## Favorite events
 
-Hover over an event in the Add Event list and click its star icon to mark it a favorite.
-Favorited events appear under their own **Favorites** category at the top of the list, so the
-events you use most are always one click away.
+Hover over an event in the Add Event list and click its star to mark it as a favorite.
+Favorites are listed at the top, so the events you use most are one click away.
 
 ## Copy and paste events
 
-Each event, and each whole script, has its own menu with **Copy**, **Paste Before**, **Paste
-After** and **Delete** - use it to duplicate an event (or a whole script) and move the copy
-elsewhere in the same script, a different script, or even a different project.
+Each event, and each whole script, has a menu with **Copy**, **Paste** and **Delete** - use it
+to duplicate an event or a script, in the same script, another one, or even another project.
 
 ## Types of scripts
 
-- **Scene scripts** - On Init (runs once when the scene loads), On Player Hit.
-- **Actor scripts** - On Init, On Interact (player presses the action button facing the
-  actor), On Hit, On Update (runs every frame).
-- **Trigger scripts** - On Trigger (player walks into the trigger's area).
+| Element | Script | Runs |
+| --- | --- | --- |
+| Scene | On Init | when the scene starts |
+| Scene | On Player Hit | when the player is hit, one script per collision group |
+| Actor | On Init | when the scene starts |
+| Actor | On Interact | when the player presses the interaction button facing the actor |
+| Actor with a collision group | On Hit | when it touches the player or is hit by a projectile |
+| Actor | On Update | in a loop, while the scene runs |
+| Trigger | On Trigger | when the player walks into its area |
+
+Only one script runs at a time, except the **On Update** scripts, which run alongside it (up to
+16 actors per scene).
+
+## Custom events
+
+A custom event is a script you write once and call from many places, with actors and variables
+as parameters. Create it in the Custom Events list of the Game World sidebar; it then appears
+in the Add Event list.
+
+{: .note }
+> Variable parameters are shared with the caller: a change made inside the custom event changes
+> the caller's variable.
 
 ## Learn more
 
-- [Event Reference](event-reference.html) - every event with Full SNES support, one page per
-  category, described individually.
-- [Dialogue Variables](dialogue-variables.html) - inserting a variable's value, or an inline
-  typewriter-speed code, into dialogue text.
-
-For events with only Partial support, or that are still inert placeholders, see
-[`appData/src/snes/EVENTS.md`](https://github.com/alekmaul/gbsnes-studio/blob/v4/appData/src/snes/EVENTS.md) -
-the authoritative, per-event support matrix, kept in sync whenever an opcode's behavior changes.
-
-## Scene types
-
-Each scene has a _Scene Type_ (Top Down, Platformer, Adventure, Shoot 'Em Up, or Point and
-Click) which changes which events and default behaviors are available - see
-[Scenes](scenes.html). Adventure is still a work in progress.
+- [Event Reference](event-reference.html) - every event, by category.
+- [Dialogue Variables](dialogue-variables.html) - showing a variable, or changing the typing
+  speed, inside a dialogue.

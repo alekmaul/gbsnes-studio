@@ -7,28 +7,57 @@ nav_order: 4
 
 # Control Flow
 
-Branching, looping, and organizing a script.
+Conditions, loops and the organisation of a script. Conditions have an optional **Else**
+branch.
 
-**If / If Not** - branches on a single comparison.
+## Conditions on variables
 
-**Switch** - branches to one of several cases based on a variable's value.
+**If Variable Is 'True'** / **If Variable Is 'False'** - tests whether a variable is not 0, or
+is 0.
 
-**Loop** - repeats a block of events forever, until a **Stop Script** or a branch out of the
-loop.
+**If Variable Compare With Value** - compares a variable with a number.
 
-**Label** / **Goto** - jumps to a named point elsewhere in the script.
+**If Variable Compare With Variable** - compares two variables.
 
-**If Expression** - branches on a full expression rather than a single comparison.
+**If Variable Has Flag** - tests one of the 16 flags of a variable.
 
-**Loop While** - repeats a block of events while a full expression stays true.
+**If Expression** - runs when an expression gives a result greater than 0.
 
-**Wait** - pauses the script for a fixed amount of time.
+**Switch** - chooses between up to 16 branches according to the value of a variable.
 
-**Stop Script** - ends the current script immediately.
+## Other conditions
 
-**Call Custom Event** - runs a reusable, parameterized script defined elsewhere in the project.
+**If Actor At Position**, **If Actor Facing Direction**, **If Actor Relative To Actor** - test
+where an actor is, where it looks, or its place compared with another actor.
 
-**Group** - a purely organizational container for other events in the editor; has no effect on
-its own.
+**If Current Scene Is** - tests the scene being played.
 
-**Comment** - an editor-only note; has no effect on the compiled script.
+**If Joypad Input Pressed** - tests whether one of the chosen buttons is held.
+
+**If Game Data Saved** - tests whether a save slot holds a save.
+
+**If Device Supports Color** - always true on the Super Nintendo.
+
+## Loops
+
+**Loop Forever** - repeats its events for ever.
+
+**Loop While** - repeats its events while an expression is true.
+
+**Loop For** - repeats its events while a variable counts from a value to another one.
+
+{: .note }
+> Add a **Wait** inside a loop which has nothing else that takes time, so that the rest of the
+> game keeps running smoothly.
+
+## Organisation
+
+**Label: Define** and **Label: Goto** - jump to a named place of the script.
+
+**Script: Stop** - ends the script.
+
+**Event Group** - groups events in the editor; it changes nothing in the game.
+
+**Comment** - a note for you; it changes nothing in the game.
+
+[Custom events](scripting-events.html#custom-events) are listed with the other events.

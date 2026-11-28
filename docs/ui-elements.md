@@ -6,37 +6,36 @@ nav_order: 4
 
 # UI Elements
 
-The dialogue box, menus and on-screen text are all drawn from three PNG files in your
-project's `assets/ui` folder. Every new project starts with a default set - replace them to
-restyle the box, font and cursor to match your game.
+The dialogue box, the menus and the text are drawn from three PNG files of your project's
+`assets/ui` folder. Every new project starts with a default set: replace them to change the
+look of your game.
 
 {: .note }
-> Unlike sprites and backgrounds, these use a shared palette of up to 4 colors across all
-> three files (BG3, a background layer separate from your scene). Keep stray anti-aliased or
-> resave-artefact pixels out of `frame.png`/`cursor.png` - since they're so small, even one
-> odd pixel can claim a palette slot that should've gone to your font's ink color.
+> The three files share **3 colors** (plus transparency). Keep stray anti-aliased pixels out
+> of `frame.png` and `cursor.png`: a color used by a few pixels can take the place of one your
+> font needs.
 
 ## `ascii.png` - the font
 
-A **128px x 112px** grid of 8px x 8px glyphs, 16 columns x 14 rows (224 tiles), covering
-character codes 0x20-0xFF in order. The first glyph
-(0x20, space) is always treated as fully transparent, regardless of what's drawn there.
+A **128px x 112px** grid of 8x8 characters, 16 columns by 14 rows, for the character codes
+0x20 to 0xFF in order. The first one (space) is always transparent.
 
-## `frame.png` - the dialogue/menu box frame
+You can also put a font file of the same layout in `assets/fonts`; it then replaces
+`ascii.png`. A game uses **one** font: the first of that folder.
 
-A **24px x 24px**, 3x3 grid of 8px x 8px tiles - a standard 9-slice frame (4 corners, 4
-edges, 1 center fill), stretched by the engine to fit however tall a given dialogue or menu
-box needs to be.
+## `frame.png` - the box frame
+
+A **24px x 24px** image of 3x3 tiles: the four corners, the four edges and the center, repeated
+to fit the size of each dialogue or menu box.
 
 ## `cursor.png` - the menu cursor
 
-A single **8px x 8px** tile - the `>` arrow shown next to the currently-selected choice in a
-Menu/Choice event.
+A single **8px x 8px** tile, shown next to the selected choice of a menu.
 
 ## Emotes
 
-Emote bubbles (shown by the `Actor: Emote` event) are a separate, per-project asset type -
-one 16px x 16px PNG per emote in `assets/emotes`, up to 8. These don't share the BG3 UI
-palette above (they're sprites, drawn on a dedicated OBJ palette instead) - but unlike a
-regular sprite sheet, every emote in the project shares that **one** 16-color palette between
-them, so keep the full set's combined colors to 16 or fewer for a predictable result.
+The bubbles shown by the **Actor: Emote Bubble** event are **16px x 16px** PNG files in
+`assets/emotes`, one per emote, up to **8**. A project without any uses
+`assets/ui/emotes.png`.
+
+All the emotes of a project share one palette of **15 colors** plus transparency.

@@ -7,33 +7,39 @@ nav_order: 2
 
 # Scene
 
-Scene transitions, the state stack, camera control and screen effects (fades, mosaic).
+Scene changes, the scene stack, the camera and screen effects.
 
-**Switch Scene** - moves the player to a different scene, with a fade-out/fade-in handshake
-around the switch.
+## Scenes
 
-**Scene Push State** - saves a snapshot (scene, player tile position, facing) onto a stack
-before switching scenes - e.g. before opening a pause-menu scene.
+**Scene: Change Scene** - moves the player to another scene, at a given position and
+direction, with a fade out and a fade in.
 
-**Scene Pop State** - returns to the most recently pushed snapshot, restoring exactly where the
-player was.
+**Scene: Store Current On Stack** - remembers the scene and the player's position and
+direction, for instance before opening a menu scene.
 
-**Scene Pop All State** - clears the entire snapshot stack, returning to the very first one.
+**Scene: Restore Previous From Stack** - goes back to the last remembered scene.
 
-**Scene Reset State Stack** - empties the stack without switching scenes.
+**Scene: Restore First From Stack** - goes back to the first remembered scene and empties the
+stack.
 
-**Camera Move To** - moves the camera to a new position, clamped to the SNES screen size
-(32x28 tiles).
+**Scene: Empty Scene Stack** - forgets every remembered scene, without changing scene.
 
-**Camera Lock** - returns the camera to following the player.
+## Camera
 
-**Camera Shake** - shakes the camera for a period of time.
+**Camera: Move To** - moves the camera to a position; the script waits until it arrives. The
+camera then stays there.
 
-**Fade In** - fades the screen in from black.
+**Camera: Lock To Player** - makes the camera follow the player again.
 
-**Fade Out** - fades the screen out to black.
+**Camera: Shake** - shakes the camera for a while. It shakes **horizontally** only, whatever
+direction is chosen.
 
-**Mosaic** - ramps a hardware mosaic/pixelisation effect on the background and/or the dialogue
-overlay (BG1 and/or BG3) to a target block size (0-15), at a configurable speed. Sprites have no hardware mosaic on this console, so there is no
-"affect sprites" option. Can block the script until the effect finishes, like Fade In/Out, or
-start it and continue immediately.
+## Screen effects
+
+**Screen: Fade In** - fades the screen in from black.
+
+**Screen: Fade Out** - fades the screen out to black.
+
+**Screen: Mosaic** - turns the background and/or the dialogue layer into blocks, up to a size
+from 0 (normal) to 15, at a chosen speed. The script can wait until the effect is finished.
+Sprites aren't affected: the Super Nintendo can't do it.

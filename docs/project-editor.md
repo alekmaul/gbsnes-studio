@@ -9,18 +9,38 @@ has_children: true
 The default view when you open a project is the _Game World_, where you build your game by
 combining scenes, adding actors and triggers, then attaching scripting events to them.
 
+## Pages
+
+The menu in the top left switches between:
+
+| Page | Purpose |
+| --- | --- |
+| Game World | Scenes, actors, triggers and scripts |
+| Sprites | [Animations](sprites.html) of your sprite sheets |
+| Backgrounds, UI Elements, Music | Preview of your [assets](assets.html) |
+| Dialogue Review | All the dialogue of the game, to proofread it |
+| Build & Run | [Building your game](build.html) |
+| Settings | [Project settings](settings.html) |
+
 ## Editor tools
 
-- **Select** - click a scene, actor or trigger to edit its properties in the sidebar.
-- **Add** - place a new Actor, Trigger or Scene with your mouse.
-- **Eraser** - remove collisions, actors and triggers (not scenes) by clicking or dragging.
-  Undo with Ctrl/Cmd+Z if you remove something by mistake.
-- **Collisions** - draw collision tiles onto a scene.
+| Tool | Key | Purpose |
+| --- | --- | --- |
+| Select | `V` | Click a scene, actor or trigger to edit it in the sidebar |
+| Add Actor / Trigger / Scene | `A` / `T` / `S` | Place a new element with your mouse |
+| Eraser | `E` | Remove collisions, actors and triggers (not scenes) by clicking or dragging |
+| Collisions | `C` | Draw collision tiles onto a scene |
+| Priority | `Z` | Mark background tiles which are drawn [in front of sprites](scenes.html#priority-tiles) |
+
+Undo with Ctrl/Cmd+Z if you remove something by mistake.
 
 <img src="/gbsnes-studio/assets/images/screenshots/editor-tools.png" alt="Editor tools" width="600" />
 
-## The Asset Viewer
+While painting collisions or priority, the brush can be **8px**, **16px** (keys `8` and `9`),
+**Fill** (`0`) or the **Magic Brush**, which repaints every tile of the scene showing the same
+image. `-` hides or shows the other elements of the scene.
 
-The sidebar on the left lets you search and preview your game's assets - Sprites,
-Backgrounds, UI Elements and Music. Click an asset to see a preview, or the edit button to
-open it in its default external application.
+## Variables
+
+Variables are chosen from a list in the events which use them. The pencil button next to the
+list renames the selected variable. See [Variables & Math](events-variables.html).

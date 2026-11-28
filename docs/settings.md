@@ -5,50 +5,52 @@ nav_order: 8
 
 # Settings
 
-Access the project's settings by clicking _Settings_ in the left navigation. Unlike GB
-Studio (and the `main`/GBGB2SNES Studio branch of this project), GB2SNES Studio has no "Target
-Platform" selector at all - every project targets the Super Nintendo.
+Open the project settings from the **Settings** page. Every project builds a Super Nintendo
+ROM: there is no target platform to choose.
 
 ## SNES Options
 
 - **Region** - NTSC or PAL, sets the cartridge header's country code.
-- **Save Data (SRAM)** - the battery-backed save memory available to `Save Data` /
-  `Load Data` script events: None, or 8KB (Battery, default).
-- **ROM Size** - the cartridge's total ROM size: 256KB/8 banks (default), 512KB/16 banks,
-  1MB/32 banks, or 2MB/64 banks. Raise this if a build fails at link time with an
-  "INSERT_SECTIONS: No room for section... in ROM bank" error - a project with many
-  backgrounds, sprites or music tracks can overflow the 256KB default.
+- **Save Data (SRAM)** - the battery backed memory used by the save events: None, or 8KB
+  (Battery, default).
+- **ROM Size** - the total size of the cartridge: 256KB / 8 banks (default), 512KB / 16 banks,
+  1MB / 32 banks or 2MB / 64 banks. Raise it if a build fails with an
+  "INSERT_SECTIONS: No room for section... in ROM bank" error: many backgrounds, sprites or
+  music tracks can overflow the default size.
 
-This card also lists a few fixed per-scene resource limits worth knowing up front:
+The card also recalls some limits of a scene:
 
-- Up to 32 sprite sheets per scene, the player's included - see
-  [Sprites](sprites.html#limits).
-- Up to 4 projectiles (`Launch Projectile` / `Weapon Attack`) in flight at once per scene.
-- Up to 16 actors with a running `On Update` script at once per scene.
+- up to 32 sprite sheets, the player's included - see [Sprites](sprites.html#limits);
+- up to 4 projectiles in flight at once;
+- up to 16 actors running an **On Update** script at once.
 
 <img src="/gbsnes-studio/assets/images/screenshots/snes-options.png" alt="SNES Options" width="600" />
 
 ## Default Player Sprites
 
-Each scene has a _Scene Type_ (Top Down, Platformer, Adventure, Shoot 'Em Up, or Point and
-Click) - see [Scenes](scenes.html). This section lets you pick a default sprite sheet for
-the player per scene type, so a new scene of that type starts with a sensible player sprite
-already assigned instead of none.
+Choose the sprite sheet of the player for each [scene type](scenes.html#scene-types). A scene
+can still use its own.
 
-<!-- TODO: add screenshot here - docs/assets/images/screenshots/default-player-sprites.png
-<img src="/gbsnes-studio/assets/images/screenshots/default-player-sprites.png" alt="Default Player Sprites" width="600" />
--->
+## Engine Fields
+
+Constants of the game engine, grouped by scene type:
+
+- **Top Down 2D** - grid size and the interaction button;
+- **Platformer** - walking, running, jumping, climbing and falling values, and the jump, run
+  and interaction buttons;
+- **Shoot Em' Up** - scroll speed.
+
+Scripts can also read and change them while the game runs, with the
+[engine field events](events-engine-fields.html).
 
 ## Controls
 
-Override the default controls used when playing your game from a web build and the Play
-window. Click an input box, then press the key you want to assign it. In addition to the
-D-Pad, A, B, Start and Select, SNES also has X, Y, L (left shoulder) and R (right shoulder)
-buttons, each with their own binding.
+Choose the keyboard keys used when playing in the Play window and in web builds. Click an input
+box, then press the key you want. All the SNES buttons have a binding: the D-Pad, A, B, X, Y,
+the L and R shoulders, Start and Select.
 
 <img src="/gbsnes-studio/assets/images/screenshots/controls.png" alt="Controls" width="600" />
 
 ## Custom HTML Header
 
-Add content to the HTML `<head>` element used by web builds - useful for custom CSS or
-JavaScript.
+Content added to the `<head>` element of web builds, for your own CSS or JavaScript.

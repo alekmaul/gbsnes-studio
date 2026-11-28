@@ -7,7 +7,7 @@ nav_order: 3
 # Music
 
 Add music to your game by including module files in your project's `assets/music` folder,
-then trigger them with the `Music: Play` scripting event. The
+then play them with the **Music: Play Track** event. The
 SNES plays real digital audio (BRR-compressed PCM samples) through PVSnesLib's `snesmod`
 driver - so a track's actual sound comes from whatever samples it carries, the same as a
 module on a PC tracker.
@@ -82,8 +82,8 @@ error or an audibly wrong track, so it's worth knowing these up front):
 - Filters and New Note Actions aren't supported, except **Note Cut**.
 
 {: .note }
-> **Channel 8 is reserved.** It's overwritten whenever a sound effect (`Sound: Play Beep` /
-> `Start Tone` / `Play Crash`) plays, so don't put anything important there.
+> **Channel 8 is reserved.** It's overwritten whenever a [sound effect](#sound-effects) plays,
+> so don't put anything important there.
 
 ### Previewing `.it` in the editor
 
@@ -94,3 +94,27 @@ One caveat: the preview's pitch calculation is tuned for GB2SNES Studio's own au
 content, so a `.it` composed entirely outside this app and its conventions may occasionally
 preview at a slightly different pitch than it actually plays in-game. If something sounds off
 in the preview but you're not sure, trust a real Build ROM + emulator test over the preview.
+
+## Playing music
+
+**Music: Play Track** starts a track, **Music: Stop** stops it. With **Loop** ticked (the
+default), the track starts again when it ends; otherwise it plays once.
+
+## Sound effects
+
+**Sound: Play Effect** plays a sound over the music: a built-in **Beep**, **Tone** or
+**Crash**, or one of your own.
+
+For your own effects, put mono `.wav` files in `assets/sounds`.
+
+- **Keep them very short.** Once converted for the sound chip, an effect must fit in 2KB, which
+  is about **3600 samples** (0.6 second at 6000Hz). The build doesn't check this limit.
+- The **Pitch** of the event sets the playback rate:
+
+| Pitch | 1 | 2 | 3 | 4 (default) | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Playback rate (Hz) | 12000 | 10000 | 8000 | 6000 | 6000 | 4000 | 2000 | 2000 |
+
+Record an effect at 6000Hz to hear it unchanged with the default pitch.
+
+The frequency of a **Tone** isn't reproduced: it plays the same short sound as a beep.

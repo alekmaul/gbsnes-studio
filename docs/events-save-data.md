@@ -7,14 +7,17 @@ nav_order: 8
 
 # Save Data
 
-Cartridge SRAM saves, with 3 independent save slots. Each save stores the player's position and
-facing plus every variable. A save made by a game built with an earlier version of
-GB2SNES Studio, whose variables were smaller, counts as no save.
+Saves kept in the cartridge's battery backed memory, in **3 slots**. A save holds the scene,
+the player's position and direction, and every variable. Saves need the SRAM setting of
+[SNES Options](settings.html#snes-options).
 
-**Save Data** - writes the current save scope to a slot.
+A save made by a game built with GBSNES Studio 1.x, whose variables were smaller, counts as
+no save.
 
-**Load Data** - loads a slot back, restoring the player's position/facing and every variable.
+**Game Data: Save** - saves into a slot. The events under **On Save** run once it is done.
 
-**Clear Data** - erases a slot.
+**Game Data: Load** - loads a slot.
 
-**If Data Saved** - branches on whether a slot has a save in it.
+**Game Data: Clear** - erases a slot.
+
+**If Game Data Saved** - tests whether a slot holds a save.

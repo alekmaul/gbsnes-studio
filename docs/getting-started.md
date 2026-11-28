@@ -10,25 +10,23 @@ When you first open GB2SNES Studio you will see the _New Project_ window.
 <img src="/gbsnes-studio/assets/images/screenshots/new-project.png" alt="New Project window" width="752" />
 
 {: .note }
-> It's recommended to start with one of the sample templates, as they contain
-> examples of lots of the functionality GB2SNES Studio provides.
+> It's recommended to start with one of the sample projects, as they contain examples of lots
+> of the functionality GB2SNES Studio provides.
 
-If you have an existing project you can open it from here by clicking _Open_ and navigating
-to its `.gbsproj` file.
+If you have an existing project you can open it from here by clicking _Open Project_ and
+choosing its `.gbsproj` file.
 
 ## New Project
 
 Give your project a name to get started (don't worry, you can change this later) and choose
-a project template:
+a template:
 
-- **Sample Project** - an 8-scene sample game (dialogue, menus, actors, a save point).
-- **Sample Project (all genres)** - examples of top-down, platformer, point-and-click and
+- **Sample Project (all genres)** - examples of top down, platformer, point and click and
   shooter scenes.
+- **Sample Project** - an 8 scene sample game (dialogue, menus, actors, a save point).
 - **Blank Project** - a completely blank canvas.
 
-If you're new to GB2SNES Studio, one of the sample templates is the best starting point - they
-contain example scenes and scripts already set up so you can get a small idea of what's
-possible. Click _Create Project_ and you'll be taken to the _Project Editor_.
+Click _Create Project_ and you'll be taken to the [Project Editor](project-editor.html).
 
 <img src="/gbsnes-studio/assets/images/screenshots/project-editor.png" alt="Project Editor" width="1258" />
 

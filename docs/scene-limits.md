@@ -59,6 +59,18 @@ The status bar under each scene shows `A: n/19`, `S: n/32` and `T: n/30`:
 > in the editor - this is authoring guidance only, not a hard limit. The real ceiling is
 > always 19, regardless of scene size.
 
+## Running at once
+
+| Per scene | Limit |
+| --- | --- |
+| Projectiles in flight | 4 |
+| Actors running an **On Update** script | 16 |
+| Timers | 4 |
+
+{: .note }
+> Many actors moving or running scripts at the same time cost processor time: a scene with a
+> dozen busy actors can slow down. Test it in an accurate emulator.
+
 ## Variables
 
 A project can use up to **768** variables, each from -32768 to 32767. They are shared by all
@@ -66,7 +78,5 @@ its scenes, and the local and temporary variables of an actor, trigger or scene 
 
 ## Scripts
 
-A single compiled script (all the events on one actor, trigger or scene, including anything
-reached by Call Script) must fit in **32 KB**. This is generous in practice - it's the same
-budget as an entire SNES memory bank - but a very large script built from many nested
-conditionals and loops can still hit it; split it across multiple Custom Events if so.
+A single compiled script (all the events of one actor, trigger or scene, custom events
+included) must fit in **32 KB**, a whole SNES memory bank. This is generous in practice.

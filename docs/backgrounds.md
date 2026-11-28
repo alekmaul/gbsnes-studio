@@ -28,6 +28,9 @@ the extras are snapped to the nearest already-kept color and a warning is shown.
   Taller than 512px isn't supported yet - only horizontal streaming has been implemented so
   far.
 
+Scenes wider than 512px can't use [priority tiles](scenes.html#priority-tiles), unless they
+use parallax.
+
 See [Scene Limits](scene-limits.html) for the full picture, including the VRAM budget shared
 with actor sprites and the UI box.
 

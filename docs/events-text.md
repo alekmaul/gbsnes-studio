@@ -7,26 +7,32 @@ nav_order: 1
 
 # Text
 
-Dialogue, choices, menus and the overlay panel - all drawn on the BG3 dialogue-box layer.
+Dialogue, choices, menus and the overlay.
 
-**Display Text** - shows one or more pages of dialogue in the box, with a typewriter reveal
-effect and word-wrap. Supports inserting variable values and inline typewriter-speed codes -
-see [Dialogue Variables](dialogue-variables.html) for the full list.
+**Text: Display Dialogue** - shows one or more boxes of text with a typewriter effect. A line
+holds 27 characters (23 with an avatar) and long lines are wrapped. Choose an **Avatar** to
+show a 16x16 portrait beside the text. A text can show variables and change the typing speed:
+see [Dialogue Variables](dialogue-variables.html).
 
-**Display Text with Avatar** - the same as Display Text, with a 16x16 portrait shown alongside
-the text.
+**Text: Display Multiple Choice** - offers two choices and stores the answer in a variable:
+true for the first one, false for the second one or the **B** button.
 
-**Display Choice** - a yes/no prompt; the result is stored in a variable.
+**Text: Display Menu** - offers a list of 2 to 8 choices and stores the number of the chosen
+one in a variable. Options can make the last choice, or the **B** button, give 0. Each choice
+holds 6 characters. The **Menu** layout shows the choices in two columns; the **Dialogue**
+layout shows them in one column, which holds **6 choices** at most.
 
-**Display Menu** - a scrollable list of options (1 or 2 columns), navigated with Up/Down and
-confirmed with A/B; the chosen option is stored in a variable.
+**Text: Set Animation Speed** - how fast the box opens and closes and how fast the text types,
+for the following texts. The **Fast forward text while buttons held** box has no effect.
 
-**Text: Set Animation Speed** - sets the dialogue box's slide-in/slide-out speed and the default
-typewriter speed used by every Display Text event that follows, until changed again.
+**Overlay: Show** - covers the screen with a solid panel, from a given row to the bottom. The
+color and the X position have no effect.
 
-**Overlay Show** - shows a solid panel that can cover part or all of the screen, independent of
-the dialogue box.
+**Overlay: Move To** - slides the overlay to another row; the script waits until it arrives.
+The X position has no effect.
 
-**Overlay Move To** - slides the overlay panel to a new row.
+**Overlay: Hide** - removes the overlay.
 
-**Overlay Hide** - hides the overlay panel.
+{: .note }
+> Overlay rows are counted from 0 (the top, the whole screen covered) to 18 (below the screen,
+> hidden).
