@@ -133,7 +133,7 @@
   "FIELD_REMOVE_INPUT_SCRIPT_ON": "Rimuovi script collegato all'input",
   "FIELD_ANIMATION_FRAME": "Frame di Animazione",
   "FIELD_INITIAL_FRAME": "Frame iniziale",
-  "FIELD_MATH_NOTE": "Nota: le Variabili hanno un valore massimo di 255 e cicleranno per valori superiori a 255 o inferiori a 0.",
+  "FIELD_MATH_NOTE": "Nota: le Variabili vanno da -32768 a 32767 e ciclano oltre questi valori.",
   "FIELD_TRUE": "True",
   "FIELD_FALSE": "False",
   "FIELD_VARIABLE": "Variabile",

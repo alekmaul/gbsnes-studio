@@ -133,7 +133,7 @@
   "FIELD_REMOVE_INPUT_SCRIPT_ON": "Usuń skrypt dołączony do wykonania",
   "FIELD_ANIMATION_FRAME": "Klatka animacji",
   "FIELD_INITIAL_FRAME": "Klatka początkowa",
-  "FIELD_MATH_NOTE": "Uwaga: Maksymalna wartość zmiennych wynosi 255 i zostaną zapętlone jeżeli wartość będzie wyższa niż 255 lub niższa niż 0.",
+  "FIELD_MATH_NOTE": "Uwaga: zmienne przyjmują wartości od -32768 do 32767 i zapętlają się poza tym zakresem.",
   "FIELD_TRUE": "Prawda",
   "FIELD_FALSE": "Fałsz",
   "FIELD_VARIABLE": "Zmienna",

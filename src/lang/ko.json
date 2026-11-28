@@ -123,7 +123,7 @@
   "FIELD_REMOVE_INPUT_SCRIPT_ON": "Remove script attached to input",
   "FIELD_ANIMATION_FRAME": "Animation Frame",
   "FIELD_INITIAL_FRAME": "Initial Frame",
-  "FIELD_MATH_NOTE": "Note: Variables have max values of 255 and will wrap if increased above 255 or below 0.",
+  "FIELD_MATH_NOTE": "Note: Variables hold -32768 to 32767 and wrap around beyond these values.",
   "FIELD_TRUE": "True",
   "FIELD_FALSE": "False",
   "FIELD_VARIABLE": "Variable",

@@ -124,7 +124,7 @@
   "FIELD_REMOVE_INPUT_SCRIPT_ON": "Tak awa script attachit tae inpit",
   "FIELD_ANIMATION_FRAME": "Animation Frame",
   "FIELD_INITIAL_FRAME": "Stairtin Frame",
-  "FIELD_MATH_NOTE": "Note: Variables hiv max a vailyie o 255 an see gin it g's up ower 255 or ablow 0, it'll wrap aroond",
+  "FIELD_MATH_NOTE": "Note: Variables haud -32768 tae 32767 an wrap aroond ayont thir values.",
   "FIELD_TRUE": "True",
   "FIELD_FALSE": "Fause",
   "FIELD_VARIABLE": "Variable",

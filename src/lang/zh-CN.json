@@ -123,7 +123,7 @@
   "FIELD_REMOVE_INPUT_SCRIPT_ON": "移除控制器按钮绑定的脚本",
   "FIELD_ANIMATION_FRAME": "动画帧",
   "FIELD_INITIAL_FRAME": "初始帧",
-  "FIELD_MATH_NOTE": "Note: 变量的最大值为255，如果高于255或低于0则会折行。",
+  "FIELD_MATH_NOTE": "Note: 变量的范围是-32768到32767，超出范围会折行。",
   "FIELD_TRUE": "True",
   "FIELD_FALSE": "False",
   "FIELD_VARIABLE": "变量",

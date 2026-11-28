@@ -142,7 +142,7 @@
   "FIELD_REMOVE_INPUT_SCRIPT_ON": "Remover script associado a clique de Botão",
   "FIELD_ANIMATION_FRAME": "Fotograma de Animação",
   "FIELD_INITIAL_FRAME": "Fotograma Inicial",
-  "FIELD_MATH_NOTE": "Nota: As Variáveis tem valor máximo de 255 e darão a volta se aumentadas para além de 255 ou abaixo de 0",
+  "FIELD_MATH_NOTE": "Nota: As Variáveis vão de -32768 a 32767 e dão a volta para além destes valores.",
   "FIELD_TRUE": "Verdadeiro",
   "FIELD_FALSE": "Falso",
   "FIELD_VARIABLE": "Variável",

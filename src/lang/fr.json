@@ -189,7 +189,7 @@
   "FIELD_REMOVE_INPUT_SCRIPT_ON": "Supprimer le script relié à la saisie",
   "FIELD_ANIMATION_FRAME": "Trame d'animation",
   "FIELD_INITIAL_FRAME": "Trame initiale",
-  "FIELD_MATH_NOTE": "Remarque : les variables ont une valeur maximale de 255 et seront ajustées si elles dépassent 255 ou font moins que 0.",
+  "FIELD_MATH_NOTE": "Remarque : les variables vont de -32768 à 32767 et rebouclent au-delà de ces valeurs.",
   "FIELD_TRUE": "Vrai",
   "FIELD_FALSE": "Faux",
   "FIELD_VARIABLE": "Variable",

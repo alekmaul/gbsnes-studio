@@ -141,7 +141,7 @@
   "FIELD_REMOVE_INPUT_SCRIPT_ON": "Entfernt angefügtes Skript von Eingabe",
   "FIELD_ANIMATION_FRAME": "Animationsframe",
   "FIELD_INITIAL_FRAME": "Anfangsframe",
-  "FIELD_MATH_NOTE": "Hinweis: Variablen haben Maximalwerte von 255 und werden umgebrochen, wenn sich die Werte über 255 oder unter 0 befinden.",
+  "FIELD_MATH_NOTE": "Hinweis: Variablen reichen von -32768 bis 32767 und werden darüber hinaus umgebrochen.",
   "FIELD_TRUE": "Wahr",
   "FIELD_FALSE": "Falsch",
   "FIELD_VARIABLE": "Variable",

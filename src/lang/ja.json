@@ -124,7 +124,7 @@
   "FIELD_REMOVE_INPUT_SCRIPT_ON": "操作で追加したスクリプトを削除する",
   "FIELD_ANIMATION_FRAME": "アニメーションフレーム",
   "FIELD_INITIAL_FRAME": "初期フレーム",
-  "FIELD_MATH_NOTE": "Note:変数の最大値は255です。255を超えるか0を下回ると折り返します",
+  "FIELD_MATH_NOTE": "Note:変数の範囲は-32768から32767です。この範囲を超えると折り返します",
   "FIELD_TRUE": "True",
   "FIELD_FALSE": "False",
   "FIELD_VARIABLE": "変数",
