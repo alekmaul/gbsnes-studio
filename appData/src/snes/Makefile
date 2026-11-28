@@ -6,7 +6,7 @@
 # compiler via ejectBuild) and are picked up automatically by snes_rules.
 #
 # Config comes from decision D3 of the M0 cadrage:
-#   LoROM + FastROM, SRAM 8 KB (SRAMSIZE=03).
+#   LoROM + SlowROM (FastROM on demand), SRAM 8 KB (SRAMSIZE=03).
 # A build replaces the settings below, in its own copy of this file, with the
 # project's (buildSnesRom.js), so an exported source builds the same ROM.
 #---------------------------------------------------------------------------------
@@ -15,8 +15,8 @@ ifeq ($(strip $(PVSNESLIB_HOME)),)
 $(error "PVSNESLIB_HOME is not set (must be a Unix-style path, e.g. /c/snesdev/pvsneslib)")
 endif
 
-# D3: FastROM to give the 65816 some headroom for the script VM + actors
-FASTROM := 1
+# ROM speed: 0 SlowROM, 1 FastROM (the project's setting, see above)
+FASTROM := 0
 
 export ROMNAME  := game
 export ROMTITLE ?= GB STUDIO SNES

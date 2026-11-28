@@ -167,7 +167,7 @@ selection — SNES is the only path). Stages:
    and runs `smconv` to rebuild the snesmod soundbank (`res/soundbank.{bnk,h}`).
 4. **`buildSnesRom.js`** — pure JS orchestration (no `make`/shell): generates `hdr.asm`, runs
    `816-tcc → 816-opt → constify → wla-65816` per `.c` and `wla-65816` per `.asm`, links with
-   `wlalink` → `build/rom/game.sfc`. LoROM + FastROM, SRAM 8 KB, auto header (no JS header
+   `wlalink` → `build/rom/game.sfc`. LoROM, SlowROM unless `settings.snesFastRom`, SRAM 8 KB, auto header (no JS header
    patching). `constify` (it reads the `.c` file) puts the `const` data in ROM.
 5. Web builds additionally copy `appData/snes-js-emulator` (a JS SNES emulator, `SnesJs`) and
    template the `index.html`.
@@ -464,7 +464,7 @@ by target, `undefined` target still falls back to gb).
   (no `make`/shell): generates `hdr.asm` from `devkitsnes/include/hdr.asm.in`, runs
   `816-tcc → 816-opt → constify → wla-65816` per `.c` and `wla-65816` per `.asm`, builds
   `linkfile`
-  (+ `pvsneslib/lib/LoROM_FastROM/*.obj`), `wlalink` → `build/rom/game.sfc`. LoROM + FastROM,
+  (+ `pvsneslib/lib/LoROM_{SlowROM,FastROM}/*.obj`), `wlalink` → `build/rom/game.sfc`. LoROM,
   SRAM 8 KB, auto header (no JS header patching). Runs `816-opt` with `-q` (mirrors the
   `snes_rules` edit) and its `filterLog` also strips ANSI colour codes and drops the pure
   banner noise (`816opt: (x) version …`, the wla/wlalink box rule lines) so "Build & Run" /
@@ -859,7 +859,7 @@ by target, `undefined` target still falls back to gb).
 - **`appData/snes-js-emulator/`** — M10 (Play button / web export), the SNES counterpart of
   `appData/js-emulator` (GameBoy-Online, the GB target's bundled JS emulator). Vendors
   [angelo-wf/SnesJs](https://github.com/angelo-wf/SnesJs) (MIT, pure JS, LoROM-only — matches
-  this project's own D3 LoROM+FastROM decision) for the actual 65816/PPU/SPC700 emulation core;
+  this project's own D3 LoROM decision) for the actual 65816/PPU/SPC700 emulation core;
   `js/main.js`, `index.html`, `css/style.css` are this project's own, wiring the vendored core to
   a `fetch("rom/game.sfc")` auto-boot instead of upstream's file-picker UI, and to the project's
   own Settings > Controls mapping. The `customControls` JSON `buildProject.js` templates in now

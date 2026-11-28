@@ -61779,6 +61779,7 @@
         }
     ],
     "settings": {
+        "snesFastRom": true,
         "startSceneId": "382961a1-e615-4b92-92a7-f1a791b50b7a",
         "startX": 0,
         "startY": 0,

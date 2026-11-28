@@ -497,7 +497,7 @@ dir, drops the generated data files into `src/data/`, sets `PVSNESLIB_HOME` + en
 - **D1** Mode 1: BG1 = decor, BG3 = UI/text/overlay, OAM = actors (1 sprite 16×16 per actor).
   Sprite size pair `OBJ_SIZE8_L16` (small 8×8 for cursor/UI, large 16×16 for actors).
 - **D2** 256×224 → 32×28 tiles; camera margins `−32 / −28`.
-- **D3** LoROM + FastROM, SRAM 8 KB (`SRAMSIZE=03`), auto `hdr.asm`, output `game.sfc`.
+- **D3** LoROM, SlowROM by default (FastROM is a project setting), SRAM 8 KB (`SRAMSIZE=03`), auto `hdr.asm`, output `game.sfc`.
 - **D4** 1 `BankedData` bank → 1 `.SECTION SUPERFREE` (`.incbin` blob); `BANK_PTR` → far 24-bit
   pointer, direct dereference (no `PUSH_BANK` — validated on Mesen 2). `BankManager.c` is gone.
 - **D5** Explicit palettes (indexed PNG), fades via brightness register.

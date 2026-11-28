@@ -52,6 +52,17 @@ const sramOptions = [
   },
 ];
 
+const romSpeedOptions = [
+  {
+    value: false,
+    label: "SlowROM (2.68MHz, default)",
+  },
+  {
+    value: true,
+    label: "FastROM (3.58MHz)",
+  },
+];
+
 // Power-of-2 LoROM bank counts buildSnesRom.js's romSizing() already
 // understands (32 KB/bank) - a project with many backgrounds/sprites/music
 // tracks can overflow the 8-bank (256 KB) default at link time
@@ -110,6 +121,7 @@ const SettingsPage: FC = () => {
   const snesRegion = settings.snesRegion || "ntsc";
   const snesSramSize = settings.snesSramSize || "03";
   const snesRomBanks = settings.snesRomBanks || 8;
+  const snesFastRom = settings.snesFastRom === true;
 
   const currentRegionValue = regionOptions.find(
     (option) => option.value === snesRegion
@@ -119,6 +131,9 @@ const SettingsPage: FC = () => {
   );
   const currentRomBanksValue = romBanksOptions.find(
     (option) => option.value === snesRomBanks
+  );
+  const currentRomSpeedValue = romSpeedOptions.find(
+    (option) => option.value === snesFastRom
   );
 
   const onSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -151,6 +166,10 @@ const SettingsPage: FC = () => {
 
   const onChangeRomBanks = (snesRomBanks: number) => {
     editSettings({ snesRomBanks });
+  };
+
+  const onChangeRomSpeed = (snesFastRom: boolean) => {
+    editSettings({ snesFastRom });
   };
 
   const defaultPlayerSprites = settings.defaultPlayerSprites || {};
@@ -208,6 +227,7 @@ const SettingsPage: FC = () => {
             l10n("SETTINGS_SNES_REGION"),
             l10n("SETTINGS_SNES_SRAM"),
             l10n("SETTINGS_SNES_ROM_BANKS"),
+            l10n("SETTINGS_SNES_ROM_SPEED"),
           ]}
         >
           <CardAnchor id="settingsSnesOptions" />
@@ -260,6 +280,21 @@ const SettingsPage: FC = () => {
                 options={romBanksOptions}
                 onChange={(newValue: { value: number }) => {
                   onChangeRomBanks(newValue.value);
+                }}
+              />
+            </SettingRowInput>
+          </SearchableSettingRow>
+          <SearchableSettingRow
+            searchTerm={searchTerm}
+            searchMatches={[l10n("SETTINGS_SNES_ROM_SPEED")]}
+          >
+            <SettingRowLabel>{l10n("SETTINGS_SNES_ROM_SPEED")}</SettingRowLabel>
+            <SettingRowInput>
+              <Select
+                value={currentRomSpeedValue}
+                options={romSpeedOptions}
+                onChange={(newValue: { value: boolean }) => {
+                  onChangeRomSpeed(newValue.value);
                 }}
               />
             </SettingRowInput>

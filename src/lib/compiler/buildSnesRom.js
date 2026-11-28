@@ -21,7 +21,7 @@ import copy, { pathExists } from "../helpers/fsCopy";
  *   linkfile (local .obj + pvsneslib/lib/<map>_<speed>/*.obj)
  *   wlalink -> build/rom/game.sfc
  *
- * Decisions D3 (LoROM + FastROM, SRAM 8 KB, auto header) and D7 (vendored
+ * Decisions D3 (LoROM, SlowROM or FastROM, SRAM 8 KB, auto header) and D7 (vendored
  * toolchain) from the M0 cadrage. Ported forward from the v1.1.4 SNES port
  * (main branch) with no functional changes - resolvePvsHome()'s asar fixes
  * (v1.1.2/v1.1.3) already apply cleanly since helpers/fsCopy.js's asar-safe
@@ -80,6 +80,7 @@ const toolchainStamp = async (root) => {
     "devkitsnes/bin",
     "devkitsnes/tools",
     "pvsneslib/lib/LoROM_FastROM",
+    "pvsneslib/lib/LoROM_SlowROM",
   ];
   const lines = [];
   for (const folder of folders) {
@@ -344,7 +345,8 @@ const buildSnesRom = async ({
 } = {}) => {
   const settings = data.settings || {};
   const hirom = false; // D3
-  const fastrom = settings.snesFastRom !== false; // D3, on by default
+  // SlowROM, the usual speed of a cartridge, unless the project asks for more
+  const fastrom = settings.snesFastRom === true;
   const romMode = hirom ? "HiROM" : "LoROM";
   const romSpeed = fastrom ? "FastROM" : "SlowROM";
 

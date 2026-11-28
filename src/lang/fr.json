@@ -409,5 +409,6 @@
   "FIELD_DISABLE_AUTOMATIC_FADE_IN": "Désactiver le fondu d'entrée automatique",
   "FIELD_ENABLE_AUTOMATIC_FADE_IN": "Activer le fondu d'entrée automatique",
   "FIELD_AUTOMATIC_FADE_IN_DISABLED": "Le fondu d'entrée automatique est désactivé pour cette scène",
-  "FIELD_AUTOMATIC_FADE_IN_DISABLED_INFO": "Vous devez ajouter un événement « {eventName} » vous-même."
+  "FIELD_AUTOMATIC_FADE_IN_DISABLED_INFO": "Vous devez ajouter un événement « {eventName} » vous-même.",
+  "SETTINGS_SNES_ROM_SPEED": "Vitesse de la ROM"
 }

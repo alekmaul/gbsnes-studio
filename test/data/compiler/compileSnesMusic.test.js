@@ -124,7 +124,7 @@ maybe("compileSnesMusic (smconv) + buildProject", () => {
           Path.join(outputRoot, "build", "rom", "game.sfc")
         );
         expect(rom.length).toBe(8 * 0x8000);
-        expect(rom[0x7fd5]).toBe(0x30); // LoROM | FastROM
+        expect(rom[0x7fd5]).toBe(0x20); // LoROM, SlowROM
 
         // the soundbank was rebuilt from the project's .mod
         const sbH = await fs.readFile(
@@ -202,7 +202,7 @@ maybe("compileSnesMusic (smconv) + buildProject", () => {
         const rom = await fs.readFile(
           Path.join(outputRoot, "build", "rom", "game.sfc")
         );
-        expect(rom[0x7fd5]).toBe(0x30); // LoROM | FastROM
+        expect(rom[0x7fd5]).toBe(0x20); // LoROM, SlowROM
 
         // passed through byte-identical, not re-converted.
         const compiledIt = await fs.readFile(

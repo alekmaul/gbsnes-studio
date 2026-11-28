@@ -781,5 +781,6 @@
   "FIELD_DISABLE_AUTOMATIC_FADE_IN": "Disable Automatic Fade In",
   "FIELD_ENABLE_AUTOMATIC_FADE_IN": "Enable Automatic Fade In",
   "FIELD_AUTOMATIC_FADE_IN_DISABLED": "Automatic Fade In is disabled for this scene",
-  "FIELD_AUTOMATIC_FADE_IN_DISABLED_INFO": "You must add a \"{eventName}\" event manually."
+  "FIELD_AUTOMATIC_FADE_IN_DISABLED_INFO": "You must add a \"{eventName}\" event manually.",
+  "SETTINGS_SNES_ROM_SPEED": "ROM Speed"
 }

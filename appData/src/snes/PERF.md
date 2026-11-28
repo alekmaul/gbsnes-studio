@@ -19,6 +19,22 @@ unchanged.
 
 ---
 
+## ROM speed (2026-11-28)
+
+ROMs are SlowROM by default, FastROM being a project setting. Main loop rate over 900 frames in
+Mesen, same builds apart from the speed:
+
+| Scene | SlowROM | FastROM |
+| --- | --- | --- |
+| Sample "Outside" / "Sample Town" / "Path to Sample Town" | 58.6 to 59.5 | 59.4 to 59.9 |
+| 6 moving actors | 60.0 | 60.0 |
+| 10 moving actors | 53.6 | 60.0 |
+| 14 moving actors | 30.0 | 53.3 |
+| 14 moving actors, wide scene | 29.7 | 50.3 |
+| Sample "Space Battle" (15 actors with an On Update script) | 20.7 | 27.8 |
+
+The sections below were measured in FastROM.
+
 ## ROM
 
 `snesromusage` on a 9-actor / 32×32-scene / music stress ROM:

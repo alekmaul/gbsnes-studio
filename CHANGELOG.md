@@ -22,6 +22,8 @@ changes below are relative to 1.1.9.
   and 0: check any script which relied on it, such as a lives counter. A 16 bit engine field
   takes one variable instead of two.
 - Saved games of a ROM built with 1.x are ignored.
+- ROMs are now **SlowROM** by default; FastROM is the **ROM Speed** setting, which the
+  "all genres" sample project uses.
 - Every scene starts black and fades in by itself, the first one included; the fade speed of
   **Change Scene** is now that of the fade out only.
 - **Music: Play Track** now follows its **Loop** box: a track whose box is unticked plays

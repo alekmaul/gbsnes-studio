@@ -11,6 +11,8 @@ ROM: there is no target platform to choose.
 ## SNES Options
 
 - **Region** - NTSC or PAL, sets the cartridge header's country code.
+- **ROM Speed** - SlowROM (2.68MHz, default), the usual speed of a cartridge, or FastROM
+  (3.58MHz), which runs the game's code faster but needs a FastROM cartridge.
 - **Save Data (SRAM)** - the battery backed memory used by the save events: None, or 8KB
   (Battery, default).
 - **ROM Size** - the total size of the cartridge: 256KB / 8 banks (default), 512KB / 16 banks,

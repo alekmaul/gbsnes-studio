@@ -24,6 +24,7 @@ describe("toolchainStamp", () => {
       await write("devkitsnes/bin/816-tcc", "a");
       await write("devkitsnes/tools/816-opt", "b");
       await write("pvsneslib/lib/LoROM_FastROM/libc.obj", "c");
+      await write("pvsneslib/lib/LoROM_SlowROM/libc.obj", "c");
       const first = await toolchainStamp(root);
       expect(await toolchainStamp(root)).toBe(first);
 
@@ -32,7 +33,11 @@ describe("toolchainStamp", () => {
       expect(added).not.toBe(first);
 
       await write("pvsneslib/lib/LoROM_FastROM/libc.obj", "longer");
-      expect(await toolchainStamp(root)).not.toBe(added);
+      const changed = await toolchainStamp(root);
+      expect(changed).not.toBe(added);
+
+      await write("pvsneslib/lib/LoROM_SlowROM/libc.obj", "longer");
+      expect(await toolchainStamp(root)).not.toBe(changed);
     } finally {
       await fs.remove(root);
     }
@@ -124,7 +129,7 @@ maybe("buildSnesRom", () => {
   });
 
   test(
-    "builds the engine skeleton into a bootable LoROM/FastROM .sfc",
+    "builds the engine skeleton into a bootable LoROM/SlowROM .sfc",
     async () => {
       const warnings = [];
       const { romPath } = await buildSnesRom({
@@ -146,8 +151,8 @@ maybe("buildSnesRom", () => {
         .replace(/\0+$/, "");
       expect(title.trim()).toBe("SNESBUILDTEST");
 
-      // Map mode byte: $20 LoROM | $10 FastROM
-      expect(rom[0x7fd5]).toBe(0x30);
+      // Map mode byte: $20 LoROM, SlowROM by default
+      expect(rom[0x7fd5]).toBe(0x20);
 
       // The symbol file should have been produced and de-colon'd for Mesen
       const sym = await fs.readFile(

@@ -22,7 +22,7 @@ Give your project a name to get started (don't worry, you can change this later)
 a template:
 
 - **Sample Project (all genres)** - examples of top down, platformer, point and click and
-  shooter scenes.
+  shooter scenes. Its shooter scene is busy, so this one uses [FastROM](settings.html#snes-options).
 - **Sample Project** - an 8 scene sample game (dialogue, menus, actors, a save point).
 - **Blank Project** - a completely blank canvas.
 

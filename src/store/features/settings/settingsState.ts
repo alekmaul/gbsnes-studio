@@ -14,6 +14,7 @@ export type SettingsState = {
   snesRegion?: "ntsc" | "pal";
   snesSramSize?: string;
   snesRomBanks?: number;
+  snesFastRom?: boolean;
   startSceneId: string;
   playerSpriteSheetId: string;
   // Per scene-type default (keyed by SceneTypeSelect's numeric-string
