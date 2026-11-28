@@ -32,7 +32,7 @@ test("Should use default variable name with not renamed", () => {
   } as unknown) as Store<RootState, AnyAction>;
 
   render(
-    <VariableSelect type="8bit" entityId="" value="0" onChange={() => {}} />,
+    <VariableSelect entityId="" value="0" onChange={() => {}} />,
     store,
     {}
   );
@@ -73,7 +73,7 @@ test("Should use default custom event variable name with not renamed", () => {
 
   render(
     <VariableSelect
-      type="8bit"
+     
       entityId="customEvent1"
       value="0"
       onChange={() => {}}
@@ -117,7 +117,7 @@ test("Should use renamed variable", () => {
   } as unknown) as Store<RootState, AnyAction>;
 
   render(
-    <VariableSelect type="8bit" entityId="" value="0" onChange={() => {}} />,
+    <VariableSelect entityId="" value="0" onChange={() => {}} />,
     store,
     {}
   );
@@ -163,7 +163,7 @@ test("Should use renamed variable for custom event", () => {
 
   render(
     <VariableSelect
-      type="8bit"
+     
       entityId="customEvent1"
       value="0"
       onChange={() => {}}
@@ -208,7 +208,7 @@ test("Should be able to rename variable", async () => {
   } as unknown) as Store<RootState, AnyAction>;
 
   render(
-    <VariableSelect type="8bit" entityId="" value="0" onChange={() => {}} />,
+    <VariableSelect entityId="" value="0" onChange={() => {}} />,
     store,
     {}
   );
@@ -268,7 +268,7 @@ test("Should cancel rename when Escape is pressed", async () => {
   } as unknown) as Store<RootState, AnyAction>;
 
   render(
-    <VariableSelect type="8bit" entityId="" value="0" onChange={() => {}} />,
+    <VariableSelect entityId="" value="0" onChange={() => {}} />,
     store,
     {}
   );
@@ -324,7 +324,7 @@ test("Should complete rename when Escape is pressed", async () => {
   } as unknown) as Store<RootState, AnyAction>;
 
   render(
-    <VariableSelect type="8bit" entityId="" value="0" onChange={() => {}} />,
+    <VariableSelect entityId="" value="0" onChange={() => {}} />,
     store,
     {}
   );
