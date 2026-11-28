@@ -4,8 +4,8 @@ module.exports = {
     {
       name: "@electron-forge/maker-squirrel",
       config: {
-        name: "snes_studio",
-        exe: "snes-studio.exe",
+        name: "gb2snes_studio",
+        exe: "gb2snes-studio.exe",
         loadingGif: "src/assets/app/install.gif",
         setupIcon: "src/assets/app/icon/app_icon.ico",
       },
@@ -24,8 +24,8 @@ module.exports = {
     },
   ],
   packagerConfig: {
-    name: "SNES Studio",
-    executableName: "snes-studio",
+    name: "GB2SNES Studio",
+    executableName: "gb2snes-studio",
     packageManager: "yarn",
     icon: "src/assets/app/icon/app_icon",
     darwinDarkModeSupport: true,

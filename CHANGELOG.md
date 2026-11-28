@@ -22,6 +22,8 @@ changes below are relative to 1.1.9.
   and 0: check any script which relied on it, such as a lives counter. A 16 bit engine field
   takes one variable instead of two.
 - Saved games of a ROM built with 1.x are ignored.
+- The application is now **GB2SNES Studio** (`gb2snes-studio`): it installs next to GBSNES
+  Studio 1.x, without its preferences and recent projects.
 
 ### Added
 - **Five scene types**: Top Down 2D, Platformer (with ladders and one-way platforms),

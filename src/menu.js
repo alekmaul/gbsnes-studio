@@ -359,7 +359,7 @@ const buildMenu = async (plugins = []) => {
       role: "help",
       submenu: [
         {
-          // A real SNES Studio docs site now exists (docs/, published via
+          // A real GB2SNES Studio docs site now exists (docs/, published via
           // the BuildDocs workflow) - no longer sends users to the original
           // gbstudio.dev site, so the "(GB Studio)" suffix is gone too
           // (ported from main's identical fix).
@@ -534,11 +534,6 @@ const openAbout = () => {
     // the logo/version click - same itch.io page as MENU_LEARN_MORE above
     // and the update/migrate-warning Download buttons, not the docs site.
     homepage: "https://portabledev.itch.io/gbsnes-studio",
-    // Display-name rebrand (GB2SNES Studio, user-requested) - without this,
-    // the About window's own title falls back to package.json's "name"/
-    // "productName", which stays untouched on purpose (npm package name,
-    // installer/CI artifact naming - a separate, not-yet-made decision from
-    // the display brand).
     product_name: "GB2SNES Studio"
   });
 };

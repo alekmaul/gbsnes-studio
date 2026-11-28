@@ -16,7 +16,7 @@ Not vendored (present in the upstream repo but not needed here): `js/main.js`, `
 `lib/deflate.js`/`lib/inflate.js`/`lib/zip.js` (loading `.zip`-wrapped ROMs from a file picker) -
 none of that applies here, since the build always produces a plain `.sfc` fetched by URL.
 
-## SNES Studio-authored
+## GB2SNES Studio-authored
 
 - `index.html` / `css/style.css` - the page shell. `buildProject.js` string-replaces
   `___PROJECT_NAME___` / `___AUTHOR___` / `___PROJECT_HEAD___` / `___CUSTOM_CONTROLS___`, the

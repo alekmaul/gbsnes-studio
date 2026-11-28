@@ -6,8 +6,8 @@ const buildOutput = require("path").resolve(
   "..",
   "..",
   "out",
-  "SNES Studio-darwin-x64",
-  "SNES Studio.app"
+  "GB2SNES Studio-darwin-x64",
+  "GB2SNES Studio.app"
 );
 
 module.exports = () => {

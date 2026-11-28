@@ -18,9 +18,9 @@ module.exports = {
     poll: true,
     ignored: /node_modules/
   },
-  entry: Path.resolve(__dirname, "./src/bin/snes-studio-cli.ts"),
+  entry: Path.resolve(__dirname, "./src/bin/gb2snes-studio-cli.ts"),
   output: {
-    filename: 'snes-studio-cli.js',
+    filename: 'gb2snes-studio-cli.js',
     path: Path.resolve(__dirname, './out/cli'),
     publicPath: __dirname
   },

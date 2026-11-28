@@ -12,7 +12,7 @@
       <key>CFBundleTypeIconFile</key>
       <string>gbsproj.icns</string>
       <key>CFBundleTypeName</key>
-      <string>SNES Studio Project</string>
+      <string>GB2SNES Studio Project</string>
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
     </dict>

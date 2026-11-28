@@ -12,23 +12,16 @@ below for why). SNES is the only compile target this app builds for — there is
 engine, toolchain, or target-selection concept left anywhere in the tree.
 
 Branding: **GB2SNES Studio** (v4, renamed from "SNES Studio" — that name turned out to already
-be used by another, unrelated project) is the display name a user actually sees: the splash
-screen, the About window, the app toolbar's window title, `src/*.html`'s `<title>`s, and every
-locale string in `src/lang/*.json` (all locales — the name isn't translated, it's embedded
-verbatim in every language's sentences). This rename was deliberately scoped to display text
-only — nothing else changed. `productName`, `forge.config.js` names, the npm `name`,
-`executableName`, Squirrel/Store names and CI artifact names are still `SNES Studio` /
-`snes-studio` / `snes_studio` / `snesstudio` (not yet renamed — a separate decision from the
-display brand, left alone since it touches installer/CI naming rather than anything a user
-reads). `src/hooks/notarize.js`'s packaged-app path (`"SNES Studio.app"` etc.) and
-`src/bin/snes-studio-cli.ts`'s own usage text correctly still say `SNES Studio`/`snes-studio` -
-they reference the *actual* packaged/binary names, not display text, so they must keep matching
-whatever `productName`/the CLI's own filename really are until (if ever) those are renamed too.
-`menu.js`'s `openAbout()` sets `product_name: "GB2SNES Studio"` explicitly for exactly this
-reason - without it, the About window would fall back to `package.json`'s own unrenamed name.
-Still `gbstudio`-flavoured (not renamed on purpose, unrelated to the "SNES Studio"→"GB2SNES
-Studio" rename above): the `src/lib/helpers/gbstudio.js` module, and the `gbstudio.dev` doc/
-download URLs (point at the upstream site). `appBundleId` (`forge.config.js` +
+be used by another, unrelated project; 1.x was "GBSNES Studio") is the application's name
+everywhere: the splash screen, the About window, the window titles, `src/*.html`'s `<title>`s,
+every locale string in `src/lang/*.json` (the name isn't translated), and, since 2.0.0
+(user-asked), the packaged application too: `productName` and the packager `name`
+"GB2SNES Studio", npm `name` / `executableName` / CLI `gb2snes-studio`, Squirrel name
+`gb2snes_studio`, CI artifacts `gb2snes-studio-*`. These must stay consistent with each other
+(`src/hooks/notarize.js` repeats the macOS app path; `docs/installation.md` quotes the file
+names). The git repository, the itch.io page and the documentation URL stay `gbsnes-studio`.
+Still `gbstudio`-flavoured (not renamed on purpose): the `src/lib/helpers/gbstudio.js` module, and the
+`gbstudio.dev` doc/download URLs (point at the upstream site). `appBundleId` (`forge.config.js` +
 `src/hooks/notarize.js`, which needs its own matching copy) **was** `dev.gbstudio.gbstudio` but
 is now `dev.gb2snes.gb2snesstudio` (user-asked, reversing the earlier "left alone" decision) -
 a macOS app identity (CFBundleIdentifier), not literally the same kind of "display text" the
@@ -42,8 +35,7 @@ the latest release version (`github.repos.getLatestRelease`) — but the "Downlo
 button in both the update-available dialog (`updateChecker.js`) and the
 project-from-a-newer-version dialog (`migrateWarning.js`) opens
 `https://portabledev.itch.io/gbsnes-studio`, not a GitHub releases page: GitHub is the version
-source of truth, itch.io is where a user actually gets the binary. Neither the git repo name
-nor the itch.io URL changed as part of the GB2SNES Studio rename (explicitly out of scope).
+source of truth, itch.io is where a user actually gets the binary.
 **This was broken for a long time and nobody had noticed (user-found, v4): `updateChecker.js`'s
 real code had `owner: "chrismaltby", repo: "gb-studio"` - checking the *upstream* GB Studio
 project's own releases, nothing to do with this fork at all - and both its own Download button
@@ -62,9 +54,10 @@ remembering as its own case of the "fresh vendor import can silently drop a fork
 that nothing catches" pattern - this one wasn't caught by any test (network-dependent, nothing
 exercises it), only by a user directly reading the source.
 Icons/artwork under `src/assets/app/` are GBSNES-branded: `icon/app_icon.{png,ico,icns}` (a
-GB/SNES hybrid handheld), `icon/gbsproj.{png,ico,icns}` (a "SNES Studio Project" cartridge,
-the `.gbsproj` file-type icon) and `dmg/background.{png,tiff}` (the macOS installer window).
-The `.ico`/`.icns` are regenerated from the 1024×1024 `.png` with Pillow (`Image.save(…,
+GB/SNES hybrid handheld), `icon/gbsproj.{png,ico,icns}` (a "GB2SNES Studio Project" cartridge,
+the `.gbsproj` file-type icon, copied to `src/components/ui/icons/gbsproj.png`) and
+`dmg/background.{png,tiff}` (the macOS installer window, the `.tiff` holding both resolutions).
+The `.ico`/`.icns`/`.tiff` are regenerated from the `.png` files with Pillow (`Image.save(…,
 format="ICO"|"ICNS")`) — no ImageMagick on this box; Python 3 + Pillow is at `C:\python3`.
 `forge.config.js` `icon: "…/app_icon"` lets electron-forge pick `.icns`/`.ico`/`.png` per OS.
 
