@@ -13,6 +13,7 @@ import {
   EVENT_CALL_CUSTOM_EVENT
 } from "../../lib/compiler/eventTypes";
 import l10n from "../../lib/helpers/l10n";
+import compilerTarget from "../../lib/compiler/targets";
 import trimlines from "../../lib/helpers/trimlines";
 import events from "../../lib/events";
 import { CustomEventShape } from "../../store/stateShape";
@@ -103,7 +104,12 @@ class AddCommandButton extends Component {
     const { onAdd } = this.props;
     const { query } = this.state;
     clearTimeout(this.timeout);
-    onAdd(EVENT_TEXT, { text: trimlines(query) });
+    onAdd(EVENT_TEXT, { text: trimlines(
+      query,
+      compilerTarget.maxTextLineChars,
+      4,
+      compilerTarget.maxTextTotalChars
+    ) });
     this.setState({
       open: false,
       query: "",

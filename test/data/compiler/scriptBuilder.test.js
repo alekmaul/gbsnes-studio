@@ -472,6 +472,25 @@ test("Should be able to embed an inline !Sx! typewriter-speed code", () => {
   expect(strings).toEqual([`Hi${String.fromCharCode(1, 4)}there`]);
 });
 
+test("Should keep the lines of the SNES text box", () => {
+  const strings = [];
+  const sb = new ScriptBuilder([], { strings });
+  const text = "HELP ME!!!\nMy garden has been overrun\nby a spectacular monster...";
+  sb.textDialogue(text);
+  expect(strings).toEqual([text]);
+});
+
+test("Should wrap a long line at the width of the SNES text box", () => {
+  const strings = [];
+  const sb = new ScriptBuilder([], { strings, avatars: [{ id: "a" }] });
+  sb.textDialogue("abcdefghi abcdefghi abcdefghi abcdefghi");
+  sb.textDialogue("abcdefghi abcdefghi abcdefghi", "a");
+  expect(strings).toEqual([
+    "abcdefghi abcdefghi\nabcdefghi abcdefghi",
+    "abcdefghi abcdefghi\nabcdefghi",
+  ]);
+});
+
 test("Should be able to display choice", () => {
   const output = [];
   const strings = ["Hello World"];

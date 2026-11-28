@@ -141,6 +141,7 @@ import { is16BitCType } from "../helpers/engineFields";
 import target from "./targets";
 import rpnTokenizer from "../helpers/rpn/tokenizer";
 import rpnShuntingYard from "../helpers/rpn/shuntingYard";
+import snesTarget from "./targets/snes";
 
 class ScriptBuilder {
   constructor(output, options) {
@@ -446,8 +447,14 @@ class ScriptBuilder {
     const { strings, avatars, variables, event } = this.options;
     let text = this.replaceVariables(inputText, variables, event);
 
-    const maxPerLine = avatarId ? 16 : 18;
-    text = trimlines(text, maxPerLine);
+    // The limits of the editor's own text field (eventTextDialogue.js)
+    const maxPerLine = avatarId
+      ? snesTarget.maxTextLineCharsWithAvatar
+      : snesTarget.maxTextLineChars;
+    const maxTotal = avatarId
+      ? snesTarget.maxTextTotalCharsWithAvatar
+      : snesTarget.maxTextTotalChars;
+    text = trimlines(text, maxPerLine, 4, maxTotal);
     // v4 (user-asked): !S0!..!S5! inline typewriter-speed codes - must run
     // after trimlines() above, which still needs the literal "!Sx!" text to
     // correctly exclude it from line-wrap math (see encodeTextSpeedCodes's

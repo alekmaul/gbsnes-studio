@@ -4,10 +4,17 @@ import PropTypes from "prop-types";
 import { Textarea } from "../library/Forms";
 import trimlines, { textNumLines } from "../../lib/helpers/trimlines";
 import l10n from "../../lib/helpers/l10n";
+import compilerTarget from "../../lib/compiler/targets";
 import { SceneShape, ActorShape, EventShape } from "../../store/stateShape";
 
 const DialogueReviewLine = ({ dialogueLine, onChange, ...props }) => {
-  const maxPerLine = dialogueLine.line.args.avatarId ? 16 : 18;
+  const { avatarId } = dialogueLine.line.args;
+  const maxPerLine = avatarId
+    ? compilerTarget.maxTextLineCharsWithAvatar
+    : compilerTarget.maxTextLineChars;
+  const maxTotal = avatarId
+    ? compilerTarget.maxTextTotalCharsWithAvatar
+    : compilerTarget.maxTextTotalChars;
   return (
     <div>
       {Array.isArray(dialogueLine.line.args.text) ? (
@@ -32,7 +39,7 @@ const DialogueReviewLine = ({ dialogueLine, onChange, ...props }) => {
                 onChange(
                   dialogueLine.line.args.text.map((value, valueIndex) => {
                     if (valueIndex === textIndex) {
-                      return trimlines(e.currentTarget.value, maxPerLine);
+                      return trimlines(e.currentTarget.value, maxPerLine, 4, maxTotal);
                     }
                     return value;
                   })
@@ -59,7 +66,7 @@ const DialogueReviewLine = ({ dialogueLine, onChange, ...props }) => {
             value={dialogueLine.line.args.text}
             placeholder={l10n("FIELD_TEXT_PLACEHOLDER")}
             onChange={e => {
-              onChange(trimlines(e.currentTarget.value, maxPerLine));
+              onChange(trimlines(e.currentTarget.value, maxPerLine, 4, maxTotal));
             }}
           />
         </div>

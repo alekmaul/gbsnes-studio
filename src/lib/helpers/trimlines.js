@@ -2,6 +2,8 @@ const LINE_MAX = 4;
 const LINE_MIN = 2;
 const CHARS_PER_LINE = 18;
 const CHARS_MAX_TOTAL = 18 + 18 + 16;
+// The engine builds a text in 128 bytes (ui_text, ui.c)
+const STRING_MAX = 126;
 
 export const varRegex = new RegExp("\\$[VLT]?[0-9]+\\$", "g");
 export const varCharRegex = new RegExp("#[VLT]?[0-9]+#", "g");
@@ -95,7 +97,8 @@ const trimlines = (
                 return `${cropped}\n${trimlines(
                   line.substring(cropped.length + 1, line.length),
                   maxCharsPerLine,
-                  maxLines
+                  maxLines,
+                  maxTotal
                 )}`;
               }
             }
@@ -117,8 +120,8 @@ const trimlines = (
       })
       .slice(0, maxLines)
       .join("\n")
-      // Crop to max 80 characters used in C string buffer
-      .substring(0, 80)
+      // Crop to what the C string buffer holds
+      .substring(0, STRING_MAX)
   );
 };
 
