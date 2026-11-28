@@ -25,6 +25,8 @@ Open your `.gbsproj` file: the project is converted. Then check the following po
 - **Variables** now go from -32768 to 32767. **Variable: Increment By 1** and **Decrement By
   1** no longer stop at 255 and 0: check the scripts which relied on it, such as a lives
   counter. A 16 bit engine field now takes one variable instead of two.
+- **Fades** - every scene now fades in by itself, from black, whatever the fade speed of the
+  event which led to it. See [automatic fade in](scenes.html#automatic-fade-in).
 - **Saved games** of a ROM built with 1.x are ignored.
 - **Ejected engine** - if your project has an `assets/engine` folder, your changes have to be
   made again on the new engine.

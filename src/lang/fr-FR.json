@@ -344,5 +344,10 @@
   "DIALOG_UPDATE_DONT_ASK_AGAIN": "Ne plus me demander",
   "DIALOG_UP_TO_DATE": "Vous êtes à jour !",
   "DIALOG_NEWEST_VERSION_AVAILABLE": "GB2SNES Studio {version} est la version la plus récente disponible.",
-  "DIALOG_UNABLE_TO_CHECK_LATEST_VERSION": "Impossible de vérifier la dernière version pour le moment"
+  "DIALOG_UNABLE_TO_CHECK_LATEST_VERSION": "Impossible de vérifier la dernière version pour le moment",
+  "FIELD_AUTOMATIC": "Automatique",
+  "FIELD_DISABLE_AUTOMATIC_FADE_IN": "Désactiver le fondu d'entrée automatique",
+  "FIELD_ENABLE_AUTOMATIC_FADE_IN": "Activer le fondu d'entrée automatique",
+  "FIELD_AUTOMATIC_FADE_IN_DISABLED": "Le fondu d'entrée automatique est désactivé pour cette scène",
+  "FIELD_AUTOMATIC_FADE_IN_DISABLED_INFO": "Vous devez ajouter un événement « {eventName} » vous-même."
 }

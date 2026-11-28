@@ -306,7 +306,8 @@ describe("compileSnesData - sprites", () => {
       ])
     );
     const script = out.stats.scriptBytes[0];
-    expect(script.slice(-3, -1)).toEqual([0x7c, 1]);
+    // then the scene's automatic Fade In (nothing here waits for it) and END
+    expect(script.slice(-5)).toEqual([0x7c, 1, 0x0d, 1, 0]);
     // two states in the player's slot
     const { data } = out.stats.sceneSprites[0];
     expect(data[(data[1] | (data[2] << 8)) + 4]).toBe(2);
@@ -809,6 +810,78 @@ describe("compileSnesData - MUSIC_PLAY preload hoist (v4, 'Space Battle' fix)", 
     const blob = out.stats.sceneBlobs[0];
     expect(musicPreloadByte(blob)).toBe(0); // track-a is index 0
     expect(anyScriptHasMusicOpcode(out)).toBe(false);
+  });
+});
+
+describe("compileSnesData - automatic fade in", () => {
+  const FADE_IN = 0x0d;
+  const WAIT = 0x0b;
+  const wait = { id: "w", command: "EVENT_WAIT", args: { time: 0.5 } };
+  const fadeIn = { id: "f", command: "EVENT_FADE_IN", args: { speed: 4 } };
+
+  const compileScene = async (scene) => {
+    const out = await compileSnesData(
+      {
+        _version: "2.0.0",
+        _release: "7",
+        settings: { target: "snes", startSceneId: "s0", startX: 0, startY: 0 },
+        backgrounds: [
+          { id: "bg", filename: "placeholder.png", width: 20, height: 18 },
+        ],
+        spriteSheets: [],
+        variables: [],
+        scenes: [
+          {
+            id: "s0",
+            name: "scene",
+            backgroundId: "bg",
+            width: 20,
+            height: 18,
+            actors: [],
+            triggers: [],
+            script: [wait],
+            ...scene,
+          },
+        ],
+      },
+      { projectRoot: PROJECT_DIR, warnings: () => {} }
+    );
+    return out.stats.scriptBytes[0];
+  };
+
+  test("is added at speed 1 before the first waiting event", async () => {
+    const script = await compileScene({});
+    expect(script.slice(0, 3)).toEqual([FADE_IN, 1, WAIT]);
+  });
+
+  test("takes the speed of the scene", async () => {
+    const script = await compileScene({ autoFadeSpeed: 3 });
+    expect(script.slice(0, 2)).toEqual([FADE_IN, 3]);
+  });
+
+  test("is not added when disabled", async () => {
+    const script = await compileScene({ autoFadeSpeed: null });
+    expect(script[0]).toBe(WAIT);
+  });
+
+  test("is not added to a script which fades in itself", async () => {
+    const script = await compileScene({ script: [fadeIn, wait] });
+    expect(script.slice(0, 3)).toEqual([FADE_IN, 4, WAIT]);
+  });
+
+  test("goes before a waiting event of an actor's start script", async () => {
+    const script = await compileScene({
+      script: [],
+      actors: [
+        { id: "a", x: 1, y: 1, startScript: [wait, { command: "EVENT_END" }] },
+      ],
+    });
+    expect(script.slice(0, 3)).toEqual([FADE_IN, 1, WAIT]);
+  });
+
+  test("an empty script still fades in", async () => {
+    const script = await compileScene({ script: [] });
+    expect(script).toEqual([FADE_IN, 1, 0]);
   });
 });
 

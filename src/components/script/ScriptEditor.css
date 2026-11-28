@@ -18,6 +18,23 @@
   user-select: none;
 }
 
+/* the automatic Fade In looks like an event, but can't be moved */
+.ScriptEventAutoFade .ScriptEditorEvent__Command:hover {
+  cursor: pointer;
+}
+
+.ScriptEventAutoFadeWarning {
+  font-size: 12px;
+  padding: 10px;
+  border-bottom: 1px solid var(--sidebar-border-color);
+  color: var(--script-command-text-color);
+}
+
+.ScriptEventAutoFadeWarning .Button {
+  display: inline-block;
+  margin-top: 8px;
+}
+
 .ScriptEditorEvent__Rename {
   border-bottom: 1px solid var(--sidebar-border-color);
   box-shadow: 0px 1px 7px rgba(0, 0, 0, 0.05);

@@ -57,6 +57,20 @@ void FadeOut(void)
     setFadeEffectOut();
 }
 
+void FadeBlack(void)
+{
+    /* the library has no call which sets the level: a fade out of speed 0,
+     * run to its end at once (it writes INIDISP, hence the blank after) */
+    setFadeEffectSpeed(0);
+    setFadeEffectOut();
+    while (isFadeEffectActive())
+    {
+        updateFadeEffect();
+    }
+    setScreenOff();
+    fade_script_wait = 0;
+}
+
 void FadeIn(void)
 {
     setFadeEffectIn();

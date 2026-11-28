@@ -17,6 +17,8 @@ import {
 } from "../../lib/helpers/eventSystem";
 import events from "../../lib/events";
 import ScriptEditorEvent from "./ScriptEditorEvent";
+import ScriptEventAutoFade from "./ScriptEventAutoFade";
+import autoFadePosition from "../../lib/helpers/autoFade";
 import l10n from "../../lib/helpers/l10n";
 import { sceneSelectors, spriteSheetSelectors, musicSelectors } from "../../store/features/entities/entitiesState";
 import editorActions from "../../store/features/editor/editorActions";
@@ -47,10 +49,13 @@ class ScriptEditor extends Component {
   }
 
   shouldComponentUpdate(nextProps, nextState) {
-    const { value } = this.props;
+    const { value, autoFadeSceneId } = this.props;
     const { clipboardEvent, limit } = this.state;
     return (
-      nextProps.value !== value || nextState.clipboardEvent !== clipboardEvent || nextState.limit !== limit
+      nextProps.value !== value ||
+      nextProps.autoFadeSceneId !== autoFadeSceneId ||
+      nextState.clipboardEvent !== clipboardEvent ||
+      nextState.limit !== limit
     );
   }
 
@@ -206,28 +211,40 @@ class ScriptEditor extends Component {
   };
 
   render() {
-    const { type, value, entityId } = this.props;
+    const { type, value, entityId, autoFadeSceneId } = this.props;
     const { limit } = this.state;
+    // Where the automatic fade goes; at the end, before the last "Add Event"
+    let fadeIndex = autoFadeSceneId ? autoFadePosition(value) : null;
+    if (fadeIndex !== null) {
+      const last = value[value.length - 1];
+      if (fadeIndex === value.length && last && last.command === EVENT_END) {
+        fadeIndex -= 1;
+      }
+    }
 
     return (
       <div className="ScriptEditor">
-        {value.slice(0, limit).map(action => (
-          <ScriptEditorEvent
-            key={action.id}
-            id={action.id}
-            entityId={entityId}
-            type={type}
-            action={action}
-            moveActions={this.moveActions}
-            onAdd={this.onAdd}
-            onRemove={this.onRemove}
-            onEdit={this.onEdit}
-            onCopy={this.onCopy}
-            onPaste={this.onPaste}
-            onSelectCustomEvent={this.onSelectCustomEvent}
-            onMouseEnter={this.onEnter}
-            onMouseLeave={this.onLeave}
-          />
+        {value.slice(0, limit).map((action, index) => (
+          <React.Fragment key={action.id}>
+            {index === fadeIndex && (
+              <ScriptEventAutoFade sceneId={autoFadeSceneId} />
+            )}
+            <ScriptEditorEvent
+              id={action.id}
+              entityId={entityId}
+              type={type}
+              action={action}
+              moveActions={this.moveActions}
+              onAdd={this.onAdd}
+              onRemove={this.onRemove}
+              onEdit={this.onEdit}
+              onCopy={this.onCopy}
+              onPaste={this.onPaste}
+              onSelectCustomEvent={this.onSelectCustomEvent}
+              onMouseEnter={this.onEnter}
+              onMouseLeave={this.onLeave}
+            />
+          </React.Fragment>
         ))}
         {limit < value.length &&
           <div className="ScriptEditor__Loading">
@@ -253,7 +270,9 @@ ScriptEditor.propTypes = {
   selectCustomEvent: PropTypes.func.isRequired,
   entityId: PropTypes.string.isRequired,
   scope: PropTypes.string.isRequired,
-  pasteCustomEvents: PropTypes.func.isRequired
+  pasteCustomEvents: PropTypes.func.isRequired,
+  // the scene whose On Init script this is
+  autoFadeSceneId: PropTypes.string
 };
 
 ScriptEditor.defaultProps = Object.create(

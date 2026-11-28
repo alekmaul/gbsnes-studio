@@ -219,7 +219,8 @@ const EV_EMPTY = 7;
 // IF_INPUT (branches on A currently held, var13 = 1 / 9), AWAIT_INPUT
 // (blocks on B) then var12 = 1 to prove it unblocked.
 const scriptScene0 = [
-  0x1e, 0, 0,                  //  0  MUSIC_PLAY track 0, loop=0
+  0x0d, 1,                     //  0  FADE_IN speed 1
+  0x11,                        //  2  SHOW_SPRITES
   0x24, 0x00, 0x00, 5,        //  3  SET var0 = 5
   0x0b, 30,                   //  7  WAIT 30
   0x24, 0x00, 0x01, 6,        //  9  SET var1 = 6

@@ -12,7 +12,8 @@ Scene changes, the scene stack, the camera and screen effects.
 ## Scenes
 
 **Scene: Change Scene** - moves the player to another scene, at a given position and
-direction, with a fade out and a fade in.
+direction. The fade speed is that of the fade out; the new scene has its own
+[automatic fade in](scenes.html#automatic-fade-in).
 
 **Scene: Store Current On Stack** - remembers the scene and the player's position and
 direction, for instance before opening a menu scene.

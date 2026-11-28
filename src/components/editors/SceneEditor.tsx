@@ -2,6 +2,7 @@ import React, { FC, useState } from "react";
 import { clipboard } from "electron";
 import { useDispatch, useSelector } from "react-redux";
 import ScriptEditor from "../script/ScriptEditor";
+import ScriptEventAutoFade from "../script/ScriptEventAutoFade";
 import castEventValue from "../../lib/helpers/castEventValue";
 import l10n from "../../lib/helpers/l10n";
 import { SidebarTabs } from "./Sidebar";
@@ -519,8 +520,12 @@ export const SceneEditor: FC<SceneEditorProps> = ({ id }) => {
             }
           />
         )}
+        {scriptMode === "start" && scene.autoFadeSpeed === null && (
+          <ScriptEventAutoFade sceneId={scene.id} />
+        )}
         {scriptMode !== "hit" && scripts[scriptMode] && (
           <ScriptEditor
+            autoFadeSceneId={scriptMode === "start" ? scene.id : undefined}
             value={scripts[scriptMode].value}
             type="scene"
             onChange={scripts[scriptMode].onChange}

@@ -78,6 +78,7 @@ const compile = (input, helpers) => {
 };
 
 module.exports = {
+  waitUntilAfterInitFade: true,
   id,
   groups,
   fields,

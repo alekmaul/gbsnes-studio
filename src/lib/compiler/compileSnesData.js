@@ -78,6 +78,7 @@ import { projectTemplatesRoot, TILE_PROP_PRIORITY, COLLISION_ALL, TILE_PROP_LADD
 import snesTarget from "./targets/snes";
 import migrateProject from "../project/migrateProject";
 import { precompileEngineFields } from "../helpers/engineFields";
+import autoFadePosition from "../helpers/autoFade";
 
 const EVENT_END = "EVENT_END";
 
@@ -846,6 +847,44 @@ const compileSnesData = async (
     return { musicIndex: -1, scriptWithoutHoisted: events };
   };
 
+  // A scene starts black: unless its automatic fade in is disabled
+  // (autoFadeSpeed null) or its On Init script fades in itself, a Fade In goes
+  // before the first event which needs the screen - the actors' start scripts
+  // run first, then the scene's. Returns copies, the project isn't changed.
+  const addAutoFade = (scene, script) => {
+    const startScripts = (scene.actors || []).map((actor) => actor.startScript || []);
+    const sceneScript = script || [];
+    if (scene.autoFadeSpeed === null) {
+      return { startScripts, sceneScript };
+    }
+    const segments = startScripts.concat([sceneScript]);
+    const merged = [].concat(...segments).filter((e) => e.command !== "EVENT_END");
+    let position = autoFadePosition(merged);
+    if (position === null) {
+      return { startScripts, sceneScript };
+    }
+    const fade = {
+      command: "EVENT_FADE_IN",
+      args: {
+        speed: scene.autoFadeSpeed === undefined ? 1 : scene.autoFadeSpeed,
+      },
+    };
+    const target = merged[position];
+    const result = segments.map((segment) => {
+      const index = target ? segment.indexOf(target) : -1;
+      return index < 0
+        ? segment
+        : segment.slice(0, index).concat(fade, segment.slice(index));
+    });
+    if (!target) {
+      result[result.length - 1] = sceneScript.concat(fade);
+    }
+    return {
+      startScripts: result.slice(0, -1),
+      sceneScript: result[result.length - 1],
+    };
+  };
+
   const sceneBlobs = scenes.map((scene, sceneIndex) => {
     // v4 fix (user-found, code review: "can scene_num_actors be >=
     // MAX_ACTORS?"): this byte is otherwise written unclamped below
@@ -870,13 +909,6 @@ const compileSnesData = async (
 
     // scene start script: actor start-scripts (END stripped) then scene.script
     const sceneOut = [];
-    (scene.actors || []).forEach((actor, actorIndex) => {
-      const before = sceneOut.length;
-      compile(actor.startScript, actor, "actor", actorIndex, sceneIndex, scene, sceneOut);
-      if (sceneOut.length > before && sceneOut[sceneOut.length - 1] === 0) {
-        sceneOut.pop(); // strip this start-script's terminating END
-      }
-    });
     // MUSIC_PLAY preload - see hoistSceneMusicPreload's own comment above.
     // Never mutates scene.script (or the input project object) - passes a
     // copy with the hoisted event spliced out, if one was found.
@@ -885,7 +917,15 @@ const compileSnesData = async (
       loop: sceneMusicPreloadLoop,
       scriptWithoutHoisted,
     } = hoistSceneMusicPreload(scene.script, projectData.music || []);
-    compile(scriptWithoutHoisted, scene, "scene", sceneIndex, sceneIndex, scene, sceneOut);
+    const { startScripts, sceneScript } = addAutoFade(scene, scriptWithoutHoisted);
+    (scene.actors || []).forEach((actor, actorIndex) => {
+      const before = sceneOut.length;
+      compile(startScripts[actorIndex], actor, "actor", actorIndex, sceneIndex, scene, sceneOut);
+      if (sceneOut.length > before && sceneOut[sceneOut.length - 1] === 0) {
+        sceneOut.pop(); // strip this start-script's terminating END
+      }
+    });
+    compile(sceneScript, scene, "scene", sceneIndex, sceneIndex, scene, sceneOut);
     const sceneScriptIdx = pushScript(sceneOut);
 
     // Projectiles (v4, follow-up): fired when a projectile whose own

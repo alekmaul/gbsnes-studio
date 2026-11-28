@@ -38,16 +38,27 @@ right to name the scene and pick a background from your `assets/backgrounds` fol
 Movement values (grid size, speeds, gravity, scroll speed) and the buttons used can be changed
 in the [engine settings](settings.html#engine-fields).
 
-## Navigation
+## Navigator
 
-The Navigation panel lists every Actor and Trigger in the current scene - click one to select
-it.
+The panel on the left of the Game World (**View > Show Navigator**) lists the scenes. Open a
+scene with its arrow to list its actors and triggers, then click one to select it and bring it
+into view.
 
 ## Scripting
 
 Select the scene, then use the **Add Event** button in the sidebar to build its script. **On
 Init** runs when the scene starts; **On Player Hit** runs when the player is hit by an actor or
 a projectile of a collision group. See [Scripting Events](scripting-events.html).
+
+## Automatic fade in
+
+A scene starts on a black screen. A **Screen: Fade In** is added to its **On Init** script,
+just before the first event which needs to be seen: a dialogue, a movement, a wait... The
+editor shows it at that place, where you can choose its speed, or disable it from the menu on
+its right.
+
+A script with its own **Screen: Fade In** before such events gets no automatic one. If you
+disable the automatic fade in, add the event yourself, or the screen stays black.
 
 ## Collisions
 

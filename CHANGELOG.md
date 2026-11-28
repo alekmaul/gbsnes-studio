@@ -22,6 +22,8 @@ changes below are relative to 1.1.9.
   and 0: check any script which relied on it, such as a lives counter. A 16 bit engine field
   takes one variable instead of two.
 - Saved games of a ROM built with 1.x are ignored.
+- Every scene starts black and fades in by itself, the first one included; the fade speed of
+  **Change Scene** is now that of the fade out only.
 - **Music: Play Track** now follows its **Loop** box: a track whose box is unticked plays
   once.
 - The application is now **GB2SNES Studio** (`gb2snes-studio`): it installs next to GBSNES
@@ -45,6 +47,7 @@ changes below are relative to 1.1.9.
 - **Camera** deadzone and offset.
 - **Audio**: `.it` music besides `.mod`, and your own `.wav` sound effects.
 - **Save data**: 3 save slots.
+- **Automatic fade in** of each scene, with its speed, or disabled, in its On Init script.
 - **Fast forward**: A or B shows the rest of a text being typed.
 - **Variables**: 768 of them, signed 16 bit, with 16 flags each.
 - **Settings**: engine fields (movement and physics values, scroll speed, button mapping),

@@ -259,6 +259,9 @@ export type Scene = {
   actors: string[];
   triggers: string[];
   parallax?: SceneParallaxLayer[];
+  // speed of the fade in added to On Init (1 when absent), null to disable it
+  autoFadeSpeed?: number | null;
+  autoFadeEventCollapse?: boolean;
   script: ScriptEvent[];
   playerHit1Script: ScriptEvent[];
   playerHit2Script: ScriptEvent[];

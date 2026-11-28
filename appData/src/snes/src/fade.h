@@ -12,6 +12,10 @@
 void FadeInit(void);          /* level = full, not fading; screen left as-is */
 void FadeSetSpeed(u8 speed);  /* frames between brightness steps; 0 = instant */
 void FadeOut(void);           /* to black */
+/* Straight to black, the screen left force-blanked: every scene starts like
+ * this, and its own script fades it in (FADE_IN, added by the compiler unless
+ * the scene's automatic fade in is disabled). */
+void FadeBlack(void);
 void FadeIn(void);            /* to full */
 void FadeUpdate(void);        /* once per frame */
 u8 IsFading(void);

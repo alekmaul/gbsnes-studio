@@ -50,10 +50,6 @@ s8 camera_offset_x = 0, camera_offset_y = 0;
 u8 camera_script_wait = 0;
 static u8 camera_speed = 0;
 
-// SWITCH_SCENE fade handshake (set by Script_LoadScene_b)
-u8 scene_fade_pending = 0;
-u8 scene_fade_speed = 1;
-
 static s16 clamp16(s16 v, s16 lo, s16 hi)
 {
     if (v < lo) return lo;
@@ -317,17 +313,12 @@ int main(void)
             if (!IsFading())
             {
                 scene_index = scene_next_index;
+                FadeBlack(); /* until the scene's script fades it in */
                 SceneInit();
                 CameraInit();
                 if (!map_engine_active)
                 {
                     SceneStreamCatchUp(); /* the screen is still blanked */
-                }
-                if (scene_fade_pending)
-                {
-                    scene_fade_pending = 0;
-                    FadeSetSpeed(scene_fade_speed);
-                    FadeIn();
                 }
             }
         }

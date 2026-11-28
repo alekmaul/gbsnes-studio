@@ -50,6 +50,7 @@ const compile = (input, helpers) => {
 };
 
 module.exports = {
+  allowChildrenBeforeInitFade: true,
   id,
   groups,
   fields,

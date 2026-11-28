@@ -26,9 +26,6 @@
 #include "update_script.h"
 #include "engine_fields.h"
 
-/* SWITCH_SCENE fade handshake, owned by game.c */
-extern u8 scene_fade_pending;
-extern u8 scene_fade_speed;
 
 #define ADVANCE() (script_ptr += 1 + script_cmd_args_len)
 #define ARG16(a, b) (((u16)script_cmd_args[a] << 8) | script_cmd_args[b])
@@ -220,7 +217,8 @@ void Script_AwaitInput_b(void)
     script_action_complete = 0;
 }
 
-// SWITCH_SCENE. args: hi(index), lo(index), x, y, dir, fadeSpeed.
+// SWITCH_SCENE. args: hi(index), lo(index), x, y, dir, fadeSpeed (of the
+// fade out; the new scene's script does its own fade in).
 // SceneRequestSwitch clears script_ptr, so the current script ends here; the
 // main loop holds the switch until the fade-out finishes, then SceneInit +
 // FadeIn (scene_fade_pending).
@@ -231,8 +229,6 @@ void Script_LoadScene_b(void)
                        script_cmd_args[4]);
     if (speed != 0)
     {
-        scene_fade_pending = 1;
-        scene_fade_speed = speed;
         FadeSetSpeed(speed);
         FadeOut();
     }
@@ -265,8 +261,6 @@ void Script_LoadData_b(void)
 {
     if (LoadGameData(script_cmd_args[0]))
     {
-        scene_fade_pending = 1;
-        scene_fade_speed = 2;
         FadeSetSpeed(2);
         FadeOut();
         script_action_complete = 1;
@@ -312,8 +306,6 @@ void Script_ScenePopState_b(void)
     u8 speed = script_cmd_args[0];
     if (SceneStackPop(0))
     {
-        scene_fade_pending = 1;
-        scene_fade_speed = speed;
         FadeSetSpeed(speed);
         FadeOut();
         script_action_complete = 1;
@@ -342,8 +334,6 @@ void Script_ScenePopAllState_b(void)
     u8 speed = script_cmd_args[0];
     if (SceneStackPop(1))
     {
-        scene_fade_pending = 1;
-        scene_fade_speed = speed;
         FadeSetSpeed(speed);
         FadeOut();
         script_action_complete = 1;
