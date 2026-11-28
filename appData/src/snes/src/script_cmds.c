@@ -1045,12 +1045,12 @@ void Script_ActorSetAnimate_b(void)     { actors[script_actor].animate = script_
 void Script_ActorStartUpdate_b(void) { ActorStartUpdate(script_actor); ADVANCE(); script_continue = 1; }
 void Script_ActorStopUpdate_b(void)  { ActorStopUpdate(script_actor);  ADVANCE(); script_continue = 1; }
 
-// args grew by one in v2 (2.0.0-beta5): a "fast-forward while A/B held" flag
-// appended after in/out/draw speed - consumed by ADVANCE()'s table-driven
-// length but not implemented (this engine's UI has no fast-forward path yet).
+// TEXT_SET_ANIM_SPEED. args: in speed, out speed, draw speed, fast forward
+// allowed.
 void Script_TextSetAnimSpeed_b(void)
 {
     UISetTextAnimSpeed(script_cmd_args[0], script_cmd_args[1], script_cmd_args[2]);
+    UISetTextFastForward(script_cmd_args[3]);
     ADVANCE();
     script_continue = 1;
 }

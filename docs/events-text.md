@@ -23,7 +23,8 @@ holds 6 characters. The **Menu** layout shows the choices in two columns; the **
 layout shows them in one column, which holds **6 choices** at most.
 
 **Text: Set Animation Speed** - how fast the box opens and closes and how fast the text types,
-for the following texts. The **Fast forward text while buttons held** box has no effect.
+for the following texts. With **Fast forward text while buttons held** ticked (the default),
+pressing **A** or **B** while a text is typing shows the rest of it at once.
 
 **Overlay: Show** - covers the screen with a solid panel, from a given row to the bottom. The
 color and the X position have no effect.

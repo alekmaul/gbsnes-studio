@@ -32,6 +32,8 @@ void UIOverlayHide(void);
  * 0-2 fastest (0 approximated as fastest, not a true zero-frame jump), 3/4/5
  * progressively slower - same ordinal scale as the GB engine's own speeds. */
 void UISetTextAnimSpeed(u8 speed_in, u8 speed_out, u8 text_speed);
+/* whether pressing A or B shows the rest of a text being typed at once */
+void UISetTextFastForward(u8 allow);
 void UITextMulti(u8 mode); /* TEXT_MULTI - compiler-internal, see ui.c */
 void UIUpdate(void);                        /* per frame: typewriter + input */
 void UIFlush(void);                         /* per frame in VBlank: DMA if dirty */

@@ -45,6 +45,7 @@ changes below are relative to 1.1.9.
 - **Camera** deadzone and offset.
 - **Audio**: `.it` music besides `.mod`, and your own `.wav` sound effects.
 - **Save data**: 3 save slots.
+- **Fast forward**: A or B shows the rest of a text being typed.
 - **Variables**: 768 of them, signed 16 bit, with 16 flags each.
 - **Settings**: engine fields (movement and physics values, scroll speed, button mapping),
   ROM size, default player sprite per scene type, X, Y, L and R key bindings.

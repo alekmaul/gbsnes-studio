@@ -100,6 +100,7 @@ static void ui_set_box(u8 content_rows)
 static u8 ui_slide_in_speed = 1;
 static u8 ui_slide_out_speed = 1;
 static u8 ui_text_speed = 1;
+static u8 ui_fast_forward = 1;
 /* TEXT_MULTI (0x50): save/restore slots so a multi-page TEXT event can force
  * the box to stay "open" between pages (instant close before all-but-last
  * page, instant open after the first) without losing the real speeds. */
@@ -242,6 +243,7 @@ static void ui_frame_box(void)
 
 void UIInit(void)
 {
+    ui_fast_forward = 1;
     u16 i;
     for (i = 0; i < 32 * 32; i++)
     {
@@ -432,6 +434,11 @@ void UISetTextAnimSpeed(u8 speed_in, u8 speed_out, u8 text_speed)
     ui_slide_in_speed = speed_in;
     ui_slide_out_speed = speed_out;
     ui_text_speed = text_speed;
+}
+
+void UISetTextFastForward(u8 allow)
+{
+    ui_fast_forward = allow;
 }
 
 /* TEXT_MULTI modes (matches the GB engine's own Script_TextMulti_b exactly -
@@ -874,6 +881,19 @@ static void ui_update_box(void)
         /* One character per tick (~60 chars/s at the default text_speed=1,
          * matching the GB engine's default text_draw_speed=1 rate), gated by
          * TEXT_SET_ANIM_SPEED's ui_text_speed via ui_speed_tick(). */
+        /* A or B, newly pressed: the rest of the text at once. Closing the
+         * box takes another press. */
+        if (ui_fast_forward)
+        {
+            if (joy & ~prev_joy & (KEY_A | KEY_B))
+            {
+                while (ui_state == 1)
+                {
+                    ui_reveal_char();
+                }
+                return;
+            }
+        }
         if (ui_speed_tick(ui_text_speed))
         {
             ui_reveal_char();
