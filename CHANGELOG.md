@@ -60,7 +60,7 @@ changes below are relative to 1.1.9.
 ### Changed
 - Rebuilt on the editor of GB Studio 2.0.0-beta5, with parts of GB Studio 3.2.1.
 - A scene can hold 19 actors and 30 triggers.
-- Updated toolchain: PVSnesLib 4.8.0, with the `oamMetaDrawMix` routine.
+- Updated toolchain: PVSnesLib 4.8.1.
 - New application identifier on macOS (`dev.gb2snes.gb2snesstudio`): the system sees it as a
   new application.
 

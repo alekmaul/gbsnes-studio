@@ -833,7 +833,8 @@ by target, `undefined` target still falls back to gb).
   holds the committed dummy `.as`/`data.asm` (like `assets.c`); `.gitignore` only excludes the
   `.obj`/`.ps`/`.dbg` a standalone `make` drops there.
 - **Toolchain** vendored (subset) under `buildTools/<platform>-<arch>/pvsneslib/` — PVSnesLib
-  V4.8.0 plus 4.8.1's `oamMetaDrawMix` `devkitsnes/{bin,tools,include,snes_rules}` +
+  V4.8.1 (`oamMetaDrawMix`, variable width text with a background colour and 224 glyphs)
+  `devkitsnes/{bin,tools,include,snes_rules}` +
   `pvsneslib/{include,lib}`, for `win32-x64`, `linux-x64` and `darwin-arm64` (macOS only has
   the arm64 one, which `pvsneslibVendorDir` picks even under Rosetta; native binaries per
   platform; the unix ones carry a forced exec bit in the index since `core.fileMode` is `false`
