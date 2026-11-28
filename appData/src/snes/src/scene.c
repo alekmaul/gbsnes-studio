@@ -1608,6 +1608,26 @@ static u8 actor_at_tile(s16 tx, s16 ty)
     return 0xFF;
 }
 
+/* The first actor whose 16x16 box overlaps that of a player at px, py, hostile
+ * ones apart (touching those is PlayerContactUpdate's business), or 0xFF. */
+static u8 actor_touching_player(s16 px, s16 py)
+{
+    u8 i;
+    for (i = 1; i <= scene_num_actors && i < MAX_ACTORS; i++)
+    {
+        if (!actors[i].enabled) continue;
+        if (!actors[i].active) continue;
+        if (!actors[i].collisions_enabled) continue;
+        if (actors[i].collision_group) continue;
+        if (px + 16 <= actors[i].x) continue;
+        if (actors[i].x + 16 <= px) continue;
+        if (py + 16 <= actors[i].y) continue;
+        if (actors[i].y + 16 <= py) continue;
+        return i;
+    }
+    return 0xFF;
+}
+
 static u8 trigger_at_tile(s16 tx, s16 ty)
 {
     u8 i;
@@ -2287,15 +2307,21 @@ void Update_Platform(void)
 
         if (plat_grounded && (joy & INPUT_PLATFORM_INTERACT) && !(prev_joy & INPUT_PLATFORM_INTERACT))
         {
-            tile_x = px >> 3;
-            tile_y = (py - 1) >> 3;
-            if (actors[0].dir_x > 0)
+            /* the actor the player touches, else the one just in front, as
+             * B's platform.c */
+            hit_actor = actor_touching_player(px, py);
+            if (hit_actor == 0xFF)
             {
-                hit_actor = actor_at_tile(tile_x + 2, tile_y);
-            }
-            else
-            {
-                hit_actor = actor_at_tile(tile_x - 1, tile_y);
+                tile_x = px >> 3;
+                tile_y = (py - 1) >> 3;
+                if (actors[0].dir_x > 0)
+                {
+                    hit_actor = actor_at_tile(tile_x + 2, tile_y);
+                }
+                else
+                {
+                    hit_actor = actor_at_tile(tile_x - 1, tile_y);
+                }
             }
             // A "hostile" actor is never A-press-interactable, only contact-
             // triggered - same B-matching fix as SceneTryInteract's own (its

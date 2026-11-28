@@ -63,6 +63,7 @@ changes below are relative to 1.1.9.
 ### Fixed
 - The update check and its "Download" buttons point to this project, not to GB Studio.
 - Dialogue is no longer cut to the lines of the Game Boy text box.
+- Platformer: the player can talk to an actor it is touching, not only one just in front.
 
 ### Requirements
 - macOS: building a ROM needs a Mac with Apple Silicon running macOS 26 or later.
