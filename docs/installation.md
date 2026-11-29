@@ -15,7 +15,7 @@ to build a ROM comes with the application: there is nothing else to install.
 | --- | --- |
 | Windows | 64 bit (x64) |
 | Linux | 64 bit (x86_64) |
-| macOS | A Mac with Apple Silicon, running macOS 26 or later |
+| macOS | A Mac with Apple Silicon, running macOS 11 or later |
 
 ## Windows
 
@@ -34,7 +34,7 @@ The application isn't signed with an Apple developer certificate, so macOS refus
 the first time. Open _System Settings > Privacy & Security_ and choose **Open Anyway**.
 
 {: .important }
-> The tools which build the ROM need **Apple Silicon and macOS 26** or later. The application
+> The tools which build the ROM need **Apple Silicon and macOS 11** or later. The application
 > itself runs through Rosetta 2. Building a game on an Intel Mac isn't supported.
 
 ## Debian / Ubuntu Linux

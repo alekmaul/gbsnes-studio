@@ -75,7 +75,7 @@ changes below are relative to 1.1.9.
 - Platformer: the player can talk to an actor it is touching, not only one just in front.
 
 ### Requirements
-- macOS: building a ROM needs a Mac with Apple Silicon running macOS 26 or later.
+- macOS: building a ROM needs a Mac with Apple Silicon running macOS 11 or later.
 
 ## [1.1.9] - 2026-09-26
 
