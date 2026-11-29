@@ -497,12 +497,14 @@ const compileSnesData = async (
     assetFilename(projectRoot, "emotes", emote)
   );
   // M5 (v4): Font is a real entity (assets/fonts/*.png) too, but only one
-  // font is ever compiled in - the project's first Font entity, falling
-  // back to the legacy assets/ui/ascii.png when it has none yet. No
-  // in-game font switching (see EVENTS.md).
+  // font is compiled in: the Default Font setting, else the project's first
+  // Font entity, else assets/ui/ascii.png. No in-game font switching (see
+  // EVENTS.md).
   const fonts = projectData.fonts || [];
-  const fontFilename = fonts[0]
-    ? assetFilename(projectRoot, "fonts", fonts[0])
+  const defaultFont =
+    fonts.find((f) => f.id === projectData.settings.defaultFontId) || fonts[0];
+  const fontFilename = defaultFont
+    ? assetFilename(projectRoot, "fonts", defaultFont)
     : undefined;
   const fixed = await snesFixedAssets({ uiAssetDir, emoteFilenames, fontFilename });
 
@@ -1403,7 +1405,9 @@ extern const unsigned char *const scene_spr_pal_ptrs[${scenes.length}];
 extern const unsigned char *const scene_sprite_data_ptrs[${scenes.length}];
 extern const unsigned char *const scene_sprite_slot_ptrs[${scenes.length}];
 
+extern const unsigned char ui_gfx[${fixed.uiGfx.length}];
 extern const unsigned char ui_font[${fixed.uiFont.length}];
+extern const unsigned char ui_font_widths[${fixed.uiFontWidths.length}];
 extern const unsigned char ui_pal[${fixed.uiPaletteBytes.length}];
 
 ${bgTables
@@ -1471,7 +1475,8 @@ extern const unsigned char *const scenes[${scenes.length}];
 #define NUM_BGS ${nBg}
 #define NUM_SPRITE_SHEETS ${nSpriteSheets}
 #define SPR_PAL_SIZE   ${SPR_PAL_SIZE}
-#define UI_FONT_SIZE  ${fixed.uiFont.length}
+#define UI_GFX_SIZE   ${fixed.uiGfx.length}
+#define UI_FONT_FILL  ${fixed.uiFontFill}
 #define UI_PAL_SIZE   ${fixed.uiPaletteBytes.length}
 #define NUM_UI_GLYPHS ${fixed.NUM_UI_GLYPHS}
 #define UI_FILL_TILE  ${fixed.UI_FILL_TILE}
@@ -1552,7 +1557,9 @@ extern const unsigned char *const scenes[${scenes.length}];
     { label: "mapengine_tilesprop", bytes: new Array(METATILE_PROP_WORDS * 2).fill(0) },
   ]);
   assetsData["uifont_data.as"] = asmAsset("uifont", [
+    { label: "ui_gfx", bytes: fixed.uiGfx },
     { label: "ui_font", bytes: fixed.uiFont },
+    { label: "ui_font_widths", bytes: fixed.uiFontWidths },
     { label: "ui_pal", bytes: fixed.uiPaletteBytes },
   ]);
   sprTiles.arrays.forEach((a, i) => {

@@ -1531,3 +1531,53 @@ describe("compileSnesData - 16 bit variables", () => {
     ).rejects.toThrow(/uses 769 variables, more than the 768/);
   });
 });
+
+describe("compileSnesData - default font", () => {
+  let projectRoot;
+  beforeAll(() => {
+    projectRoot = fs.mkdtempSync(Path.join(os.tmpdir(), "gbs-fonts-"));
+    fs.copySync(PROJECT_DIR, projectRoot);
+    fs.ensureDirSync(Path.join(projectRoot, "assets", "fonts"));
+    // glyphs of 3 and of 5 pixels, the rest of each 8 pixel cell in magenta
+    [3, 5].forEach((width) => {
+      const png = new PNG({ width: 128, height: 112 });
+      for (let i = 0; i < 128 * 112; i++) {
+        const colour = i % 8 < width ? [255, 255, 255] : [255, 0, 255];
+        png.data.set([...colour, 255], i * 4);
+      }
+      fs.writeFileSync(
+        Path.join(projectRoot, "assets", "fonts", `w${width}.png`),
+        PNG.sync.write(png)
+      );
+    });
+  });
+  afterAll(() => fs.removeSync(projectRoot));
+
+  const widthOfLetters = async (defaultFontId) => {
+    const project = loadProject();
+    const out = await compileSnesData(
+      {
+        ...project,
+        fonts: [
+          { id: "three", name: "w3", filename: "w3.png" },
+          { id: "five", name: "w5", filename: "w5.png" },
+        ],
+        settings: { ...project.settings, defaultFontId },
+      },
+      { projectRoot, warnings: () => {} }
+    );
+    const widths = out.assetsData["uifont_data.as"]
+      .split("ui_font_widths:")[1]
+      .match(/\.db ([0-9]+)/)[1];
+    return Number(widths);
+  };
+
+  test("uses the Default Font setting", async () => {
+    expect(await widthOfLetters("five")).toBe(5);
+  });
+
+  test("uses the first font without the setting, or with a font which is gone", async () => {
+    expect(await widthOfLetters(undefined)).toBe(3);
+    expect(await widthOfLetters("removed")).toBe(3);
+  });
+});

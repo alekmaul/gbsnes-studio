@@ -53,11 +53,13 @@ const DEFAULT_UI_DIR = path.join(
   "ui"
 );
 
-// ascii.png is a 16-wide glyph grid; GB Studio's font covers char 0x20..0xFF.
+// A font is a 16-wide grid of 8x8 glyphs for the characters 0x20..0xFF.
 const NUM_UI_GLYPHS = 224;
-const UI_FILL_TILE = NUM_UI_GLYPHS; // solid dark tile - the OVERLAY_SHOW panel
-const UI_FRAME_TILE0 = NUM_UI_GLYPHS + 1; // 9 nine-slice tiles: TL T TR L C R BL B BR
-const UI_CURSOR_TILE = NUM_UI_GLYPHS + 10; // menu ">" pointer
+// The BG3 tiles of the box. The glyphs aren't among them: the engine draws the
+// text into tiles of its own (ui.c) from the font, which stays in ROM.
+const UI_FILL_TILE = 1; // solid dark tile - the OVERLAY_SHOW panel (0: blank)
+const UI_FRAME_TILE0 = 2; // 9 nine-slice tiles: TL T TR L C R BL B BR
+const UI_CURSOR_TILE = 11; // menu ">" pointer
 const NUM_EMOTES = 8;
 const EMOTE_TILE0 = 32; // OBJ grid tile of emote 0
 const AVATAR_TILE0 = 64; // OBJ grid tile of avatar 0
@@ -128,21 +130,54 @@ const tile2bpp = rows => {
 
 const lum = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b;
 
-// Build the BG3 UI tile blob + 4-colour palette from a project's
-// assets/ui/{ascii,frame,cursor}.png. Blob tile order:
-//   [0 .. NUM_UI_GLYPHS-1]  glyphs (char 0x20..0xFF)
-//   [UI_FILL_TILE]          solid darkest colour - the OVERLAY_SHOW panel
-//   [UI_FRAME_TILE0 .. +8]  nine-slice frame  TL T TR / L C R / BL B BR
-//   [UI_CURSOR_TILE]        the menu ">" pointer
-// Palette: index 0 is left unused (BG colour 0 is transparent); the image's
+// Build the BG3 UI graphics from a project's assets/ui/{frame,cursor}.png and
+// its font:
+//   gfx     [0] blank, [UI_FILL_TILE] solid darkest colour,
+//           [UI_FRAME_TILE0 .. +8] nine-slice frame  TL T TR / L C R / BL B BR,
+//           [UI_CURSOR_TILE] the menu ">" pointer
+//   font    NUM_UI_GLYPHS glyphs, 16 bytes each, drawn from their left edge
+//   widths  the width of each glyph in pixels, one byte each
+//   fontFill  the colour index of the box interior, which the engine fills its
+//           lines of text with
+// As in GB Studio, a variable width font marks the columns a letter doesn't use
+// in magenta; a font without magenta has 8 pixel wide letters. The font's own
+// background (the colour of its space, or transparent pixels) shows as the box
+// interior, whatever its colour.
+// Palette: index 0 is left unused (BG colour 0 is transparent); the images'
 // colours are mapped to 1..3 by luminance (lightest = box interior), a 4th
 // colour snaps to the nearest of those - the stock UI art is 2-4 GB shades.
 // M5 (v4): fontPath overrides where the font glyph grid is read from - a
-// project's own Font entity (assets/fonts/*.png) if it has one, falling
-// back to the legacy uiDir/ascii.png otherwise (see snesFixedAssets() below).
-// frame.png/cursor.png stay fixed in uiDir regardless - they're not entities
-// (yet), and the whole point of a shared palette scan across all three only
-// works when they're all read together here either way.
+// project's own Font entity (assets/fonts/*.png), falling back to uiDir's
+// ascii.png otherwise (see snesFixedAssets() below). frame.png/cursor.png
+// stay fixed in uiDir regardless - they're not entities (yet), and the whole
+// point of a shared palette scan across all three only works when they're all
+// read together here either way.
+const isMagenta = ([r, g, b]) => r > 249 && g < 6 && b > 249;
+
+// A pixel of a font: null for a magenta one, else its "r,g,b" key, "" for a
+// transparent one
+const fontPixel = ({ px }, x, y) => {
+  const c = [px.get(x, y, 0), px.get(x, y, 1), px.get(x, y, 2)];
+  if (isMagenta(c)) return null;
+  return px.get(x, y, 3) < 128 ? "" : c.join(",");
+};
+
+// The colour of the space glyph, or of the whole image if the space is all
+// magenta
+const fontBackground = image => {
+  const mostUsed = (width, height) => {
+    const counts = new Map();
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const key = fontPixel(image, x, y);
+        if (key) counts.set(key, (counts.get(key) || 0) + 1);
+      }
+    }
+    return Array.from(counts.keys()).sort((a, b) => counts.get(b) - counts.get(a))[0];
+  };
+  return mostUsed(8, 8) || mostUsed(image.w, image.h);
+};
+
 const buildUiGfx = async (uiDir, fontPath) => {
   const load = async filePath => {
     const px = await getPixels(filePath);
@@ -158,18 +193,26 @@ const buildUiGfx = async (uiDir, fontPath) => {
   // anti-aliased / resave-artefact pixel (frame.png and cursor.png are tiny,
   // 24x24 / 8x8, so a single soft edge pixel is enough to add a 4th colour).
   const seen = new Map();
-  const scan = ({ px, w, h }) => {
+  const background = fontBackground(ascii);
+  // a font pixel with a colour of its own: not magenta, transparent or background
+  const isInk = (x, y) => {
+    const key = fontPixel(ascii, x, y);
+    return !!key && key !== background;
+  };
+  const scan = ({ px, w, h }, wanted = () => true) => {
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-        const c = [px.get(x, y, 0), px.get(x, y, 1), px.get(x, y, 2)];
-        const k = c.join(",");
-        const entry = seen.get(k);
-        if (entry) entry.count += 1;
-        else seen.set(k, { c, count: 1 });
+        if (wanted(x, y)) {
+          const c = [px.get(x, y, 0), px.get(x, y, 1), px.get(x, y, 2)];
+          const k = c.join(",");
+          const entry = seen.get(k);
+          if (entry) entry.count += 1;
+          else seen.set(k, { c, count: 1 });
+        }
       }
     }
   };
-  scan(ascii);
+  scan(ascii, isInk);
   scan(frame);
   scan(cursor);
 
@@ -229,31 +272,66 @@ const buildUiGfx = async (uiDir, fontPath) => {
   };
   const solid = i => tile2bpp(new Array(8).fill(new Array(8).fill(i)));
 
-  const out = [];
-  // glyphs - ascii.png is 16 tiles wide. Tile 0 (char 0x20, space) is forced
-  // fully transparent: it doubles as UI_BLANK, the tile every BG3 cell outside
-  // the dialogue box holds, so it must not paint over the scene. Spaces inside
-  // text are drawn as the box-fill tile instead (see UI_CHAR in ui.c).
+  const gfx = [];
+  gfx.push(...solid(0)); // blank: every BG3 cell outside the box
+  gfx.push(...solid(3)); // UI_FILL_TILE - darkest, the overlay curtain
+  // frame nine-slice, row-major TL T TR / L C R / BL B BR
+  for (let fy = 0; fy < 3; fy++) {
+    for (let fx = 0; fx < 3; fx++) {
+      gfx.push(...quad(frame, fx * 8, fy * 8));
+    }
+  }
+  gfx.push(...quad(cursor, 0, 0));
+
+  // the colour most of the frame's centre tile has: the box interior
+  const counts = [0, 0, 0, 0];
+  for (let y = 0; y < 8; y++) {
+    for (let x = 0; x < 8; x++) {
+      counts[idxOf([0, 1, 2].map(i => frame.px.get(8 + x, 8 + y, i)))] += 1;
+    }
+  }
+  const fontFill = counts.indexOf(Math.max(...counts));
+
+  const font = [];
+  const widths = [];
   const cols = ascii.w >> 3;
   for (let t = 0; t < NUM_UI_GLYPHS; t++) {
     const gx = (t % cols) * 8;
     const gy = ((t / cols) | 0) * 8;
-    if (t === 0) {
-      out.push(...solid(0)); // space = transparent, doubles as UI_BLANK
-    } else if (gy + 8 <= ascii.h) {
-      out.push(...quad(ascii, gx, gy));
-    } else {
-      out.push(...solid(1));
+    const present = gy + 8 <= ascii.h;
+    const rgb = (x, y) =>
+      [0, 1, 2].map(i => ascii.px.get(gx + x, gy + y, i));
+    // the columns between the first and the last which aren't all magenta
+    let first = 8;
+    let last = -1;
+    for (let x = 0; present && x < 8; x++) {
+      for (let y = 0; y < 8; y++) {
+        if (!isMagenta(rgb(x, y))) {
+          first = Math.min(first, x);
+          last = Math.max(last, x);
+        }
+      }
     }
-  }
-  out.push(...solid(3)); // UI_FILL_TILE - darkest, the overlay curtain
-  // frame nine-slice, row-major TL T TR / L C R / BL B BR
-  for (let fy = 0; fy < 3; fy++) {
-    for (let fx = 0; fx < 3; fx++) {
-      out.push(...quad(frame, fx * 8, fy * 8));
+    // a glyph the image doesn't have is a blank 8 pixel one
+    const width = present ? Math.max(0, last - first + 1) : 8;
+    const rows = [];
+    for (let y = 0; y < 8; y++) {
+      const row = [];
+      for (let x = 0; x < 8; x++) {
+        // the space is blank whatever its tile holds
+        let index = fontFill;
+        if (present && t !== 0 && x < width) {
+          if (isInk(gx + first + x, gy + y)) {
+            index = idxOf(rgb(first + x, y));
+          }
+        }
+        row.push(index);
+      }
+      rows.push(row);
     }
+    font.push(...tile2bpp(rows));
+    widths.push(width);
   }
-  out.push(...quad(cursor, 0, 0));
 
   // palette: [0]=unused, [1..3] by luminance (bytes = BGR555 lo/hi)
   const words = [0].concat(
@@ -273,7 +351,7 @@ const buildUiGfx = async (uiDir, fontPath) => {
     })
   );
 
-  return { font: out, palette: palOut, boxFill };
+  return { gfx, font, widths, fontFill, palette: palOut, boxFill };
 };
 
 const SPR_PALETTE = [
@@ -395,7 +473,10 @@ const snesFixedAssets = async ({ uiAssetDir, emoteFilenames, fontFilename } = {}
   );
   const ui = await buildUiGfx(uiAssetDir || DEFAULT_UI_DIR, fontFilename);
   return {
+    uiGfx: ui.gfx,
     uiFont: ui.font,
+    uiFontWidths: ui.widths,
+    uiFontFill: ui.fontFill,
     uiPaletteBytes: ui.palette,
     uiBoxFill: ui.boxFill,
     spriteTiles: sheet,

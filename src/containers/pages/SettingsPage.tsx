@@ -13,6 +13,7 @@ import EngineFieldsEditor from "../../components/settings/EngineFieldsEditor";
 import { Input } from "../../components/ui/form/Input";
 import { RootState } from "../../store/configureStore";
 import { useGroupedEngineFields } from "../../components/settings/useGroupedEngineFields";
+import { fontSelectors } from "../../store/features/entities/entitiesState";
 import { Textarea } from "../../components/ui/form/Textarea";
 import useWindowSize from "../../components/ui/hooks/use-window-size";
 import {
@@ -88,10 +89,19 @@ const romBanksOptions = [
   },
 ];
 
+// What the dialogue boxes use when assets/fonts is empty
+const uiFontOption = {
+  value: "",
+  label: "assets/ui/ascii.png",
+};
+
 const SettingsPage: FC = () => {
   const dispatch = useDispatch();
   const settings = useSelector(
     (state: RootState) => state.project.present.settings
+  );
+  const fonts = useSelector((state: RootState) =>
+    fontSelectors.selectAll(state)
   );
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [scrollToId, setScrollToId] = useState<string>("");
@@ -136,6 +146,14 @@ const SettingsPage: FC = () => {
     (option) => option.value === snesFastRom
   );
 
+  const fontOptions = fonts.length
+    ? fonts.map((font) => ({ value: font.id, label: font.name }))
+    : [uiFontOption];
+  // the compiler's own choice: the setting, else the first font
+  const currentFontValue =
+    fontOptions.find((option) => option.value === settings.defaultFontId) ||
+    fontOptions[0];
+
   const onSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.currentTarget.value);
   };
@@ -172,6 +190,10 @@ const SettingsPage: FC = () => {
     editSettings({ snesFastRom });
   };
 
+  const onChangeDefaultFont = (defaultFontId: string) => {
+    editSettings({ defaultFontId });
+  };
+
   const defaultPlayerSprites = settings.defaultPlayerSprites || {};
   const onEditDefaultPlayerSprite = (sceneType: string, spriteSheetId: string) => {
     dispatch(
@@ -198,6 +220,9 @@ const SettingsPage: FC = () => {
             </SettingsSearchWrapper>
             <SettingsMenuItem onClick={onMenuItem("settingsSnesOptions")}>
               {l10n("SETTINGS_SNES_OPTIONS")}
+            </SettingsMenuItem>
+            <SettingsMenuItem onClick={onMenuItem("settingsUI")}>
+              {l10n("SETTINGS_UI_ELEMENTS")}
             </SettingsMenuItem>
             <SettingsMenuItem onClick={onMenuItem("settingsPlayerDefaultSprites")}>
               {l10n("SETTINGS_PLAYER_DEFAULT_SPRITES")}
@@ -295,6 +320,32 @@ const SettingsPage: FC = () => {
                 options={romSpeedOptions}
                 onChange={(newValue: { value: boolean }) => {
                   onChangeRomSpeed(newValue.value);
+                }}
+              />
+            </SettingRowInput>
+          </SearchableSettingRow>
+        </SearchableCard>
+
+        <SearchableCard
+          searchTerm={searchTerm}
+          searchMatches={[
+            l10n("SETTINGS_UI_ELEMENTS"),
+            l10n("FIELD_DEFAULT_FONT"),
+          ]}
+        >
+          <CardAnchor id="settingsUI" />
+          <CardHeading>{l10n("SETTINGS_UI_ELEMENTS")}</CardHeading>
+          <SearchableSettingRow
+            searchTerm={searchTerm}
+            searchMatches={[l10n("FIELD_DEFAULT_FONT")]}
+          >
+            <SettingRowLabel>{l10n("FIELD_DEFAULT_FONT")}</SettingRowLabel>
+            <SettingRowInput>
+              <Select
+                value={currentFontValue}
+                options={fontOptions}
+                onChange={(newValue: { value: string }) => {
+                  onChangeDefaultFont(newValue.value);
                 }}
               />
             </SettingRowInput>

@@ -1876,6 +1876,19 @@ trailing byte.
 it whenever the saved layout changes. Passages further up which describe 8 bit variables
 predate this.
 
+### Fonts (variable width)
+
+One font per ROM: `settings.defaultFontId`, else the first of `assets/fonts`, else
+`assets/ui/ascii.png`. `snesFixedAssets.js` emits the box tiles (`ui_gfx`), the 224 glyphs
+(`ui_font`, 2bpp, moved to the left edge), their widths (`ui_font_widths`, from the magenta
+columns) and `UI_FONT_FILL`, the colour of the box interior, which the font's own background
+(its space's colour) is mapped to. `ui.c` draws the text with PVSnesLib's VWF routines: one
+run of 32 tiles per line (`UI_TEXT_TILE0`), 5 lines at most; the library writes its own map to
+the unused `0x7C00`, ui.c keeps the visible one. The vertical blank is short: lines are
+cleared one a frame during the slide-in, a menu is drawn one row a frame and fast forward
+shows one line a frame. Older passages about a 235 tile glyph set or a 6 line box predate this.
+The editor still wraps text by characters.
+
 ## Tests
 
 Jest under `test/`, mirroring `src/lib`/`src/store` (`test/events/*` one per event,

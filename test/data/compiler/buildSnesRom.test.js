@@ -122,7 +122,8 @@ maybe("buildSnesRom", () => {
   beforeAll(async () => {
     buildRoot = await fs.mkdtemp(Path.join(os.tmpdir(), "gbs-snes-"));
     await fs.copy(Path.join(engineRoot, "snes"), buildRoot);
-  });
+    // the copy alone can pass Jest's 5 seconds when every suite runs at once
+  }, 120000);
 
   afterAll(async () => {
     if (buildRoot) await fs.remove(buildRoot);

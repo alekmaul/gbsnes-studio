@@ -15,6 +15,9 @@ export type SettingsState = {
   snesSramSize?: string;
   snesRomBanks?: number;
   snesFastRom?: boolean;
+  // The font of the dialogue boxes, from assets/fonts. Without it, the first
+  // font there, else assets/ui/ascii.png (compileSnesData.js)
+  defaultFontId?: string;
   startSceneId: string;
   playerSpriteSheetId: string;
   // Per scene-type default (keyed by SceneTypeSelect's numeric-string

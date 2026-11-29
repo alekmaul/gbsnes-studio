@@ -28,6 +28,11 @@ The card also recalls some limits of a scene:
 
 <img src="/gbsnes-studio/assets/images/screenshots/snes-options.png" alt="SNES Options" width="600" />
 
+## UI Elements
+
+- **Default Font** - the font of the dialogue boxes and menus, among those of the
+  `assets/fonts` folder. See [UI Elements](ui-elements.html).
+
 ## Default Player Sprites
 
 Choose the sprite sheet of the player for each [scene type](scenes.html#scene-types). A scene

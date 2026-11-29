@@ -17,24 +17,27 @@ extern u8 time;
 /* v4 (user-asked): fixed VRAM layout, same regardless of whether a scene
  * routes through the Map Engine - see scene.h's own shared constants
  * (OBJ_GFX_VRAM/BG1_GFX_VRAM/BG1_MAP_VRAM) for the other 3 regions and the
- * full map. These two are ui.c-local since nothing outside this file needs
- * BG3's own addresses:
- *   BG3 UI tiles 0x6000-0x67FF (235 2bpp tiles: 224 glyphs + fill +
- *     9-slice frame + cursor)
- *   BG3 map      0x7800-0x7FFF (SC_32x32, 1024 of 2048 words needed) */
-#define UI_MAP_VRAM  0x7800
-#define UI_FONT_VRAM 0x6000
+ * full map. These are ui.c-local since nothing outside this file needs BG3's
+ * own addresses:
+ *   BG3 UI tiles 0x6000-0x67FF (2bpp): the box (blank, fill, 9-slice frame,
+ *     cursor) in the first tiles, then from tile UI_TEXT_TILE0 one run of
+ *     UI_LINE_TILES tiles per line of text
+ *   BG3 map      0x7800-0x7BFF (SC_32x32)
+ *   0x7C00-0x7FFF  not shown: the text routines write the map of their lines
+ *     there, this file keeps its own (the box frame is in the same rows) */
+#define UI_MAP_VRAM     0x7800
+#define UI_FONT_VRAM    0x6000
+#define UI_SPARE_VRAM   0x7C00
+#define UI_TEXT_TILE0   32
+#define UI_LINE_TILES   32 /* a line buffer of the library: never less */
+#define UI_TILE_WORDS   8
 
 /* tilemap entry: palette field 4 (bits 10-12 -> CGRAM 16..19) + priority bit
  * (13), so the box wins over the opaque BG1 when $2105.3 (BG3 priority in
  * Mode 1) is set - see setMode(BG_MODE1, BG3_MODE1_PRIORITY_HIGH) in game.c. */
 #define UI_PAL_BITS (0x1000 | 0x2000)
 #define UI_ENTRY(t) ((u16)(t) | UI_PAL_BITS)
-/* Glyph tile = char - 0x20; the space (tile 0) is transparent so it can double
- * as UI_BLANK, so a space inside text draws the opaque box-fill tile instead. */
 #define UI_BOX_FILL (UI_FRAME_TILE0 + 4) /* nine-slice centre = box interior */
-#define UI_CHAR(c) \
-    UI_ENTRY((u8)(c) == 0x20 ? UI_BOX_FILL : (u8)((u8)(c) - 0x20))
 #define UI_BLANK    0x0000
 
 /* Visible screen height in tiles (224px NTSC = 28 rows). BG3's tilemap is 32
@@ -55,12 +58,15 @@ extern u8 time;
  * back out in ui_reveal_char() below. */
 #define UI_SPEED_CODE 0x01
 
-#define BOX_ROW0 20        /* top of the max-size box */
-#define BOX_ROWS 8         /* max box height */
+#define BOX_ROW0 21        /* top of the max-size box */
+#define BOX_ROWS 7         /* max box height: 5 lines of text */
 #define BOX_ROWS_MIN 4     /* 2 frame borders + >=2 content rows */
 #define BOX_MAP_ROWS 32    /* ui_map / BG3 tilemap height */
 #define TXT_COL0 2
 #define TXT_COLS 28
+/* Text is placed in pixels from the left of column TXT_COL0. The last column
+ * stays free for the "press A" mark. */
+#define TXT_END_PX ((TXT_COLS - 1) << 3)
 
 /* The box is anchored to its bottom edge (row BOX_ROW0 + BOX_ROWS = the screen
  * bottom) and grows upward from there to fit its content (ui_set_box), so a
@@ -116,7 +122,14 @@ static u16 ui_map[32 * 32];
 static char ui_text[128];
 static u8 ui_len;
 static u8 ui_pos;
-static u8 ui_col, ui_row;
+static u16 ui_pen; /* where the next letter goes, in pixels */
+static u8 ui_row;
+static char ui_glyph[2];      /* a letter for the text routine */
+static u8 ui_clear_next;      /* lines of the box cleared so far */
+static u8 ui_text_mapped;     /* the box shows the lines of text */
+static u8 ui_text_dirty;      /* lines to send to VRAM */
+static u8 ui_rushing;         /* fast forward: a line per frame */
+static u8 ui_menu_drawn_rows; /* menu rows drawn so far */
 static u8 ui_tick;
 static u8 ui_state; /* 0 closed, 1 typing, 2 shown, 3 closing, 4 menu */
 static u8 ui_dirty;
@@ -173,6 +186,13 @@ static void ui_fill_box(u16 entry)
     }
 }
 
+/* The tile showing column `col` (from TXT_COL0) of line of text `line` */
+static u16 ui_text_entry(u8 line, u8 col)
+{
+    u16 tile = UI_TEXT_TILE0 + (u16)line * UI_LINE_TILES + col;
+    return UI_ENTRY(tile);
+}
+
 /* The portrait is a sprite, and the box (BG3 with priority) hides every
  * sprite: open a 2x2 hole where it sits. Its see-through pixels already hold
  * the box background (compileSnesSprites.js). */
@@ -185,10 +205,27 @@ static void ui_open_avatar_hole(void)
     ui_map[o + 33] = UI_BLANK;
 }
 
+/* Shows the lines of text inside the box, once it is in place */
+static void ui_map_text(void)
+{
+    u8 r, c;
+    for (r = 0; r < TXT_ROWS; r++)
+    {
+        u16 o = (u16)(TXT_ROW0 + r) * 32 + TXT_COL0;
+        for (c = 0; c < TXT_COLS; c++)
+        {
+            ui_map[o + c] = ui_text_entry(r, c);
+        }
+    }
+    if (ui_avatar_active) ui_open_avatar_hole();
+    ui_text_mapped = 1;
+    ui_dirty = 1;
+}
+
 /* Draw the assets/ui/frame.png nine-slice around the box, shifted down by
  * ui_slide_off rows (the M5e slide); rows above and below it in the
- * BOX_ROW0..BOX_MAP_ROWS region are blanked. Text and the menu cursor are
- * written over the centre once the slide finishes. */
+ * BOX_ROW0..BOX_MAP_ROWS region are blanked. The lines of text and the menu
+ * cursor are shown over the centre once the slide finishes. */
 static void ui_frame_box(void)
 {
     u8 r, c;
@@ -235,10 +272,6 @@ static void ui_frame_box(void)
             ui_map[r * 32 + c] = UI_ENTRY(t);
         }
     }
-    if (ui_avatar_active)
-    {
-        if (ui_slide_off == 0) ui_open_avatar_hole();
-    }
 }
 
 void UIInit(void)
@@ -271,9 +304,32 @@ void UIInit(void)
     box_row0 = BOX_ROW0;
     box_rows = BOX_ROWS;
 
+    ui_pen = 0;
+    ui_row = 0;
+    ui_glyph[1] = 0;
+    ui_clear_next = 0;
+    ui_text_mapped = 0;
+    ui_text_dirty = 0;
+    ui_rushing = 0;
+    ui_menu_drawn_rows = 0;
+
     /* force-blanks internally; main() calls setScreenOn() afterwards */
-    bgInitTileSetData(2, (u8 *)ui_font, UI_FONT_SIZE, UI_FONT_VRAM);
+    bgInitTileSetData(2, (u8 *)ui_gfx, UI_GFX_SIZE, UI_FONT_VRAM);
     bgSetGfxPtr(2, UI_FONT_VRAM);
+
+    /* The variable width text of PVSnesLib: its settings go after the init,
+     * which resets them */
+    consoleInitvwText((u8 *)ui_font_widths, (u8 *)ui_font);
+    consoleSetTextGfxPtr(UI_FONT_VRAM);
+    consoleSetTextMapPtr(UI_SPARE_VRAM);
+    consoleSetvwTextFill(UI_FONT_FILL);
+    consoleSetvwTextGlyphCount(NUM_UI_GLYPHS);
+    for (i = 0; i < BOX_ROWS - 2; i++)
+    {
+        consoleSetvwTextLineAddr(
+            i, UI_FONT_VRAM +
+                   (UI_TEXT_TILE0 + i * UI_LINE_TILES) * UI_TILE_WORDS);
+    }
     bgSetMapPtr(2, UI_MAP_VRAM, SC_32x32);
     /* Blank the WHOLE BG3 map in VRAM, not just the dialogue-box rows. Left
      * uninitialised it held garbage tiles - some with the priority bit - which
@@ -332,14 +388,8 @@ static u16 ui_variable_code(const unsigned char *str)
  * decimal digits and "#NNN#" with script_variables[NNN] as one raw character
  * code (v4, user-asked - docs/dialogue-variables.md's own "#NN#" row was
  * previously documented as compiled-but-not-implemented; this closes that
- * gap). A substituted character can legally be 0 (the variable can hold any
- * value) - safe to embed mid-string here, unlike the !Sx! encoding in
- * trimlines.js, because nothing downstream of this function (ui_wrap,
- * ui_reveal_char) scans ui_text for a 0 terminator; both use ui_len, set
- * once below. A value below 0x20 has no real glyph (UI_CHAR's `c - 0x20`
- * wraps to the frame/cursor tiles past the font's 224 printable glyphs,
- * appending garbage, not blank) - same hazard as the real printable
- * character always being the author's responsibility, not out of range. */
+ * gap). A value below 0x20 has no glyph and shows as a space, apart from '\n':
+ * left as it is, 1 would read as a !Sx! speed code (UI_SPEED_CODE). */
 static void ui_subst(const unsigned char *str)
 {
     u8 i = 0, o = 0;
@@ -356,7 +406,15 @@ static void ui_subst(const unsigned char *str)
                 if (vi <= NUM_VARIABLES)
                 {
                     if (c == '$') o = ui_put_number(o, script_variables[vi]);
-                    else ui_text[o++] = (char)script_variables[vi];
+                    else
+                    {
+                        u8 v = (u8)script_variables[vi];
+                        if (v < 0x20)
+                        {
+                            if (v != '\n') v = ' ';
+                        }
+                        ui_text[o++] = (char)v;
+                    }
                     i += 5;
                     continue;
                 }
@@ -368,22 +426,30 @@ static void ui_subst(const unsigned char *str)
     ui_len = o;
 }
 
-/* Insert '\n' at a space when the next word would overflow `width` columns.
- * ui_text only ever gets shorter words per line, never longer, so it's in-place. */
-static void ui_wrap(u8 width)
+/* The width of a character in pixels. One without a glyph counts as a space */
+static u8 ui_char_width(u8 c)
 {
-    u8 col = 0, i;
+    if (c < 0x20) c = 0x20;
+    return ui_font_widths[(u8)(c - 0x20)];
+}
+
+/* Insert '\n' at a space when the next word would end past `width` pixels.
+ * ui_text only ever gets shorter words per line, never longer, so it's in-place. */
+static void ui_wrap(u16 width)
+{
+    u16 x = 0;
+    u8 i;
     for (i = 0; i < ui_len; i++)
     {
         char c = ui_text[i];
         if (c == '\n')
         {
-            col = 0;
+            x = 0;
             continue;
         }
         /* v4: a !Sx! speed code (UI_SPEED_CODE + value, 2 raw bytes) is
-         * zero-width - skip both without counting a column, same reasoning
-         * as trimlines.js's own commandRegex exclusion at compile time. */
+         * zero-width - skip both, same reasoning as trimlines.js's own
+         * commandRegex exclusion at compile time. */
         if ((u8)c == UI_SPEED_CODE)
         {
             i++; /* this i++ plus the for loop's own = skip both bytes */
@@ -391,7 +457,8 @@ static void ui_wrap(u8 width)
         }
         if (c == ' ')
         {
-            u8 wl = 0, j;
+            u16 word = 0;
+            u8 j;
             for (j = i + 1; j < ui_len; j++)
             {
                 if (ui_text[j] == ' ') break;
@@ -401,19 +468,19 @@ static void ui_wrap(u8 width)
                     j++;
                     continue;
                 }
-                wl++;
+                word += ui_char_width((u8)ui_text[j]);
             }
-            if (col + 1 + wl > width)
+            if (x + ui_char_width(' ') + word > width)
             {
-                if (wl <= width)
+                if (word <= width)
                 {
                     ui_text[i] = '\n';
-                    col = 0;
+                    x = 0;
                     continue;
                 }
             }
         }
-        col++;
+        x += ui_char_width((u8)c);
     }
 }
 
@@ -473,7 +540,7 @@ static void ui_begin_text(const unsigned char *str, u8 xoff)
     u8 lines = 1, i;
     ui_xoff = xoff;
     ui_subst(str);
-    ui_wrap(TXT_COLS - 1 - xoff);
+    ui_wrap(TXT_END_PX - ((u16)xoff << 3));
     /* size the box to the wrapped line count (>= 2 rows for an avatar portrait) */
     for (i = 0; i < ui_len; i++)
     {
@@ -481,8 +548,11 @@ static void ui_begin_text(const unsigned char *str, u8 xoff)
     }
     if (xoff && lines < 2) lines = 2;
     ui_set_box(lines);
+    ui_clear_next = 0;
+    ui_text_mapped = 0;
+    ui_rushing = 0;
     ui_pos = 0;
-    ui_col = 0;
+    ui_pen = (u16)xoff << 3;
     ui_row = 0;
     ui_tick = 0;
     ui_state = 1;
@@ -505,28 +575,6 @@ void UIShowTextAvatar(const unsigned char *str, u8 avatar_index)
     ui_begin_text(str, 4);
 }
 
-/* Draw ui_text into the box all at once (no typewriter). Column TXT_COL0 is
- * left for the menu cursor. */
-static void ui_draw_all(void)
-{
-    u8 r = 0, c = 0, i;
-    for (i = 0; i < ui_len; i++)
-    {
-        char ch = ui_text[i];
-        if (ch == '\n')
-        {
-            r++;
-            c = 0;
-            continue;
-        }
-        if (r < TXT_ROWS && c < TXT_COLS - 1)
-        {
-            ui_map[(TXT_ROW0 + r) * 32 + (TXT_COL0 + 1 + c)] = UI_CHAR(ch);
-        }
-        c++;
-    }
-}
-
 /* Menu options, 1 or 2 columns (ui_menu_cols). Option index -> (row, col). */
 static void ui_option_cell(u8 opt, u8 *row, u8 *col)
 {
@@ -542,31 +590,42 @@ static void ui_option_cell(u8 opt, u8 *row, u8 *col)
     }
 }
 
-static void ui_draw_menu_options(void)
+/* Draws the options of one row of the menu (one row a frame: a row is a line of
+ * text to send to VRAM) */
+static void ui_draw_menu_row(u8 target)
 {
-    u8 opt = 0, c = 0, i;
-    for (i = 0; i < ui_len; i++)
+    char label[32];
+    u8 opt = 0, n = 0, i;
+    for (i = 0; i <= ui_len; i++)
     {
         char ch = ui_text[i];
-        if (ch == '\n')
+        u8 end = 0;
+        if (ch == '\n') end = 1;
+        if (i == ui_len) end = 1;
+        if (!end)
         {
-            opt++;
-            c = 0;
+            /* no glyph: a space (a 0 would end the label) */
+            if ((u8)ch < 0x20) ch = ' ';
+            if (n < sizeof(label) - 1) label[n++] = ch;
             continue;
         }
         {
             u8 row, col;
             ui_option_cell(opt, &row, &col);
-            if (row < TXT_ROWS)
+            if (row == target)
             {
-                u8 cx = TXT_COL0 + 1 + col * MENU_COL_W + c;
-                if (cx < 32)
+                if (opt < ui_menu_count)
                 {
-                    ui_map[(TXT_ROW0 + row) * 32 + cx] = UI_CHAR(ch);
+                    /* the cursor takes the column before the label */
+                    u16 x = ((u16)(col * MENU_COL_W) + 1) << 3;
+                    label[n] = 0;
+                    consoleDrawvwText(row, x, row, label);
+                    ui_text_dirty = 1;
                 }
             }
         }
-        c++;
+        opt++;
+        n = 0;
     }
 }
 
@@ -575,11 +634,13 @@ static void ui_draw_cursor(void)
     u8 i;
     for (i = 0; i < ui_menu_count; i++)
     {
-        u8 row, col;
-        u16 e = UI_ENTRY(UI_BOX_FILL);
+        u8 row, col, c;
+        u16 e;
         ui_option_cell(i, &row, &col);
+        c = (u8)(col * MENU_COL_W);
+        e = ui_text_entry(row, c);
         if (i == ui_menu_index) e = UI_ENTRY(UI_CURSOR_TILE);
-        ui_map[(TXT_ROW0 + row) * 32 + (TXT_COL0 + col * MENU_COL_W)] = e;
+        ui_map[(TXT_ROW0 + row) * 32 + (TXT_COL0 + c)] = e;
     }
 }
 
@@ -595,12 +656,14 @@ void UIShowMenu(u16 flag, const unsigned char *str, u8 cancel_cfg, u8 layout)
     }
     ui_menu_cols = 1;
     if (layout == 1) ui_menu_cols = 2;
-    /* clamp to what the biggest box holds, then shrink the box to the rows the
-     * options actually use (1 col: one row each; 2 cols: <= MENU_ROWS_PER_COL). */
-    if (ui_menu_count > (u8)((BOX_ROWS - 2) * ui_menu_cols))
+    /* more options than the box has lines: 2 columns */
+    if (ui_menu_count > (BOX_ROWS - 2)) ui_menu_cols = 2;
+    if (ui_menu_count > 2 * MENU_ROWS_PER_COL)
     {
-        ui_menu_count = (u8)((BOX_ROWS - 2) * ui_menu_cols);
+        ui_menu_count = 2 * MENU_ROWS_PER_COL;
     }
+    /* shrink the box to the rows the options actually use (1 col: one row
+     * each; 2 cols: <= MENU_ROWS_PER_COL). */
     {
         u8 mrows = ui_menu_count;
         if (ui_menu_cols == 2)
@@ -617,8 +680,11 @@ void UIShowMenu(u16 flag, const unsigned char *str, u8 cancel_cfg, u8 layout)
     ui_script_wait = 1;
 
     /* Just the frame for now (ui_set_box left ui_slide_off = box_rows: hidden);
-     * the options + cursor are drawn once the slide-in finishes, at their final
-     * rows - drawing them now would only get wiped as the frame rises over them. */
+     * the options + cursor are shown once the slide-in finishes, at their final
+     * rows. */
+    ui_clear_next = 0;
+    ui_text_mapped = 0;
+    ui_menu_drawn_rows = 0;
     ui_frame_box();
     ui_dirty = 1;
 }
@@ -650,21 +716,27 @@ static void ui_reveal_char(void)
     }
     if (ch == '\n')
     {
-        ui_col = 0;
+        ui_pen = (u16)ui_xoff << 3;
         ui_row++;
         return;
     }
-    if (ui_row < TXT_ROWS && ui_col < TXT_COLS - ui_xoff)
     {
-        ui_map[(TXT_ROW0 + ui_row) * 32 + (TXT_COL0 + ui_xoff + ui_col)] =
-            UI_CHAR(ch);
-        ui_dirty = 1;
-    }
-    ui_col++;
-    if (ui_col >= TXT_COLS - ui_xoff)
-    {
-        ui_col = 0;
-        ui_row++;
+        u8 w = ui_char_width((u8)ch);
+        /* a word longer than the line goes on on the next one */
+        if (ui_pen + w > TXT_END_PX)
+        {
+            ui_pen = (u16)ui_xoff << 3;
+            ui_row++;
+        }
+        if (ui_row < TXT_ROWS)
+        {
+            /* no glyph: a space (a 0 would end the string) */
+            if ((u8)ch < 0x20) ch = ' ';
+            ui_glyph[0] = ch;
+            consoleDrawvwText(ui_row, ui_pen, ui_row, ui_glyph);
+            ui_text_dirty = 1;
+        }
+        ui_pen += w;
     }
 }
 
@@ -853,6 +925,21 @@ static void ui_update_box(void)
         return;
     }
 
+    /* Empty the lines of text, one a frame: each is sent to VRAM at the next
+     * vertical blank, and all of them at once wouldn't fit in it */
+    if (!ui_text_mapped)
+    {
+        if (ui_state != 3)
+        {
+            if (ui_clear_next < TXT_ROWS)
+            {
+                consoleSetvwTextClearLine(ui_clear_next);
+                ui_clear_next++;
+                ui_text_dirty = 1;
+            }
+        }
+    }
+
     /* M5e: slide the box up into place before typing/menu input starts. */
     if (ui_slide_off != 0)
     {
@@ -865,14 +952,18 @@ static void ui_update_box(void)
                 else
                     ui_slide_off = 0;
                 ui_frame_box();
-                if (ui_slide_off == 0 && ui_state == 4)
-                {
-                    ui_draw_menu_options();
-                    ui_draw_cursor();
-                }
                 ui_dirty = 1;
             }
             return;
+        }
+    }
+
+    if (!ui_text_mapped)
+    {
+        if (ui_state != 3)
+        {
+            if (ui_clear_next < TXT_ROWS) return;
+            ui_map_text();
         }
     }
 
@@ -885,14 +976,18 @@ static void ui_update_box(void)
          * box takes another press. */
         if (ui_fast_forward)
         {
-            if (joy & ~prev_joy & (KEY_A | KEY_B))
+            if (joy & ~prev_joy & (KEY_A | KEY_B)) ui_rushing = 1;
+        }
+        if (ui_rushing)
+        {
+            /* a line a frame, which is what the vertical blank can take */
+            u8 line = ui_row;
+            while (ui_state == 1)
             {
-                while (ui_state == 1)
-                {
-                    ui_reveal_char();
-                }
-                return;
+                ui_reveal_char();
+                if (ui_row != line) break;
             }
+            return;
         }
         if (ui_speed_tick(ui_text_speed))
         {
@@ -906,7 +1001,7 @@ static void ui_update_box(void)
         u8 b = time & 0x10;
         if (b != ui_blink)
         {
-            u16 e = UI_ENTRY(UI_BOX_FILL);
+            u16 e = ui_text_entry((u8)(TXT_ROWS - 1), TXT_COLS - 1);
             ui_blink = b;
             if (b) e = UI_ENTRY(UI_CURSOR_TILE);
             /* inside the frame, bottom-right corner of the text area */
@@ -923,6 +1018,20 @@ static void ui_update_box(void)
     if (ui_state == 4)
     {
         u8 up = 0, dn = 0, lt = 0, rt = 0, a = 0, bcancel = 0;
+        if (ui_menu_drawn_rows <= TXT_ROWS)
+        {
+            if (ui_menu_drawn_rows < TXT_ROWS)
+            {
+                ui_draw_menu_row(ui_menu_drawn_rows);
+            }
+            else
+            {
+                ui_draw_cursor();
+                ui_dirty = 1;
+            }
+            ui_menu_drawn_rows++;
+            return;
+        }
         if ((joy & KEY_UP) && !(prev_joy & KEY_UP)) up = 1;
         if ((joy & KEY_DOWN) && !(prev_joy & KEY_DOWN)) dn = 1;
         if ((joy & KEY_LEFT) && !(prev_joy & KEY_LEFT)) lt = 1;
@@ -1031,6 +1140,12 @@ void UIUpdate(void)
 
 void UIFlush(void)
 {
+    /* the lines of text first: the map below may start showing them */
+    if (ui_text_dirty)
+    {
+        ui_text_dirty = 0;
+        consolevwTextUpdate();
+    }
     if (!ui_dirty)
     {
         return;

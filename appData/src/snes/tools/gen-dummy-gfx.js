@@ -411,7 +411,9 @@ const repoSrc = path.resolve(__dirname, "..", "src");
 
 (async () => {
   const fixed = await snesFixedAssets();
+  const uiGfx = fixed.uiGfx;
   const uiFont = fixed.uiFont;
+  const uiFontWidths = fixed.uiFontWidths;
   const uiPal = fixed.uiPaletteBytes;
   // The OBJ tiles: placeholder, emotes and avatars, the first 96 tiles
   const sprSheet = fixed.spriteTiles.slice(0, 96 * 32);
@@ -490,7 +492,9 @@ extern const unsigned short scene_spr_high_len[2];
 extern const unsigned char *const scene_spr_pal_ptrs[2];
 extern const unsigned char *const scene_sprite_data_ptrs[2];
 extern const unsigned char *const scene_sprite_slot_ptrs[2];
+extern const unsigned char ui_gfx[${uiGfx.length}];
 extern const unsigned char ui_font[${uiFont.length}];
+extern const unsigned char ui_font_widths[${uiFontWidths.length}];
 extern const unsigned char ui_pal[${uiPal.length}];
 
 ${bgs
@@ -533,7 +537,8 @@ extern const unsigned char *const scenes[];
 #define NUM_BGS ${bgs.length}
 #define NUM_SPRITE_SHEETS 1
 #define SPR_PAL_SIZE   ${sprPal.length}
-#define UI_FONT_SIZE  ${uiFont.length}
+#define UI_GFX_SIZE   ${uiGfx.length}
+#define UI_FONT_FILL  ${fixed.uiFontFill}
 #define UI_PAL_SIZE   ${uiPal.length}
 #define NUM_UI_GLYPHS ${NUM_UI_GLYPHS}
 #define UI_FILL_TILE  ${UI_FILL_TILE}
@@ -583,7 +588,9 @@ extern const unsigned char *const scenes[];
     ]);
   });
   assetsData["uifont_data.as"] = asmAsset("uifont", [
+    { label: "ui_gfx", bytes: uiGfx },
     { label: "ui_font", bytes: uiFont },
+    { label: "ui_font_widths", bytes: uiFontWidths },
     { label: "ui_pal", bytes: uiPal }
   ]);
   assetsData["scene_spr_0_data.as"] = asmAsset("scene_spr_0", [

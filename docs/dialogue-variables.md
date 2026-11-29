@@ -41,12 +41,9 @@ Useful for picking a single character (a letter, digit, symbol or custom glyph) 
 rather than displaying a number - for example cycling a variable through a small set of icon
 characters and showing whichever one it currently holds.
 
-The variable's value is used directly as the character code, with no range check - the font
-covers ASCII `0x20` (space) through `0xFF` (224 glyphs), so keep the variable's value inside
-that range. A value below `0x20` doesn't print as blank or get skipped; it lands on one of the
-box-frame or cursor tiles instead (they're stored right after the printable glyphs), which
-looks like visual corruption rather than a missing character - this is a case to actively avoid
-when choosing what a variable can hold, not something the engine protects against for you.
+The variable's value is used directly as the character code - the font covers ASCII `0x20`
+(space) through `0xFF` (224 glyphs), and only the low 8 bits of the value count. A code below
+`0x20` shows as a space, apart from 10, which starts a new line.
 
 ## Text commands
 

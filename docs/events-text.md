@@ -20,7 +20,7 @@ true for the first one, false for the second one or the **B** button.
 **Text: Display Menu** - offers a list of 2 to 8 choices and stores the number of the chosen
 one in a variable. Options can make the last choice, or the **B** button, give 0. Each choice
 holds 6 characters. The **Menu** layout shows the choices in two columns; the **Dialogue**
-layout shows them in one column, which holds **6 choices** at most.
+layout shows them in one column, or in two beyond **5 choices**.
 
 **Text: Set Animation Speed** - how fast the box opens and closes and how fast the text types,
 for the following texts. With **Fast forward text while buttons held** ticked (the default),

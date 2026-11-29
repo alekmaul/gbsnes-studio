@@ -18,10 +18,27 @@ look of your game.
 ## `ascii.png` - the font
 
 A **128px x 112px** grid of 8x8 characters, 16 columns by 14 rows, for the character codes
-0x20 to 0xFF in order. The first one (space) is always transparent.
+0x20 to 0xFF in order. The first one (space) is always blank.
 
-You can also put a font file of the same layout in `assets/fonts`; it then replaces
-`ascii.png`. A game uses **one** font: the first of that folder.
+The color of the space character is the font's background: it shows as the inside of the box,
+whatever the color is.
+
+### Other fonts
+
+You can put font files of the same layout in `assets/fonts`; one of them then replaces
+`ascii.png`. Choose it with **Default Font** on the **Settings** page; without a choice, the
+first font of the folder is used. A game uses **one** font.
+
+### Variable width fonts
+
+Letters are 8 pixels wide unless the font says otherwise: paint in **magenta** (255, 0, 255)
+the columns of a character's cell which are not part of it, as in GB Studio. The width of a
+character goes from its first column to its last column which are not entirely magenta, and
+that includes the space between two letters. The space character itself needs its magenta
+columns too. Fonts made for GB Studio work as they are.
+
+The editor still limits a line of text by its number of characters, so a narrow font leaves
+room at the end of the lines.
 
 ## `frame.png` - the box frame
 

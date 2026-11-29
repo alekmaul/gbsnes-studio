@@ -30,7 +30,7 @@
  *             maxTilesetTiles, also the real ceiling: a tilemap cell's own
  *             tile-index field is only 10 bits, snesgfx.js's packed
  *             tile|pal<<10|... format)
- *   BG3 gfx   0x6000-0x67FF (235 2bpp tiles - ui.c's UI_FONT_VRAM)
+ *   BG3 gfx   0x6000-0x67FF (2bpp box and text tiles - ui.c's UI_FONT_VRAM)
  *   BG1 map   0x6800-0x77FF (SC_64x64 budget, 4096 words - matches
  *             PVSnesLib's own Map Engine address, map.h: "layer address is
  *             6800 for Layer 1", so it never has to move by routing)
