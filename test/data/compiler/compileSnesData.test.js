@@ -1038,7 +1038,8 @@ describe("compileSnesData - oversized background warning (v4)", () => {
     expect(warnings.some((w) => w.includes("leaving_earth"))).toBe(false);
     expect(warnings.some((w) => w.includes("platform_path"))).toBe(false);
     expect(warnings.some((w) => w.includes("parallax"))).toBe(false);
-  });
+    // a whole sample to compile: past Jest's 5 seconds when every suite runs
+  }, 30000);
 
   // Height has no streaming equivalent - SC_64x64's own VRAM ceiling is
   // still a real, unaddressed wall on that axis, so the warning should
@@ -1571,6 +1572,43 @@ describe("compileSnesData - default font", () => {
       .match(/\.db ([0-9]+)/)[1];
     return Number(widths);
   };
+
+  test("holds the fonts the texts change to, after the default one", async () => {
+    const project = loadProject();
+    const scenes = project.scenes.map((scene, i) =>
+      i
+        ? scene
+        : {
+            ...scene,
+            script: [
+              {
+                id: "t1",
+                command: "EVENT_TEXT",
+                args: { text: ["a!F:five!b"] },
+              },
+            ],
+          }
+    );
+    const out = await compileSnesData(
+      {
+        ...project,
+        scenes,
+        fonts: [
+          { id: "three", name: "w3", filename: "w3.png" },
+          { id: "five", name: "w5", filename: "w5.png" },
+        ],
+        settings: { ...project.settings, defaultFontId: "three" },
+      },
+      { projectRoot, warnings: () => {} }
+    );
+    expect(out.assetsH).toContain("#define NUM_UI_FONTS  2");
+    expect(out.assetsC).toContain("{ ui_font, ui_font1 }");
+    expect(out.assetsData["uifont1_data.as"]).toMatch(
+      /ui_font1_widths:\s+\.db 5,/
+    );
+    // "a", 0x02, 0x80 + 1, "b"
+    expect(out.assetsC).toMatch(/97,\s*2,\s*129,\s*98,\s*0/);
+  });
 
   test("uses the Default Font setting", async () => {
     expect(await widthOfLetters("five")).toBe(5);

@@ -412,5 +412,6 @@
   "FIELD_AUTOMATIC_FADE_IN_DISABLED_INFO": "Vous devez ajouter un événement « {eventName} » vous-même.",
   "SETTINGS_SNES_ROM_SPEED": "Vitesse de la ROM",
   "SETTINGS_UI_ELEMENTS": "Éléments d'interface",
-  "FIELD_DEFAULT_FONT": "Police par défaut"
+  "FIELD_DEFAULT_FONT": "Police par défaut",
+  "FIELD_FONT": "Police"
 }

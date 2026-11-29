@@ -1,4 +1,11 @@
-import trimlines, { encodeTextSpeedCodes } from "../../src/lib/helpers/trimlines";
+import trimlines, {
+  dummyText,
+  encodeTextFontCodes,
+  encodeTextSpeedCodes,
+  fontRegex,
+  lineLength,
+  totalLength,
+} from "../../src/lib/helpers/trimlines";
 
 test("shouldn't modify strings under line limit", () => {
   expect(trimlines("012345678901234567")).toBe("012345678901234567", 18);
@@ -168,4 +175,36 @@ test("should allow trimming text to a single line using third arg", () => {
   expect(trimlines("Obsidian", 6, 1)).toBe("Obsidi");
   expect(trimlines("Obsi\n$", 6, 1)).toBe("Obsi");
   expect(trimlines("\n\n\n\n\n\n", 6, 1)).toBe("");
+});
+
+describe("font codes", () => {
+  const code = "!F:8d6c0c1e-8a3a-4a4e-9a0e-2f9d0c6b1a55!";
+
+  test("don't count in the length of a line", () => {
+    const line = `${"a".repeat(10)}${code}${"b".repeat(10)}`;
+    expect(trimlines(line, 20, 4, 80)).toEqual(line);
+    expect(lineLength(line)).toEqual(20);
+    expect(totalLength(line)).toEqual(20);
+    expect(dummyText(line)).toEqual(`${"a".repeat(10)}${"b".repeat(10)}`);
+  });
+
+  test("don't use up the engine's buffer, being 2 bytes in the ROM", () => {
+    const text = `${code}one${code}two${code}three${code}four`;
+    expect(trimlines(text, 27, 4, 78)).toEqual(text);
+  });
+
+  test("are never cut when a text is cropped to the buffer", () => {
+    const line = `abc${code}`.repeat(40);
+    const out = trimlines(line, 200, 4, 200);
+    expect(out.length).toBeLessThan(line.length);
+    expect(out.replace(fontRegex, "")).not.toContain("!");
+  });
+
+  test("encode as 0x02 and 0x80 + the font's place", () => {
+    const text = "a!F:one!b!F:gone!c!F:two!!S3!d";
+    const places = { one: 1, two: 2 };
+    expect(
+      encodeTextSpeedCodes(encodeTextFontCodes(text, (id) => places[id]))
+    ).toEqual("a\x02\x81bc\x02\x82\x01\x04d");
+  });
 });

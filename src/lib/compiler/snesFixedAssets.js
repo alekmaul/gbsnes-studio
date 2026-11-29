@@ -139,6 +139,7 @@ const lum = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b;
 //   widths  the width of each glyph in pixels, one byte each
 //   fontFill  the colour index of the box interior, which the engine fills its
 //           lines of text with
+//   convertFont(path)  { font, widths } of another font, in the same colours
 // As in GB Studio, a variable width font marks the columns a letter doesn't use
 // in magenta; a font without magenta has 8 pixel wide letters. The font's own
 // background (the colour of its space, or transparent pixels) shows as the box
@@ -184,6 +185,15 @@ const buildUiGfx = async (uiDir, fontPath) => {
     const [w, h] = px.shape;
     return { px, w, h };
   };
+  // a font pixel with a colour of its own: not magenta, transparent or the
+  // font's background
+  const inkOf = image => {
+    const background = fontBackground(image);
+    return (x, y) => {
+      const key = fontPixel(image, x, y);
+      return !!key && key !== background;
+    };
+  };
   const ascii = await load(fontPath || path.join(uiDir, "ascii.png"));
   const frame = await load(path.join(uiDir, "frame.png"));
   const cursor = await load(path.join(uiDir, "cursor.png"));
@@ -193,12 +203,6 @@ const buildUiGfx = async (uiDir, fontPath) => {
   // anti-aliased / resave-artefact pixel (frame.png and cursor.png are tiny,
   // 24x24 / 8x8, so a single soft edge pixel is enough to add a 4th colour).
   const seen = new Map();
-  const background = fontBackground(ascii);
-  // a font pixel with a colour of its own: not magenta, transparent or background
-  const isInk = (x, y) => {
-    const key = fontPixel(ascii, x, y);
-    return !!key && key !== background;
-  };
   const scan = ({ px, w, h }, wanted = () => true) => {
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
@@ -212,7 +216,7 @@ const buildUiGfx = async (uiDir, fontPath) => {
       }
     }
   };
-  scan(ascii, isInk);
+  scan(ascii, inkOf(ascii));
   scan(frame);
   scan(cursor);
 
@@ -292,46 +296,52 @@ const buildUiGfx = async (uiDir, fontPath) => {
   }
   const fontFill = counts.indexOf(Math.max(...counts));
 
-  const font = [];
-  const widths = [];
-  const cols = ascii.w >> 3;
-  for (let t = 0; t < NUM_UI_GLYPHS; t++) {
-    const gx = (t % cols) * 8;
-    const gy = ((t / cols) | 0) * 8;
-    const present = gy + 8 <= ascii.h;
-    const rgb = (x, y) =>
-      [0, 1, 2].map(i => ascii.px.get(gx + x, gy + y, i));
-    // the columns between the first and the last which aren't all magenta
-    let first = 8;
-    let last = -1;
-    for (let x = 0; present && x < 8; x++) {
-      for (let y = 0; y < 8; y++) {
-        if (!isMagenta(rgb(x, y))) {
-          first = Math.min(first, x);
-          last = Math.max(last, x);
-        }
-      }
-    }
-    // a glyph the image doesn't have is a blank 8 pixel one
-    const width = present ? Math.max(0, last - first + 1) : 8;
-    const rows = [];
-    for (let y = 0; y < 8; y++) {
-      const row = [];
-      for (let x = 0; x < 8; x++) {
-        // the space is blank whatever its tile holds
-        let index = fontFill;
-        if (present && t !== 0 && x < width) {
-          if (isInk(gx + first + x, gy + y)) {
-            index = idxOf(rgb(first + x, y));
+  const glyphs = image => {
+    const isInk = inkOf(image);
+    const font = [];
+    const widths = [];
+    const cols = image.w >> 3;
+    for (let t = 0; t < NUM_UI_GLYPHS; t++) {
+      const gx = (t % cols) * 8;
+      const gy = ((t / cols) | 0) * 8;
+      const present = gy + 8 <= image.h;
+      const rgb = (x, y) =>
+        [0, 1, 2].map(i => image.px.get(gx + x, gy + y, i));
+      // the columns between the first and the last which aren't all magenta
+      let first = 8;
+      let last = -1;
+      for (let x = 0; present && x < 8; x++) {
+        for (let y = 0; y < 8; y++) {
+          if (!isMagenta(rgb(x, y))) {
+            first = Math.min(first, x);
+            last = Math.max(last, x);
           }
         }
-        row.push(index);
       }
-      rows.push(row);
+      // a glyph the image doesn't have is a blank 8 pixel one
+      const width = present ? Math.max(0, last - first + 1) : 8;
+      const rows = [];
+      for (let y = 0; y < 8; y++) {
+        const row = [];
+        for (let x = 0; x < 8; x++) {
+          // the space is blank whatever its tile holds
+          let index = fontFill;
+          if (present && t !== 0 && x < width) {
+            if (isInk(gx + first + x, gy + y)) {
+              index = idxOf(rgb(first + x, y));
+            }
+          }
+          row.push(index);
+        }
+        rows.push(row);
+      }
+      font.push(...tile2bpp(rows));
+      widths.push(width);
     }
-    font.push(...tile2bpp(rows));
-    widths.push(width);
-  }
+    return { font, widths };
+  };
+  const { font, widths } = glyphs(ascii);
+  const convertFont = async filePath => glyphs(await load(filePath));
 
   // palette: [0]=unused, [1..3] by luminance (bytes = BGR555 lo/hi)
   const words = [0].concat(
@@ -351,7 +361,15 @@ const buildUiGfx = async (uiDir, fontPath) => {
     })
   );
 
-  return { gfx, font, widths, fontFill, palette: palOut, boxFill };
+  return {
+    gfx,
+    font,
+    widths,
+    fontFill,
+    convertFont,
+    palette: palOut,
+    boxFill
+  };
 };
 
 const SPR_PALETTE = [
@@ -477,6 +495,7 @@ const snesFixedAssets = async ({ uiAssetDir, emoteFilenames, fontFilename } = {}
     uiFont: ui.font,
     uiFontWidths: ui.widths,
     uiFontFill: ui.fontFill,
+    convertFont: ui.convertFont,
     uiPaletteBytes: ui.palette,
     uiBoxFill: ui.boxFill,
     spriteTiles: sheet,

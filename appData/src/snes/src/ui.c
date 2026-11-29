@@ -57,6 +57,9 @@ extern u8 time;
  * the string terminator, silently truncating everything after it - decoded
  * back out in ui_reveal_char() below. */
 #define UI_SPEED_CODE 0x01
+/* !F:<font>!: UI_FONT_CODE then 0x80 + the font's place in ui_font_ptrs
+ * (trimlines.js). The change holds until the end of the text. */
+#define UI_FONT_CODE 0x02
 
 #define BOX_ROW0 21        /* top of the max-size box */
 #define BOX_ROWS 7         /* max box height: 5 lines of text */
@@ -125,6 +128,7 @@ static u8 ui_pos;
 static u16 ui_pen; /* where the next letter goes, in pixels */
 static u8 ui_row;
 static char ui_glyph[2];      /* a letter for the text routine */
+static u8 *ui_widths;         /* glyph widths of the font in use */
 static u8 ui_clear_next;      /* lines of the box cleared so far */
 static u8 ui_text_mapped;     /* the box shows the lines of text */
 static u8 ui_text_dirty;      /* lines to send to VRAM */
@@ -274,6 +278,21 @@ static void ui_frame_box(void)
     }
 }
 
+/* The place in ui_font_ptrs of the byte following a UI_FONT_CODE */
+static u8 ui_font_of(u8 value)
+{
+    u8 font = (u8)(value - 0x80);
+    if (font >= NUM_UI_FONTS) font = 0;
+    return font;
+}
+
+/* Draws the next letters with this font, and measures them with its widths */
+static void ui_set_font(u8 font)
+{
+    ui_widths = (u8 *)ui_font_width_ptrs[font];
+    consoleSetvwTextFont(ui_widths, (u8 *)ui_font_ptrs[font]);
+}
+
 void UIInit(void)
 {
     ui_fast_forward = 1;
@@ -312,6 +331,7 @@ void UIInit(void)
     ui_text_dirty = 0;
     ui_rushing = 0;
     ui_menu_drawn_rows = 0;
+    ui_widths = (u8 *)ui_font_widths;
 
     /* force-blanks internally; main() calls setScreenOn() afterwards */
     bgInitTileSetData(2, (u8 *)ui_gfx, UI_GFX_SIZE, UI_FONT_VRAM);
@@ -389,7 +409,7 @@ static u16 ui_variable_code(const unsigned char *str)
  * code (v4, user-asked - docs/dialogue-variables.md's own "#NN#" row was
  * previously documented as compiled-but-not-implemented; this closes that
  * gap). A value below 0x20 has no glyph and shows as a space, apart from '\n':
- * left as it is, 1 would read as a !Sx! speed code (UI_SPEED_CODE). */
+ * left as it is, 1 or 2 would read as a speed or font code. */
 static void ui_subst(const unsigned char *str)
 {
     u8 i = 0, o = 0;
@@ -430,7 +450,7 @@ static void ui_subst(const unsigned char *str)
 static u8 ui_char_width(u8 c)
 {
     if (c < 0x20) c = 0x20;
-    return ui_font_widths[(u8)(c - 0x20)];
+    return ui_widths[(u8)(c - 0x20)];
 }
 
 /* Insert '\n' at a space when the next word would end past `width` pixels.
@@ -439,6 +459,7 @@ static void ui_wrap(u16 width)
 {
     u16 x = 0;
     u8 i;
+    ui_widths = (u8 *)ui_font_widths;
     for (i = 0; i < ui_len; i++)
     {
         char c = ui_text[i];
@@ -455,9 +476,16 @@ static void ui_wrap(u16 width)
             i++; /* this i++ plus the for loop's own = skip both bytes */
             continue;
         }
+        if ((u8)c == UI_FONT_CODE)
+        {
+            i++;
+            ui_widths = (u8 *)ui_font_width_ptrs[ui_font_of((u8)ui_text[i])];
+            continue;
+        }
         if (c == ' ')
         {
             u16 word = 0;
+            u8 *font = ui_widths; /* the word may change it */
             u8 j;
             for (j = i + 1; j < ui_len; j++)
             {
@@ -468,8 +496,16 @@ static void ui_wrap(u16 width)
                     j++;
                     continue;
                 }
+                if ((u8)ui_text[j] == UI_FONT_CODE)
+                {
+                    j++;
+                    ui_widths = (u8 *)ui_font_width_ptrs[ui_font_of(
+                        (u8)ui_text[j])];
+                    continue;
+                }
                 word += ui_char_width((u8)ui_text[j]);
             }
+            ui_widths = font;
             if (x + ui_char_width(' ') + word > width)
             {
                 if (word <= width)
@@ -541,6 +577,7 @@ static void ui_begin_text(const unsigned char *str, u8 xoff)
     ui_xoff = xoff;
     ui_subst(str);
     ui_wrap(TXT_END_PX - ((u16)xoff << 3));
+    ui_set_font(0);
     /* size the box to the wrapped line count (>= 2 rows for an avatar portrait) */
     for (i = 0; i < ui_len; i++)
     {
@@ -648,6 +685,7 @@ void UIShowMenu(u16 flag, const unsigned char *str, u8 cancel_cfg, u8 layout)
 {
     u8 i;
     ui_avatar_active = 0;
+    ui_set_font(0);
     ui_subst(str);
     ui_menu_count = 1;
     for (i = 0; i < ui_len; i++)
@@ -692,7 +730,7 @@ void UIShowMenu(u16 flag, const unsigned char *str, u8 cancel_cfg, u8 layout)
 static void ui_reveal_char(void)
 {
     char ch;
-    /* v4: a !Sx! speed code is zero-width and takes effect instantly, not
+    /* v4: speed and font codes are zero-width and take effect instantly, not
      * over a visible tick - loop past any run of them (the normal case is
      * zero or one) until a real character (or end of string) is found,
      * rather than "spending" a typewriter tick on an invisible control
@@ -710,6 +748,11 @@ static void ui_reveal_char(void)
         {
             u8 speed_byte = (u8)ui_text[ui_pos++];
             ui_text_speed = (u8)(speed_byte - 1);
+            continue;
+        }
+        if ((u8)ch == UI_FONT_CODE)
+        {
+            ui_set_font(ui_font_of((u8)ui_text[ui_pos++]));
             continue;
         }
         break;

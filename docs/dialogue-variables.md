@@ -45,6 +45,14 @@ The variable's value is used directly as the character code - the font covers AS
 (space) through `0xFF` (224 glyphs), and only the low 8 bits of the value count. A code below
 `0x20` shows as a space, apart from 10, which starts a new line.
 
+## Changing the font
+
+Type `!F` in the text field and choose a font of the `assets/fonts` folder: the rest of the
+text uses it, until another font change. The next dialogue box, and each page of a text with
+several pages, starts again with the **Default Font**.
+
+A font change doesn't count in the number of characters of a line.
+
 ## Text commands
 
 | Code              | Effect                                                                   |

@@ -135,4 +135,12 @@ describe("snesFixedAssets - variable width fonts", () => {
       expect(fixed.uiPaletteBytes.slice(i, i + 2)).not.toEqual(white);
     }
   });
+
+  test("another font is converted in the same colours", async () => {
+    const fixed = await snesFixedAssets({ uiAssetDir: SNESHTML_UI_DIR });
+    const other = await fixed.convertFont(buildVariableFont());
+    expect(other.widths[1]).toEqual(3);
+    expect(other.widths).toHaveLength(224);
+    expect(other.font.slice(16, 32)).toEqual(rows(0xff, 0xe0));
+  });
 });

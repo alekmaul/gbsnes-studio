@@ -496,10 +496,9 @@ const compileSnesData = async (
   const emoteFilenames = emotes.map((emote) =>
     assetFilename(projectRoot, "emotes", emote)
   );
-  // M5 (v4): Font is a real entity (assets/fonts/*.png) too, but only one
-  // font is compiled in: the Default Font setting, else the project's first
-  // Font entity, else assets/ui/ascii.png. No in-game font switching (see
-  // EVENTS.md).
+  // M5 (v4): Font is a real entity (assets/fonts/*.png) too. The ROM holds
+  // the default font - the Default Font setting, else the project's first Font
+  // entity, else assets/ui/ascii.png - then those the texts change to.
   const fonts = projectData.fonts || [];
   const defaultFont =
     fonts.find((f) => f.id === projectData.settings.defaultFontId) || fonts[0];
@@ -507,6 +506,8 @@ const compileSnesData = async (
     ? assetFilename(projectRoot, "fonts", defaultFont)
     : undefined;
   const fixed = await snesFixedAssets({ uiAssetDir, emoteFilenames, fontFilename });
+  // filled by the texts as they compile (scriptBuilder.js)
+  const usedFonts = [defaultFont ? defaultFont.id : undefined];
 
   // Compile every sheet which is shown somewhere, once. Sheets coming from a
   // project file saved without states get them from their image, as the editor
@@ -667,6 +668,8 @@ const compileSnesData = async (
       music: projectData.music || [],
       soundEffects: projectData.soundEffects || [],
       emotes,
+      fonts,
+      usedFonts,
       strings,
       variables,
       // Engine Field runtime writes (ENGINE_FIELD_UPDATE/STORE, scriptBuilder.js
@@ -1345,6 +1348,22 @@ const compileSnesData = async (
   const startY = clampByte(settings.startY !== undefined ? settings.startY : 0);
   const startDir = dirDec(settings.startDirection || "down");
 
+  // ---- fonts -------------------------------------------------------
+  const extraFonts = [];
+  for (let i = 1; i < usedFonts.length; i++) {
+    const font = fonts.find((f) => f.id === usedFonts[i]);
+    // eslint-disable-next-line no-await-in-loop
+    extraFonts.push(
+      await fixed.convertFont(assetFilename(projectRoot, "fonts", font))
+    );
+  }
+  const fontLabels = [{ font: "ui_font", widths: "ui_font_widths" }].concat(
+    extraFonts.map((_, i) => ({
+      font: `ui_font${i + 1}`,
+      widths: `ui_font${i + 1}_widths`,
+    }))
+  );
+
   // ---- strings -----------------------------------------------------
   const strBytes = (s) => {
     const out = [];
@@ -1408,6 +1427,14 @@ extern const unsigned char *const scene_sprite_slot_ptrs[${scenes.length}];
 extern const unsigned char ui_gfx[${fixed.uiGfx.length}];
 extern const unsigned char ui_font[${fixed.uiFont.length}];
 extern const unsigned char ui_font_widths[${fixed.uiFontWidths.length}];
+${extraFonts
+  .map(
+    (f, i) =>
+      `extern const unsigned char ui_font${i + 1}[${f.font.length}];\n` +
+      `extern const unsigned char ui_font${i + 1}_widths[${f.widths.length}];\n`
+  )
+  .join("")}extern const unsigned char *const ui_font_ptrs[${fontLabels.length}];
+extern const unsigned char *const ui_font_width_ptrs[${fontLabels.length}];
 extern const unsigned char ui_pal[${fixed.uiPaletteBytes.length}];
 
 ${bgTables
@@ -1477,6 +1504,7 @@ extern const unsigned char *const scenes[${scenes.length}];
 #define SPR_PAL_SIZE   ${SPR_PAL_SIZE}
 #define UI_GFX_SIZE   ${fixed.uiGfx.length}
 #define UI_FONT_FILL  ${fixed.uiFontFill}
+#define NUM_UI_FONTS  ${fontLabels.length}
 #define UI_PAL_SIZE   ${fixed.uiPaletteBytes.length}
 #define NUM_UI_GLYPHS ${fixed.NUM_UI_GLYPHS}
 #define UI_FILL_TILE  ${fixed.UI_FILL_TILE}
@@ -1562,6 +1590,13 @@ extern const unsigned char *const scenes[${scenes.length}];
     { label: "ui_font_widths", bytes: fixed.uiFontWidths },
     { label: "ui_pal", bytes: fixed.uiPaletteBytes },
   ]);
+  extraFonts.forEach((f, i) => {
+    const name = `uifont${i + 1}`;
+    assetsData[`${name}_data.as`] = asmAsset(name, [
+      { label: fontLabels[i + 1].font, bytes: f.font },
+      { label: fontLabels[i + 1].widths, bytes: f.widths },
+    ]);
+  });
   sprTiles.arrays.forEach((a, i) => {
     assetsData[`scene_spr_${i}_data.as`] = asmAsset(`scene_spr_${i}`, [
       { label: `scene_spr_${i}`, bytes: a },
@@ -1616,6 +1651,8 @@ ${sceneSprDataIdx.map((i) => `    scene_sprdata_${i}`).join(",\n")}
 const unsigned char *const scene_sprite_slot_ptrs[${scenes.length}] = {
 ${sceneSprSlotIdx.map((i) => `    scene_spr_slot_${i}`).join(",\n")}
 };
+const unsigned char *const ui_font_ptrs[${fontLabels.length}] = { ${fontLabels.map((f) => f.font).join(", ")} };
+const unsigned char *const ui_font_width_ptrs[${fontLabels.length}] = { ${fontLabels.map((f) => f.widths).join(", ")} };
 const unsigned char *const bg_tiles_ptrs[${nBg}] = { ${bgTables.map((b) => `${b.name}_tiles`).join(", ")} };
 const unsigned char *const bg_maps_ptrs[${nBg}] = { ${bgTables.map((b) => `${b.name}_map`).join(", ")} };
 const unsigned char *const bg_pals_ptrs[${nBg}] = { ${bgTables.map((b) => `${b.name}_pal`).join(", ")} };

@@ -495,6 +495,8 @@ extern const unsigned char *const scene_sprite_slot_ptrs[2];
 extern const unsigned char ui_gfx[${uiGfx.length}];
 extern const unsigned char ui_font[${uiFont.length}];
 extern const unsigned char ui_font_widths[${uiFontWidths.length}];
+extern const unsigned char *const ui_font_ptrs[1];
+extern const unsigned char *const ui_font_width_ptrs[1];
 extern const unsigned char ui_pal[${uiPal.length}];
 
 ${bgs
@@ -539,6 +541,7 @@ extern const unsigned char *const scenes[];
 #define SPR_PAL_SIZE   ${sprPal.length}
 #define UI_GFX_SIZE   ${uiGfx.length}
 #define UI_FONT_FILL  ${fixed.uiFontFill}
+#define NUM_UI_FONTS  1
 #define UI_PAL_SIZE   ${uiPal.length}
 #define NUM_UI_GLYPHS ${NUM_UI_GLYPHS}
 #define UI_FILL_TILE  ${UI_FILL_TILE}
@@ -627,6 +630,8 @@ const unsigned short scene_spr_high_len[2] = { 0, 0 };
 const unsigned char *const scene_spr_pal_ptrs[2] = { scene_spr_pal_0, scene_spr_pal_0 };
 const unsigned char *const scene_sprite_data_ptrs[2] = { scene_sprdata_0, scene_sprdata_0 };
 const unsigned char *const scene_sprite_slot_ptrs[2] = { scene_spr_slot_0, scene_spr_slot_0 };
+const unsigned char *const ui_font_ptrs[1] = { ui_font };
+const unsigned char *const ui_font_width_ptrs[1] = { ui_font_widths };
 const unsigned char *const bg_tiles_ptrs[${bgs.length}] = { ${bgs
     .map(b => `${b.name}_tiles`)
     .join(", ")} };

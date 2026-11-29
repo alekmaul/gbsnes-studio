@@ -10,9 +10,9 @@ nav_order: 1
 Dialogue, choices, menus and the overlay.
 
 **Text: Display Dialogue** - shows one or more boxes of text with a typewriter effect. A line
-holds 27 characters (23 with an avatar) and long lines are wrapped. Choose an **Avatar** to
-show a 16x16 portrait beside the text. A text can show variables and change the typing speed:
-see [Dialogue Variables](dialogue-variables.html).
+holds 27 characters (23 with an avatar) and long lines are wrapped. Choose an **Avatar** to show
+a 16x16 portrait beside the text. A text can show variables, change the typing speed or the
+font: see [Dialogue Variables](dialogue-variables.html).
 
 **Text: Display Multiple Choice** - offers two choices and stores the answer in a variable:
 true for the first one, false for the second one or the **B** button.

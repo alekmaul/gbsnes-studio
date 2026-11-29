@@ -18,6 +18,8 @@ extern const unsigned char *const scene_sprite_slot_ptrs[2];
 extern const unsigned char ui_gfx[192];
 extern const unsigned char ui_font[3584];
 extern const unsigned char ui_font_widths[224];
+extern const unsigned char *const ui_font_ptrs[1];
+extern const unsigned char *const ui_font_width_ptrs[1];
 extern const unsigned char ui_pal[8];
 
 extern const unsigned char bg0_tiles[128];
@@ -60,6 +62,7 @@ extern const unsigned char *const scenes[];
 #define SPR_PAL_SIZE   256
 #define UI_GFX_SIZE   192
 #define UI_FONT_FILL  1
+#define NUM_UI_FONTS  1
 #define UI_PAL_SIZE   8
 #define NUM_UI_GLYPHS 224
 #define UI_FILL_TILE  1

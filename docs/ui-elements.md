@@ -27,7 +27,14 @@ whatever the color is.
 
 You can put font files of the same layout in `assets/fonts`; one of them then replaces
 `ascii.png`. Choose it with **Default Font** on the **Settings** page; without a choice, the
-first font of the folder is used. A game uses **one** font.
+first font of the folder is used.
+
+A dialogue text can change to any other font of that folder: see
+[Dialogue Variables](dialogue-variables.html). Menus and choices always use the default font.
+
+All the fonts are drawn with the 3 colors of the box, chosen from the default font, the frame
+and the cursor: the other fonts take the closest of these colors. Each font a game uses takes
+about 4KB of the ROM.
 
 ### Variable width fonts
 

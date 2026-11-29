@@ -5,6 +5,8 @@ import { NamedVariable } from "../../../lib/helpers/variables";
 import keyBy from "lodash/keyBy";
 import { Dictionary } from "@reduxjs/toolkit";
 import { totalLength } from "../../../lib/helpers/trimlines";
+import l10n from "../../../lib/helpers/l10n";
+import { Font } from "../../../store/features/entities/entitiesTypes";
 
 const speedCodes = [
   {
@@ -147,13 +149,25 @@ const DialogueTextareaWrapper = styled.div`
     color: ${(props) => props.theme.colors.token.text};
   }
 
-  .Mentions__TokenSpeed {
+  .Mentions__TokenSpeed,
+  .Mentions__TokenFont {
     background: ${(props) => props.theme.colors.token.speed};
     box-shadow: 0 0 0px 1px ${(props) => props.theme.colors.token.speed};
     border-radius: 5px;
     color: ${(props) => props.theme.colors.token.text};
   }
 `;
+
+// The fonts whose name matches what is typed after "!F"
+const searchFonts = (fonts: Font[]) => (query: string): SuggestionDataItem[] => {
+  const upperSearch = query.replace(/^:/, "").toUpperCase();
+  return fonts
+    .filter((font) => font.name.toUpperCase().indexOf(upperSearch) > -1)
+    .map((font) => ({
+      id: `F:${font.id}`,
+      display: `${l10n("FIELD_FONT")} : ${font.name}`,
+    }));
+};
 
 const CharacterCount = styled.div`
   position: absolute;
@@ -185,6 +199,7 @@ export interface DialogueTextareaProps {
   value: string;
   placeholder?: string;
   variables: NamedVariable[];
+  fonts?: Font[];
   maxlength?: number;
   onChange: (newValue: string) => void;
 }
@@ -194,6 +209,7 @@ export const DialogueTextarea: FC<DialogueTextareaProps> = ({
   value,
   onChange,
   variables,
+  fonts = [],
   maxlength,
   placeholder,
 }) => {
@@ -244,6 +260,17 @@ export const DialogueTextarea: FC<DialogueTextareaProps> = ({
           displayTransform={(speedCode) =>
             "!" + (speedCodeLookup[speedCode]?.display || "")
           }
+        />
+        <Mention
+          className="Mentions__TokenFont"
+          trigger={/(![Ff](:?[^!\s]*))$/}
+          data={searchFonts(fonts)}
+          markup="!__id__!"
+          regex={/!(F:[^!\s]+)!/}
+          displayTransform={(fontCode) => {
+            const font = fonts.find((f) => `F:${f.id}` === fontCode);
+            return `!${l10n("FIELD_FONT")} ${font ? font.name : "?"}!`;
+          }}
         />
       </MentionsInput>
       {maxlength && (

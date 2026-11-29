@@ -45,7 +45,7 @@ changes below are relative to 1.1.9.
 - **Dialogue**: change the typing speed inside a text with `!S0!` to `!S5!`, and show a
   variable as a character with `#00#`.
 - **Fonts**: variable width fonts, whose unused columns are painted in magenta as in GB
-  Studio, and a **Default Font** setting. A **Dialogue** layout menu of more than 5 choices
+  Studio, a **Default Font** setting, and font changes inside a dialogue text (type `!F`). A **Dialogue** layout menu of more than 5 choices
   uses two columns.
 - **Backgrounds**: up to 1024 unique tiles, up to 2040 pixels wide, parallax scrolling in
   Platformer scenes, and tiles drawn in front of sprites (priority tool).

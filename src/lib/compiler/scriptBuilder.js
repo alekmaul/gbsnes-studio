@@ -136,7 +136,10 @@ import {
   rpnFunctionDec,
 } from "./helpers";
 import { hi, lo } from "../helpers/8bit";
-import trimlines, { encodeTextSpeedCodes } from "../helpers/trimlines";
+import trimlines, {
+  encodeTextFontCodes,
+  encodeTextSpeedCodes,
+} from "../helpers/trimlines";
 import { is16BitCType } from "../helpers/engineFields";
 import target from "./targets";
 import rpnTokenizer from "../helpers/rpn/tokenizer";
@@ -442,6 +445,24 @@ class ScriptBuilder {
 
   // Text
 
+  // The place of a font in the ROM, for a !F:id! code. usedFonts collects the
+  // fonts to compile, the default one first.
+  _fontIndex = (id) => {
+    const { fonts = [], usedFonts = [], warnings } = this.options;
+    if (!fonts.some((font) => font.id === id)) {
+      if (warnings) {
+        warnings("A dialogue text uses a font which isn't in the project");
+      }
+      return undefined;
+    }
+    const index = usedFonts.indexOf(id);
+    if (index !== -1) {
+      return index;
+    }
+    usedFonts.push(id);
+    return usedFonts.length - 1;
+  };
+
   textDialogue = (inputText = " ", avatarId) => {
     const output = this.output;
     const { strings, avatars, variables, event } = this.options;
@@ -455,6 +476,7 @@ class ScriptBuilder {
       ? snesTarget.maxTextTotalCharsWithAvatar
       : snesTarget.maxTextTotalChars;
     text = trimlines(text, maxPerLine, 4, maxTotal);
+    text = encodeTextFontCodes(text, this._fontIndex);
     // v4 (user-asked): !S0!..!S5! inline typewriter-speed codes - must run
     // after trimlines() above, which still needs the literal "!Sx!" text to
     // correctly exclude it from line-wrap math (see encodeTextSpeedCodes's

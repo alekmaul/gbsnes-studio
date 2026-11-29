@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import { DialogueTextarea } from "../ui/form/DialogueTextarea";
 import {
   customEventSelectors,
+  fontSelectors,
   variableSelectors,
 } from "../../store/features/entities/entitiesState";
 import { RootState } from "../../store/configureStore";
@@ -38,6 +39,10 @@ const ScriptEventFormTextArea: FC<ScriptEventFormTextAreaProps> = ({
     customEventSelectors.selectById(state, entityId)
   );
 
+  const fonts = useSelector((state: RootState) =>
+    fontSelectors.selectAll(state)
+  );
+
   useEffect(() => {
     setVariables(
       namedVariablesByContext(
@@ -55,6 +60,7 @@ const ScriptEventFormTextArea: FC<ScriptEventFormTextAreaProps> = ({
       value={value || ""}
       onChange={onChange}
       variables={variables}
+      fonts={fonts}
       placeholder={placeholder}
       maxlength={maxlength}
     />

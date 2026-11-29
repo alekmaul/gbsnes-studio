@@ -8,12 +8,15 @@ const STRING_MAX = 126;
 export const varRegex = new RegExp("\\$[VLT]?[0-9]+\\$", "g");
 export const varCharRegex = new RegExp("#[VLT]?[0-9]+#", "g");
 export const commandRegex = new RegExp("\\!S[0-5]\\!", "g");
+// !F:<font id>! changes the font of the rest of a text
+export const fontRegex = /!F:([^!\s]+)!/g;
 export const newlineRegex = new RegExp("\n", "g");
 
 export const dummyText = (text) => {
   return text
     .replace(varRegex, "$$$$$")
     .replace(varCharRegex, "#")
+    .replace(fontRegex, "")
     .replace(commandRegex, "");
 };
 
@@ -42,10 +45,36 @@ export const encodeTextSpeedCodes = (text) =>
     return String.fromCharCode(1, speed + 1);
   });
 
+// A font change compiles to 2 bytes: 0x02, then 0x80 + the font's place in the
+// ROM, which getFontIndex() gives (undefined for an unknown font, whose code is
+// removed). The 0x80 keeps the value apart from the line breaks and variable
+// codes ui.c looks for. To run before encodeTextSpeedCodes(): the last "!" of a
+// font code must not start a speed code.
+export const encodeTextFontCodes = (text, getFontIndex) =>
+  text.replace(fontRegex, (match, id) => {
+    const index = getFontIndex(id);
+    return index === undefined ? "" : String.fromCharCode(2, 0x80 + index);
+  });
+
+// The bytes a text takes in the engine
+const compiledLength = (text) =>
+  text.replace(fontRegex, "  ").replace(commandRegex, "  ").length;
+
+// Crops a text to what the engine's buffer holds, never inside a code
+const cropToBuffer = (text) => {
+  let cropped = text;
+  while (compiledLength(cropped) > STRING_MAX) {
+    const code = cropped.match(/(!F:[^!\s]+!|!S[0-5]!)$/);
+    cropped = cropped.slice(0, cropped.length - (code ? code[0].length : 1));
+  }
+  return cropped;
+};
+
 export const lineLength = (line) => {
   return line
     .replace(varRegex, "255")
     .replace(varCharRegex, "C")
+    .replace(fontRegex, "")
     .replace(commandRegex, "").length;
 };
 
@@ -54,6 +83,7 @@ export const totalLength = (line) => {
     .replace(newlineRegex, "")
     .replace(varRegex, "255")
     .replace(varCharRegex, "C")
+    .replace(fontRegex, "")
     .replace(commandRegex, "").length;
 };
 
@@ -75,7 +105,7 @@ const trimlines = (
 ) => {
   let lengthCount = 0;
 
-  return (
+  return cropToBuffer(
     string
       .split("\n")
       .map((line, lineIndex) => {
@@ -120,8 +150,6 @@ const trimlines = (
       })
       .slice(0, maxLines)
       .join("\n")
-      // Crop to what the C string buffer holds
-      .substring(0, STRING_MAX)
   );
 };
 

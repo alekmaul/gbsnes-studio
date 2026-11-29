@@ -1609,3 +1609,25 @@ test("Should write the variables of a dialogue on 3 digits", () => {
   sb.textDialogue("$5$ $105$ #104#");
   expect(strings).toEqual(["$005$ $105$ #104#"]);
 });
+
+test("Should compile the fonts a text changes to", () => {
+  const output = [];
+  const strings = [];
+  const usedFonts = ["default"];
+  const warnings = [];
+  const sb = new ScriptBuilder(output, {
+    strings,
+    variables: [],
+    fonts: [{ id: "default" }, { id: "bold" }, { id: "small" }],
+    usedFonts,
+    warnings: (m) => warnings.push(m),
+  });
+  sb.textDialogue("a!F:small!b!F:default!c!F:small!d!F:gone!e");
+  sb.textDialogue("!F:bold!f");
+  expect(usedFonts).toEqual(["default", "small", "bold"]);
+  expect(strings).toEqual([
+    "a\x02\x81b\x02\x80c\x02\x81de",
+    "\x02\x82f",
+  ]);
+  expect(warnings).toHaveLength(1);
+});

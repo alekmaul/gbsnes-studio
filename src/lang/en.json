@@ -784,5 +784,6 @@
   "FIELD_AUTOMATIC_FADE_IN_DISABLED_INFO": "You must add a \"{eventName}\" event manually.",
   "SETTINGS_SNES_ROM_SPEED": "ROM Speed",
   "SETTINGS_UI_ELEMENTS": "UI Elements",
-  "FIELD_DEFAULT_FONT": "Default Font"
+  "FIELD_DEFAULT_FONT": "Default Font",
+  "FIELD_FONT": "Font"
 }
