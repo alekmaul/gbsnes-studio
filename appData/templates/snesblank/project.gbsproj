@@ -14,7 +14,8 @@
         "startSceneId": "",
         "playerSpriteSheetId": "11b5452b-187c-43a3-afb1-a1f4f74ffda2",
         "startMoveSpeed": 1,
-        "startAnimSpeed": 3
+        "startAnimSpeed": 3,
+        "defaultFontId": "4bd653f0-e08d-424e-9e5b-c1f3aaa21e47"
     },
     "scenes": [],
     "_version": "2.0.0",
@@ -507,5 +508,17 @@
     ],
     "customEvents": [],
     "engineFieldValues": [],
-    "_release": "7"
+    "_release": "7",
+    "fonts": [
+        {
+            "id": "4bd653f0-e08d-424e-9e5b-c1f3aaa21e47",
+            "name": "GBS Mono",
+            "filename": "gbs-mono.png"
+        },
+        {
+            "id": "8ed435d9-51cb-44e7-8b0d-ca85e63ca427",
+            "name": "GBS Variable Width",
+            "filename": "gbs-var.png"
+        }
+    ]
 }
