@@ -30,7 +30,7 @@ import l10n from "../../lib/helpers/l10n";
 import { SidebarColumn, SidebarMultiColumnAuto } from "../ui/sidebars/Sidebar";
 import { CoordinateInput } from "../ui/form/CoordinateInput";
 import { Checkbox } from "../ui/form/Checkbox";
-import { LockIcon, LockOpenIcon, PinIcon } from "../ui/icons/Icons";
+import { LockIcon, LockOpenIcon } from "../ui/icons/Icons";
 import castEventValue from "../../lib/helpers/castEventValue";
 import { CheckboxField } from "../ui/form/CheckboxField";
 import DirectionPicker from "../forms/DirectionPicker";
@@ -267,8 +267,6 @@ export const ActorEditor: FC<ActorEditorProps> = ({ id, sceneId }) => {
 
   const showAnimSpeed = numFrames > 1;
 
-  const showCollisionGroup = !actor.isPinned;
-
   const showNotes = actor.notes || notesOpen;
 
   const onEditScript = onChangeField("script");
@@ -396,21 +394,6 @@ export const ActorEditor: FC<ActorEditorProps> = ({ id, sceneId }) => {
                 max={scene.height - 1}
                 onChange={onChangeFieldInput("y")}
               />
-              <DropdownButton
-                menuDirection="right"
-                label={<PinIcon />}
-                showArrow={false}
-                variant={actor.isPinned ? "primary" : "normal"}
-                style={{
-                  padding: "5px 0",
-                  minWidth: 28,
-                }}
-              >
-                <MenuItem onClick={onToggleField("isPinned")}>
-                  <Checkbox id="pin" name="pin" checked={actor.isPinned} /> Pin
-                  to Screen
-                </MenuItem>
-              </DropdownButton>
             </FormRow>
             <FormDivider />
             <FormRow>
@@ -485,24 +468,20 @@ export const ActorEditor: FC<ActorEditorProps> = ({ id, sceneId }) => {
                 </FormField>
               )}
             </FormRow>
-            {showCollisionGroup && (
-              <>
-                <FormDivider />
-                <FormRow>
-                  <FormField
-                    name="actorCollisionGroup"
-                    label={l10n("FIELD_COLLISION_GROUP")}
-                  >
-                    <CollisionMaskPicker
-                      id="actorCollisionGroup"
-                      value={actor.collisionGroup}
-                      onChange={onChangeFieldInput("collisionGroup")}
-                      includeNone
-                    />
-                  </FormField>
-                </FormRow>
-              </>
-            )}
+            <FormDivider />
+            <FormRow>
+              <FormField
+                name="actorCollisionGroup"
+                label={l10n("FIELD_COLLISION_GROUP")}
+              >
+                <CollisionMaskPicker
+                  id="actorCollisionGroup"
+                  value={actor.collisionGroup}
+                  onChange={onChangeFieldInput("collisionGroup")}
+                  includeNone
+                />
+              </FormField>
+            </FormRow>
           </FormContainer>
         </SidebarColumn>
       )}

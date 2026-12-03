@@ -22,6 +22,7 @@ u8 script_actor = 0;
 u16 await_input = 0; /* GB-layout button mask incl. SNES X/Y/L/R (bits 8..11) */
 u8 wait_time = 0;
 u8 shake_time = 0;
+u8 shake_axes = 1; /* bit 0 horizontal, bit 1 vertical */
 SCRIPT_CMD_FN last_fn = 0;
 
 const unsigned char *script_stack[SCRIPT_STACK_SIZE] = {0};

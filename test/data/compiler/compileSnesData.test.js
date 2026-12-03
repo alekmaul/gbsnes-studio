@@ -18,6 +18,10 @@ const loadProject = () => {
   return { ...p, settings: { ...p.settings, target: "snes" } };
 };
 
+// several tests compile a whole sample: past Jest's 5 seconds when every suite
+// runs at once
+jest.setTimeout(30000);
+
 describe("resolvePlaceholders", () => {
   const warn = () => {};
   test("STRING_* triple -> 0 / hi / lo of the string index", () => {
@@ -1038,8 +1042,7 @@ describe("compileSnesData - oversized background warning (v4)", () => {
     expect(warnings.some((w) => w.includes("leaving_earth"))).toBe(false);
     expect(warnings.some((w) => w.includes("platform_path"))).toBe(false);
     expect(warnings.some((w) => w.includes("parallax"))).toBe(false);
-    // a whole sample to compile: past Jest's 5 seconds when every suite runs
-  }, 30000);
+  });
 
   // Height has no streaming equivalent - SC_64x64's own VRAM ceiling is
   // still a real, unaddressed wall on that axis, so the warning should

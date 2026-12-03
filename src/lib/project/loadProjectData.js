@@ -9,6 +9,7 @@ import loadAllEmoteData from "./loadEmoteData";
 import loadAllSfxData from "./loadSfxData";
 import migrateProject from "./migrateProject";
 import upgradeSpriteSheet from "../sprite/upgradeSpriteSheet";
+import dedupeEntityIds from "./dedupeEntityIds";
 import { indexByFn, indexBy } from "../helpers/array";
 import { setDefault } from "../helpers/setDefault";
 
@@ -219,13 +220,15 @@ const loadProject = async (projectPath) => {
   };
 
   // Fix ids on actors and triggers
-  const fixedScenes = (json.scenes || []).map((scene) => {
-    return {
-      ...scene,
-      actors: scene.actors.map(addMissingEntityId),
-      triggers: scene.triggers.map(addMissingEntityId),
-    };
-  });
+  const fixedScenes = dedupeEntityIds(
+    (json.scenes || []).map((scene) => {
+      return {
+        ...scene,
+        actors: scene.actors.map(addMissingEntityId),
+        triggers: scene.triggers.map(addMissingEntityId),
+      };
+    })
+  );
 
   const fixedCustomEvents = (json.customEvents || []).map(addMissingEntityId);
 

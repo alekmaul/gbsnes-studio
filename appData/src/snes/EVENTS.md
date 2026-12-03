@@ -37,6 +37,7 @@ position or a frame number is kept within 0..255.
 | Event | SNES | Notes |
 | --- | --- | --- |
 | Set / Increment / Decrement, Set to Random, Copy | ✅ | |
+| Seed Random Number Generator | ✅ | `srand()` with the number of frames since boot. Without it, `rand()` starts from the same seed at every boot. |
 | Math (add/sub/mul/div/mod, by value or variable) | ✅ | |
 | If Variable (value / compare / true / false), If Variable Flags Compare | ✅ | |
 | Add / Clear / Set Flags | ✅ | 16 flags per variable. |
@@ -67,7 +68,7 @@ position or a frame number is kept within 0..255.
 | Event | SNES | Notes |
 | --- | --- | --- |
 | Show Actor, Hide Actor | ✅ | |
-| Activate Actor, Deactivate Actor | ✅ | M4 (v4). Toggles a new `active` flag (independent of `enabled`/Show-Hide) gating AI, movement, collision and interaction — `npc_blocking`, `SceneTryInteract`, `actor_at_tile`, `SceneUpdateAi` in `scene.c` all skip an inactive actor. v4 follow-up: now also re-launches/terminates the actor's persistent "On Update" script (see its own section below), matching GB Studio 3.x's real `activate_actor()`/`deactivate_actor()`. The player can never be deactivated (same guard as B's `if (actor == &PLAYER) return;`). Rendering and animation cycling are unaffected — a deactivated-but-shown actor still stands there and animates. |
+| Activate Actor, Deactivate Actor | ✅ | As GB Studio 3.x: a deactivated actor disappears (`enabled`) and takes no part in AI, movement, collision and interaction (`active`, `scene.c`); its "On Update" script stops, and starts again when it is activated. The player is only hidden or shown. |
 | Show All Sprites, Hide All Sprites | ✅ | |
 | Actor animation | ✅ | Frames of the current animation (`sprites.c`). A moving actor always cycles them; an idle one when "Animate" is set. The platform player and the Point and Click cursor choose their own animation (jump, climb, hover). Actors far off-screen aren't updated until they come back. |
 | Actor Emote | ✅ | 16×16 bubble above the actor, OBJ palette 1. Emotes are `assets/emotes/*.png`, one 16×16 PNG each, up to 8; a project with none falls back to the `assets/ui/emotes.png` grid. |
@@ -84,7 +85,7 @@ position or a frame number is kept within 0..255.
 | Event | SNES | Notes |
 | --- | --- | --- |
 | Camera Move To | ✅ | Clamped to the SNES screen size (32×28 tiles), not the GB 20×18. |
-| Camera Lock, Camera Shake | ✅ | |
+| Camera Lock, Camera Shake | ✅ | Shake: horizontal, vertical or both, 2 pixels. |
 
 **Camera deadzone/offset (v4).** Not a scripting event on either engine - GB 3.2.1's own
 `camera_deadzone_x/y` (a follow-window pixel half-width around the player) and

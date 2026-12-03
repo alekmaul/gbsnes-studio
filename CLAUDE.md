@@ -1891,7 +1891,8 @@ routines: one run of 32 tiles per line (`UI_TEXT_TILE0`), 5 lines at most; the l
 its own map to the unused `0x7C00`, ui.c keeps the visible one. The vertical blank is short:
 lines are cleared one a frame during the slide-in, a menu is drawn one row a frame and fast
 forward shows one line a frame. Older passages about a 235 tile glyph set or a 6 line box
-predate this. The editor still wraps text by characters.
+predate this. The editor still wraps text by characters. A `!Sx!` speed code holds until the end of its
+text (`ui_typing_speed`): older passages saying it writes `ui_text_speed` predate this.
 
 ## Tests
 

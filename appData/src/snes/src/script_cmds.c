@@ -51,6 +51,8 @@ static s16 byte_range(s16 value)
 
 // PVSnesLib RNG (console.h)
 extern u16 rand(void);
+extern void srand(u16 seed);
+extern u16 snes_vblank_count; /* frames since boot */
 
 /* -------- no-op / not yet implemented -------- */
 void Script_Noop_b(void)
@@ -482,15 +484,12 @@ void Script_CameraLock_b(void)
     script_action_complete = 0;
 }
 
-// CAMERA_SHAKE. args: shouldShakeX, shouldShakeY, frames (v2: 2.0.0-beta5
-// split what used to be a single "frames" byte at position 0 into three -
-// the duration moved to position 2). The engine's own shake (game.c) is
-// X-axis only; shouldShakeY has nothing to hook into yet, so it's read but
-// not acted on. Getting the duration's byte position right matters
-// regardless - reading it from the old position 0 would silently use
-// shouldShakeX (0 or 1) as the frame count instead of the real duration.
+// CAMERA_SHAKE. args: shakeX, shakeY, frames. Blocks the script until the
+// shake ends (ScriptUpdateTimers counts shake_time down).
 void Script_CameraShake_b(void)
 {
+    shake_axes = script_cmd_args[0]; /* 0 or 1: bit 0 */
+    if (script_cmd_args[1]) shake_axes |= 2;
     shake_time = script_cmd_args[2];
     ADVANCE();
     script_action_complete = 0;
@@ -621,6 +620,15 @@ void Script_SetFlagRandomValue_b(void)
     /* args: var(hi,lo), min(hi,lo), max - min (hi,lo), at most 32767 */
     u16 modulo = ARG16(4, 5) + 1;
     VAR(ARG16(0, 1)) = SARG16(2, 3) + (s16)(rand() % modulo);
+    ADVANCE();
+    script_continue = 1;
+}
+
+// RNG_SEED. rand() starts from the same seed at every boot: the number of
+// frames it took the player to get here makes each game different.
+void Script_RngSeed_b(void)
+{
+    srand(snes_vblank_count);
     ADVANCE();
     script_continue = 1;
 }
@@ -1238,21 +1246,14 @@ void Script_IfCurrentSceneIs_b(void)
     script_continue = 1;
 }
 
-// M4 (v4): ACTOR_ACTIVATE/ACTOR_DEACTIVATE - toggles the new `active` flag
-// (see gbs_types.h), gating AI/movement/collision/interaction (npc_blocking,
-// SceneTryInteract, actor_at_tile, SceneUpdateAi in scene.c). Independent of
-// `enabled` (ACTOR_SHOW/HIDE, visibility only). v4 follow-up: now also
-// re-launches/terminates the actor's persistent "On Update" script exactly
-// like GB Studio 3.x's real activate_actor()/deactivate_actor() do -
-// ActorStartUpdate()/ActorStopUpdate() (update_script.c) are both no-ops if
-// the actor has no update script, so this is safe to call unconditionally.
-// The player (script_actor 0) can never be deactivated, matching the GB
-// Studio 3.x engine's own `if (actor == &PLAYER) return;` guard. Named
-// *Flag*_b - Script_ActorActivate_b (0x08, ACTOR_SET_ACTIVE) is an
-// unrelated, pre-existing "select current actor index" opcode; the name
-// collision is coincidental, not a semantic relationship.
+// ACTOR_ACTIVATE/ACTOR_DEACTIVATE, as GB Studio 3.x: a deactivated actor is
+// gone - not shown (`enabled`), no AI, movement, collision or interaction
+// (`active`, scene.c) and no On Update script. The player is only hidden.
+// Named *Flag*_b - Script_ActorActivate_b (0x08, ACTOR_SET_ACTIVE) is an
+// unrelated opcode which selects the current actor.
 void Script_ActorActivateFlag_b(void)
 {
+    actors[script_actor].enabled = 1;
     actors[script_actor].active = 1;
     ActorStartUpdate(script_actor);
     ADVANCE();
@@ -1261,6 +1262,7 @@ void Script_ActorActivateFlag_b(void)
 
 void Script_ActorDeactivateFlag_b(void)
 {
+    actors[script_actor].enabled = 0;
     if (script_actor != 0)
     {
         actors[script_actor].active = 0;
@@ -1399,7 +1401,8 @@ void Script_ActorDeactivateFlag_b(void)
     X(Script_MosaicSet_b, 4) /* 0x79 MOSAIC_SET - v4, hardware mosaic/pixelisation effect, see mosaic.h */ \
     X(Script_SoundPlayCustom_b, 2) /* 0x7A SOUND_PLAY_CUSTOM - v4, real per-project BRR sound effect, see music.h */ \
     X(Script_PlayerSetState_b, 1) /* 0x7B PLAYER_SET_STATE - sprite state */ \
-    X(Script_ActorSetState_b, 1) /* 0x7C ACTOR_SET_STATE - sprite state */
+    X(Script_ActorSetState_b, 1) /* 0x7C ACTOR_SET_STATE - sprite state */ \
+    X(Script_RngSeed_b, 0) /* 0x7D RNG_SEED */
 
 #define X(fn, n) fn,
 const SCRIPT_CMD_FN script_cmds[SCRIPT_CMD_COUNT] = {SCRIPT_CMD_TABLE};

@@ -413,5 +413,7 @@
   "SETTINGS_SNES_ROM_SPEED": "Vitesse de la ROM",
   "SETTINGS_UI_ELEMENTS": "Éléments d'interface",
   "FIELD_DEFAULT_FONT": "Police par défaut",
-  "FIELD_FONT": "Police"
+  "FIELD_FONT": "Police",
+  "EVENT_RNG_SEED": "Initialiser le générateur aléatoire",
+  "FIELD_RNG_SEED_DESCRIPTION": "À placer après une action du joueur, pour que les nombres aléatoires changent d'une partie à l'autre"
 }

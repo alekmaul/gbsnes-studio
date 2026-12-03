@@ -64,10 +64,9 @@ visible tick, it just changes the pace of every character that follows it (until
 code, or the box closes). For example, `Slow down...!S5!now reading very slowly` types the
 first part at the default speed and the rest at the slowest one.
 
-This is the one inline text command this engine currently implements. Unlike setting speed
-permanently via the **Text: Set Animation Speed** event (see [Text](events-text.html)),
-an inline `!Sx!` code only affects the speed while that one dialogue is typing - the
-box's open and close speed and later dialogues are unaffected.
+Unlike setting speed permanently via the **Text: Set Animation Speed** event (see
+[Text](events-text.html)), an inline `!Sx!` code only affects the speed while that one
+dialogue is typing - the box's open and close speed and later dialogues are unaffected.
 
 ## See also
 

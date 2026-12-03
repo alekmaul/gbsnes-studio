@@ -178,8 +178,10 @@ void CameraUpdate(void)
     sy = camera_y;
     if (shake_time != 0)
     {
-        if (time & 2) sx += 2;
-        else sx -= 2;
+        s16 offset = -2;
+        if (time & 2) offset = 2;
+        if (shake_axes & 1) sx += offset;
+        if (shake_axes & 2) sy += offset;
     }
     scroll_x = sx;
     scroll_y = sy;

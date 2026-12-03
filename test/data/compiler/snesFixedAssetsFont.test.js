@@ -143,4 +143,20 @@ describe("snesFixedAssets - variable width fonts", () => {
     expect(other.widths).toHaveLength(224);
     expect(other.font.slice(16, 32)).toEqual(rows(0xff, 0xe0));
   });
+
+  test("a font with an almost black ink leaves the frame its colours", async () => {
+    // GBS Mono's ink, (7,24,33), is next to the sample frame's black: the
+    // frame's gold must keep the third colour
+    const sample = Path.join(SNESHTML_UI_DIR, "..", "fonts", "gbs-mono.png");
+    const fixed = await snesFixedAssets({
+      uiAssetDir: SNESHTML_UI_DIR,
+      fontFilename: sample,
+    });
+    const bgr = (r, g, b) => (r >> 3) | ((g >> 3) << 5) | ((b >> 3) << 10);
+    const colours = [1, 2, 3].map(
+      (i) =>
+        fixed.uiPaletteBytes[i * 2] | (fixed.uiPaletteBytes[i * 2 + 1] << 8)
+    );
+    expect(colours).toContain(bgr(212, 168, 56));
+  });
 });

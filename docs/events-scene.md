@@ -32,8 +32,8 @@ camera then stays there.
 
 **Camera: Lock To Player** - makes the camera follow the player again.
 
-**Camera: Shake** - shakes the camera for a while. It shakes **horizontally** only, whatever
-direction is chosen.
+**Camera: Shake** - shakes the camera for a while, horizontally, vertically or both. At the
+edge of a background, the shake can show a few pixels from beyond it.
 
 ## Screen effects
 

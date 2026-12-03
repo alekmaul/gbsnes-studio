@@ -6,6 +6,7 @@ import compileSnesMusic from "./compileSnesMusic";
 import compileSnesSfx from "./compileSnesSfx";
 import { snesEmulatorRoot } from "../../consts";
 import copy from "../helpers/fsCopy";
+import checkBuildHost from "./checkBuildHost";
 
 // Copies the JS-emulator template into build/web, drops the built ROM in
 // next to it, and fills in the placeholders the template contains
@@ -105,6 +106,7 @@ const buildProject = async (
     warnings = (_msg) => {},
   } = {}
 ) => {
+  checkBuildHost(); // before the first tool of the toolchain runs
   await buildProjectData(data, { projectRoot, outputRoot, progress, warnings });
   await compileSnesMusic({
     music: data.music || [],

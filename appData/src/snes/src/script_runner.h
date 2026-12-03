@@ -15,7 +15,7 @@
 #include "gbs_types.h"
 
 #define SCRIPT_STACK_SIZE 8
-#define SCRIPT_CMD_COUNT 125
+#define SCRIPT_CMD_COUNT 126
 
 extern const unsigned char *script_ptr;
 extern const unsigned char *script_start_ptr;
@@ -28,6 +28,7 @@ extern u8 script_actor;
 extern u16 await_input;
 extern u8 wait_time;
 extern u8 shake_time;
+extern u8 shake_axes;
 extern SCRIPT_CMD_FN last_fn;
 
 extern const unsigned char *script_stack[SCRIPT_STACK_SIZE];

@@ -44,6 +44,11 @@ changes below are relative to 1.1.9.
   custom events, an "On Save" branch, and a Mosaic screen effect.
 - **Dialogue**: change the typing speed inside a text with `!S0!` to `!S5!`, and show a
   variable as a character with `#00#`.
+- **Sample projects** closer to GB Studio's: its two fonts, **Deactivate** and **Activate
+  Actor**, actor states, and the quest menu of the first sample attached by a custom event.
+  The "all genres" sample has the **Music House**, and its first platform level leads back to
+  the parallax scene. Their emotes show the right pictures, a new game starts there, and the
+  scenes are laid out on the World page as in the originals.
 - **Fonts**: variable width fonts, whose unused columns are painted in magenta as in GB
   Studio, a **Default Font** setting, and font changes inside a dialogue text (type `!F`). A **Dialogue** layout menu of more than 5 choices
   uses two columns.
@@ -53,6 +58,7 @@ changes below are relative to 1.1.9.
 - **Audio**: `.it` music besides `.mod`, and your own `.wav` sound effects.
 - **Save data**: 3 save slots.
 - **Automatic fade in** of each scene, with its speed, or disabled, in its On Init script.
+- **Seed Random Number Generator**: random numbers which differ from one game to the next.
 - **Fast forward**: A or B shows the rest of a text being typed.
 - **Variables**: 768 of them, signed 16 bit, with 16 flags each.
 - **Settings**: engine fields (movement and physics values, scroll speed, button mapping),
@@ -73,6 +79,17 @@ changes below are relative to 1.1.9.
 - The update check and its "Download" buttons point to this project, not to GB Studio.
 - Dialogue is no longer cut to the lines of the Game Boy text box.
 - Platformer: the player can talk to an actor it is touching, not only one just in front.
+- **Camera: Shake** follows its direction: horizontal, vertical or diagonal.
+- Platformer: a trigger on the last column of a background can be reached, and a scene entered
+  on a ladder starts on it.
+- **Text: Set Animation Speed**: speeds 3, 4 and 5 are different again, and match `!S3!` to
+  `!S5!`.
+- On an Intel Mac, building a ROM says that a Mac with Apple Silicon is needed.
+- A project in which two actors or triggers share an id no longer turns the editor blank when
+  one is deleted, as in the "all genres" sample.
+
+### Removed
+- The **Pin to Screen** box of actors, which did nothing.
 
 ### Requirements
 - macOS: building a ROM needs a Mac with Apple Silicon running macOS 11 or later.

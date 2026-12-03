@@ -109,7 +109,8 @@ import {
   ACTOR_START_UPDATE,
   MOSAIC_SET,
   SOUND_PLAY_CUSTOM,
-  ACTOR_SET_STATE
+  ACTOR_SET_STATE,
+  RNG_SEED,
 } from "../events/scriptCommands";
 import {
   getActorIndex,
@@ -131,7 +132,6 @@ import {
   actorRelativeDec,
   moveTypeDec,
   heightDec,
-  textSpeedDec,
   rpnOperatorDec,
   rpnFunctionDec,
 } from "./helpers";
@@ -365,6 +365,13 @@ class ScriptBuilder {
     output.push(Math.max(0, stateOrder.indexOf(stateName || "")));
   };
 
+  // Random numbers
+
+  // A new seed from the time the player takes to get here
+  seedRng = () => {
+    this.output.push(cmd(RNG_SEED));
+  };
+
   // Player
 
   playerSetSprite = (spriteSheetId, persist) => {
@@ -584,7 +591,8 @@ class ScriptBuilder {
     output.push(cmd(TEXT_SET_ANIM_SPEED));
     output.push(speedIn);
     output.push(speedOut);
-    output.push(textSpeedDec(textSpeed));
+    // the same scale as the !S1! to !S5! codes of a text (ui_speed_tick, ui.c)
+    output.push(textSpeed);
     output.push(allowFastForward ? 1 : 0);
   };
 

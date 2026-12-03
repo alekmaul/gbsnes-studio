@@ -61,8 +61,9 @@ animating actor goes on from there.
 
 ## Behaviour
 
-**Actor: Activate** / **Actor: Deactivate** - an inactive actor no longer moves, collides,
-reacts or runs its **On Update** script; it stays visible unless hidden.
+**Actor: Activate** / **Actor: Deactivate** - a deactivated actor disappears: it no longer
+moves, collides or answers the player, and its **On Update** script stops until it is activated
+again. Deactivating the player only hides it.
 
 **Actor: Collisions Enable** / **Actor: Collisions Disable** - whether an actor blocks others.
 

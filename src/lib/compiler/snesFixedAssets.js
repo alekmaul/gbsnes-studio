@@ -242,9 +242,17 @@ const buildUiGfx = async (uiDir, fontPath) => {
   } else {
     const lightest = byLum[0];
     const darkest = byLum[byLum.length - 1];
-    const middle = byLum
-      .slice(1, -1)
-      .reduce((best, e) => (e.count > best.count ? e : best));
+    // a shade next to an anchor shows well enough as that anchor: keep the
+    // middle colour for one which doesn't, if there is any
+    const near = (a, b) =>
+      (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 < 48 ** 2;
+    const inner = byLum.slice(1, -1);
+    const apart = inner.filter(
+      e => !near(e.c, lightest.c) && !near(e.c, darkest.c)
+    );
+    const middle = (apart.length ? apart : inner).reduce((best, e) =>
+      e.count > best.count ? e : best
+    );
     palColours = [lightest.c, middle.c, darkest.c];
   }
   while (palColours.length < 3) palColours.push([0, 0, 0]);

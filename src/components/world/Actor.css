@@ -12,14 +12,3 @@
   outline: 1px solid rgba(140, 0, 177, 1);
   z-index: 100;
 }
-
-.Actor__ScreenPreview {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 160px;
-  height: 144px;
-  pointer-events: none;
-  z-index: 100;
-  outline: 2000px solid black;
-}

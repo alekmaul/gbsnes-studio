@@ -106,14 +106,9 @@ const toolchainStamp = async (root) => {
 const resolvePvsHome = async ({ progress }) => {
   const vendored = pvsneslibVendorDir();
   if (!(await pathExists(vendored))) {
-    const intelMacNote =
-      process.platform === "darwin"
-        ? " macOS only ships an arm64 toolchain - a real Intel Mac isn't supported yet."
-        : "";
     throw new Error(
       `PVSnesLib toolchain not found for ${process.platform}-${process.arch} ` +
-        `(expected at ${vendored}). Vendor it under buildTools/, or build the ` +
-        `Game Boy target instead.${intelMacNote}`
+        `(expected at ${vendored}).`
     );
   }
 

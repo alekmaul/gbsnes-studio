@@ -29,6 +29,10 @@ modulus of a variable, with a number, another variable, true, false or a random 
 **Clamp** ticked, the result of an addition or a subtraction stays between 0 and 255. Dividing
 by 0 gives 0.
 
+**Seed Random Number Generator** - random numbers follow a sequence which is the same every
+time the game starts. Place this event after the player's first button press, such as on a
+title screen after **Wait For Input**, and the sequence differs from one game to the next.
+
 **Variable: Evaluate Expression** - computes a whole expression, such as `$00$ * 3 + 2`, and
 stores the result.
 

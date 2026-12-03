@@ -26,7 +26,6 @@ class Actor extends Component {
     const { x, y, spriteSheetId, direction, frame } = actor;
     return (
       <>
-        {selected && actor.isPinned && <div className="Actor__ScreenPreview" />}
         <div
           className={cx("Actor", { "Actor--Selected": selected })}
           onMouseDown={this.onMouseDown}

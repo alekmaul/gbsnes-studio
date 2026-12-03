@@ -2092,6 +2092,7 @@ static s16 plat_vel_y = 0;
 static u8 plat_grounded = 0;
 static s16 plat_last_trigger_tx = -1;
 static s16 plat_last_trigger_ty = -1;
+static u8 plat_last_trigger = 0xFF; /* the trigger the player is on */
 /* Ladders (v4). Only ever set/consulted when the current scene has a real
  * directional-collision table (platform_has_col_dir) - see
  * platform_is_ladder()'s own comment above. */
@@ -2123,6 +2124,7 @@ void Start_Platform(void)
     plat_grounded = 0;
     plat_last_trigger_tx = -1;
     plat_last_trigger_ty = -1;
+    plat_last_trigger = 0xFF;
 
     if (actors[0].dir_x == 0)
     {
@@ -2130,21 +2132,20 @@ void Start_Platform(void)
         actors[0].dir_x = 1;
     }
 
-    // Ladders (v4): if the scene starts the player standing on a ladder
-    // tile, snap onto it immediately - mirrors GB's own platform_init
-    // (checks the tile the player starts on, simplified from GB's "tile
-    // just above the start position" check: this engine's own feet-row
-    // convention already matches what Update_Platform's own ladder grab
-    // checks use, see below).
-    if (platform_is_ladder((actors[0].x) >> 3, (actors[0].y - 1) >> 3))
+    /* Entered on a ladder: snap onto it. As GB Studio, the column of the
+     * player's left half counts - where a scene change puts the player to
+     * stand on a one tile wide ladder - then the one under its middle */
     {
-        s16 ladder_tx = (actors[0].x) >> 3;
-        plat_x = ((ladder_tx << 3) + 4) << 4;
-        plat_on_ladder = 1;
-    }
-    else
-    {
+        s16 row = (actors[0].y - 1) >> 3;
+        s16 ladder_tx = (actors[0].x - 8) >> 3;
+        if (!platform_is_ladder(ladder_tx, row)) ladder_tx = actors[0].x >> 3;
         plat_on_ladder = 0;
+        if (platform_is_ladder(ladder_tx, row))
+        {
+            actors[0].x = (ladder_tx << 3) + 4;
+            plat_x = actors[0].x << 4;
+            plat_on_ladder = 1;
+        }
     }
 
     // GB's own camera deadzone here (4x/16y) - ported for real (v4).
@@ -2533,7 +2534,24 @@ void Update_Platform(void)
         {
             plat_last_trigger_tx = tile_x;
             plat_last_trigger_ty = tile_y;
-            SceneActivateTriggerAt(tile_x, tile_y);
+            {
+                /* As GB Studio's platformer: any part of the player on the
+                 * trigger counts, so that one on the last column of a
+                 * background can be reached, and it runs on the way in */
+                u8 hit = trigger_at_tile(tile_x, tile_y);
+                if (force_trigger || hit != plat_last_trigger)
+                {
+                    plat_last_trigger = hit;
+                    if (hit != 0xFF)
+                    {
+                        if (triggers[hit].type == 0)
+                        {
+                            actors[0].moving = 0;
+                            run_script(triggers[hit].events_ptr, 0);
+                        }
+                    }
+                }
+            }
         }
     }
 }

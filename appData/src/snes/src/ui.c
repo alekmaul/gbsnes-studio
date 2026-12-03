@@ -109,6 +109,8 @@ static void ui_set_box(u8 content_rows)
 static u8 ui_slide_in_speed = 1;
 static u8 ui_slide_out_speed = 1;
 static u8 ui_text_speed = 1;
+/* the speed of the text being typed: ui_text_speed, until a !Sx! code */
+static u8 ui_typing_speed = 1;
 static u8 ui_fast_forward = 1;
 /* TEXT_MULTI (0x50): save/restore slots so a multi-page TEXT event can force
  * the box to stay "open" between pages (instant close before all-but-last
@@ -588,6 +590,7 @@ static void ui_begin_text(const unsigned char *str, u8 xoff)
     ui_clear_next = 0;
     ui_text_mapped = 0;
     ui_rushing = 0;
+    ui_typing_speed = ui_text_speed;
     ui_pos = 0;
     ui_pen = (u16)xoff << 3;
     ui_row = 0;
@@ -747,7 +750,7 @@ static void ui_reveal_char(void)
         if ((u8)ch == UI_SPEED_CODE)
         {
             u8 speed_byte = (u8)ui_text[ui_pos++];
-            ui_text_speed = (u8)(speed_byte - 1);
+            ui_typing_speed = (u8)(speed_byte - 1);
             continue;
         }
         if ((u8)ch == UI_FONT_CODE)
@@ -1014,7 +1017,7 @@ static void ui_update_box(void)
     {
         /* One character per tick (~60 chars/s at the default text_speed=1,
          * matching the GB engine's default text_draw_speed=1 rate), gated by
-         * TEXT_SET_ANIM_SPEED's ui_text_speed via ui_speed_tick(). */
+         * TEXT_SET_ANIM_SPEED or a !Sx! code via ui_speed_tick(). */
         /* A or B, newly pressed: the rest of the text at once. Closing the
          * box takes another press. */
         if (ui_fast_forward)
@@ -1032,7 +1035,7 @@ static void ui_update_box(void)
             }
             return;
         }
-        if (ui_speed_tick(ui_text_speed))
+        if (ui_speed_tick(ui_typing_speed))
         {
             ui_reveal_char();
         }

@@ -23,7 +23,8 @@ holds 6 characters. The **Menu** layout shows the choices in two columns; the **
 layout shows them in one column, or in two beyond **5 choices**.
 
 **Text: Set Animation Speed** - how fast the box opens and closes and how fast the text types,
-for the following texts. With **Fast forward text while buttons held** ticked (the default),
+for the following texts. Speeds 1 and 2 are the fastest; 3, 4 and 5 type a character every 2nd,
+4th and 8th frame, as the `!S3!` to `!S5!` [codes](dialogue-variables.html) do. With **Fast forward text while buttons held** ticked (the default),
 pressing **A** or **B** while a text is typing shows the rest of it at once.
 
 **Overlay: Show** - covers the screen with a solid panel, from a given row to the bottom. The

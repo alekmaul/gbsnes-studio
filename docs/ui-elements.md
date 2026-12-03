@@ -8,7 +8,7 @@ nav_order: 4
 
 The dialogue box, the menus and the text are drawn from three PNG files of your project's
 `assets/ui` folder. Every new project starts with a default set: replace them to change the
-look of your game.
+look of your game. You can also add [other fonts](#other-fonts) in `assets/fonts`.
 
 {: .note }
 > The three files share **3 colors** (plus transparency). Keep stray anti-aliased pixels out
@@ -25,9 +25,9 @@ whatever the color is.
 
 ### Other fonts
 
-You can put font files of the same layout in `assets/fonts`; one of them then replaces
-`ascii.png`. Choose it with **Default Font** on the **Settings** page; without a choice, the
-first font of the folder is used.
+You can put font files of the same layout in your project's `assets/fonts` folder (create it
+if it doesn't exist); one of them then replaces `ascii.png`. Choose it with **Default Font**
+on the **Settings** page; without a choice, the first font of the folder is used.
 
 A dialogue text can change to any other font of that folder: see
 [Dialogue Variables](dialogue-variables.html). Menus and choices always use the default font.

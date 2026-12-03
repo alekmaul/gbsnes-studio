@@ -134,6 +134,7 @@ export const SOUND_PLAY_CUSTOM = "SOUND_PLAY_CUSTOM";
 // default state, switched at runtime. See gbs_types.h's anim_state_offset.
 export const PLAYER_SET_STATE = "PLAYER_SET_STATE";
 export const ACTOR_SET_STATE = "ACTOR_SET_STATE";
+export const RNG_SEED = "RNG_SEED";
 
 export const scriptCommands = [
   END,
@@ -261,6 +262,7 @@ export const scriptCommands = [
   SOUND_PLAY_CUSTOM,
   PLAYER_SET_STATE,
   ACTOR_SET_STATE,
+  RNG_SEED,
 ];
 
 export const commandIndex = key => {

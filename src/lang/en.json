@@ -785,5 +785,7 @@
   "SETTINGS_SNES_ROM_SPEED": "ROM Speed",
   "SETTINGS_UI_ELEMENTS": "UI Elements",
   "FIELD_DEFAULT_FONT": "Default Font",
-  "FIELD_FONT": "Font"
+  "FIELD_FONT": "Font",
+  "EVENT_RNG_SEED": "Seed Random Number Generator",
+  "FIELD_RNG_SEED_DESCRIPTION": "Place this to run in response to user input to ensure random numbers change between playthroughs"
 }
