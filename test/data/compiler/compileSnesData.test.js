@@ -1622,3 +1622,32 @@ describe("compileSnesData - default font", () => {
     expect(await widthOfLetters("removed")).toBe(3);
   });
 });
+
+describe("compileSnesData - ladder / one-way platform table size", () => {
+  // The table (scene.c scene_col_dir) lives in WRAM and the compiler warns
+  // past its size: both numbers must stay equal, and large enough for the
+  // biggest scene the collision bitmap accepts (255x64 tiles) - at 2040 a
+  // 4508-tile scene lost its ladders past the limit.
+  const fs = require("fs");
+  const path = require("path");
+  const root = path.join(__dirname, "../../..");
+  const engine = fs.readFileSync(
+    path.join(root, "appData/src/snes/src/scene.c"),
+    "utf8"
+  );
+  const compiler = fs.readFileSync(
+    path.join(root, "src/lib/compiler/compileSnesData.js"),
+    "utf8"
+  );
+
+  test("the engine and the compiler agree, and it covers the largest scene", () => {
+    const inEngine = Number(
+      /#define SCENE_COL_DIR_BYTES (\d+)/.exec(engine)[1]
+    );
+    const inCompiler = Number(
+      /const SCENE_COL_DIR_BYTES = (\d+);/.exec(compiler)[1]
+    );
+    expect(inCompiler).toBe(inEngine);
+    expect(inEngine).toBeGreaterThanOrEqual(255 * 64);
+  });
+});

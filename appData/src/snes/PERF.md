@@ -62,6 +62,13 @@ suggests today.)*
 14 % of the 128 KB main work RAM; 6 % of the 8 KB fast LowRAM (`$7E:0000–1FFF`). The largest
 consumers are snesmod's own driver state and the initialised-globals block. **Not a constraint.**
 
+**But bank `$7E` is the tight one (2026-12-07).** The C `.bss` and the library's RAM sections all
+sit in `$7E:2000-FFFF` (56 KB); only the initialised globals go to `$7F`. Measured on "Path to
+Sample Town": `scene_col_dir` grew from 2040 to 16384 bytes (`SCENE_COL_DIR_BYTES`, scene.c and
+compileSnesData.js, so any scene up to 255x64 tiles keeps its ladders and one-way platforms), the
+`.bss` now ends at `$7E:6C4A`, the library's sections end at `$7E:D76A` (library of 2026-12-07): about 10 KB are left in
+bank `$7E`, whatever is free in `$7F`.
+
 ## VRAM (64 KB / 32 K words)
 
 **v4 (user-asked): re-laid-out, fixed engine map** - every region now lives at the same address

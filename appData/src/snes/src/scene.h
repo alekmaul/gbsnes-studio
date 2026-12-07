@@ -105,6 +105,9 @@ extern u8 scene_type;
 extern u8 scene_unblank_pending;
 
 extern u8 scene_num_actors;
+/* ACTOR_MOVE_CANCEL: set for an actor; ActorMoveAim ends its scripted move
+ * at the next tile. Cleared when a scripted move starts and on SceneInit. */
+extern u8 actor_move_cancel[MAX_ACTORS];
 extern u8 scene_num_triggers;
 extern u8 scene_width;  /* tiles */
 extern u8 scene_height; /* tiles */

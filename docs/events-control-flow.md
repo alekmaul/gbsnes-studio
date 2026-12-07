@@ -30,6 +30,10 @@ is 0.
 **If Actor At Position**, **If Actor Facing Direction**, **If Actor Relative To Actor** - test
 where an actor is, where it looks, or its place compared with another actor.
 
+**If Actor Distance From Actor** - tests the distance, in tiles, between two actors: **less
+than or equal**, **greater**, **equal**... to a number (0 to 255) or to a variable. The
+distance is measured between the tiles they stand on, in a straight line.
+
 **If Current Scene Is** - tests the scene being played.
 
 **If Joypad Input Pressed** - tests whether one of the chosen buttons is held.

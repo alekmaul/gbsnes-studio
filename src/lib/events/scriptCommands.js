@@ -135,6 +135,9 @@ export const SOUND_PLAY_CUSTOM = "SOUND_PLAY_CUSTOM";
 export const PLAYER_SET_STATE = "PLAYER_SET_STATE";
 export const ACTOR_SET_STATE = "ACTOR_SET_STATE";
 export const RNG_SEED = "RNG_SEED";
+// GB Studio 3.2.1: If Actor Distance From Actor, Actor Move Cancel
+export const IF_ACTOR_DISTANCE_FROM_ACTOR = "IF_ACTOR_DISTANCE_FROM_ACTOR";
+export const ACTOR_MOVE_CANCEL = "ACTOR_MOVE_CANCEL";
 
 export const scriptCommands = [
   END,
@@ -263,6 +266,8 @@ export const scriptCommands = [
   PLAYER_SET_STATE,
   ACTOR_SET_STATE,
   RNG_SEED,
+  IF_ACTOR_DISTANCE_FROM_ACTOR,
+  ACTOR_MOVE_CANCEL,
 ];
 
 export const commandIndex = key => {

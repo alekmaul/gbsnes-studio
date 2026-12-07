@@ -111,6 +111,8 @@ import {
   SOUND_PLAY_CUSTOM,
   ACTOR_SET_STATE,
   RNG_SEED,
+  IF_ACTOR_DISTANCE_FROM_ACTOR,
+  ACTOR_MOVE_CANCEL,
 } from "../events/scriptCommands";
 import {
   getActorIndex,
@@ -293,6 +295,12 @@ class ScriptBuilder {
 
   // v4: the real On Update subsystem (update_script.h/.c) - frees the
   // actor's small-pool background-script slot, if it has one.
+  // Stops the active actor's scripted move (Move To / Move Relative) at the
+  // next tile; the script waiting for it goes on
+  actorMoveCancel = () => {
+    this.output.push(cmd(ACTOR_MOVE_CANCEL));
+  };
+
   actorStopUpdate = () => {
     const output = this.output;
     output.push(cmd(ACTOR_STOP_UPDATE));
@@ -1248,6 +1256,40 @@ class ScriptBuilder {
       output,
     }); 
   }
+
+  // Is the active actor's distance to another one, in tiles, `operator`
+  // `distance`? The distance is a constant or a variable; as in GB Studio the
+  // test is on the squared distance between the tiles the two actors stand on.
+  ifActorDistanceFromActor = (
+    operator,
+    otherId,
+    distance = { type: "number", value: 0 },
+    truePath = [],
+    falsePath = []
+  ) => {
+    const output = this.output;
+    const { scene, entity, variables } = this.options;
+    const otherIndex =
+      otherId === "$self$"
+        ? getActorIndex(entity.id, scene)
+        : getActorIndex(otherId, scene);
+    output.push(cmd(IF_ACTOR_DISTANCE_FROM_ACTOR));
+    output.push(operatorDec(operator));
+    output.push(otherIndex);
+    if (distance.type === "variable") {
+      const variableIndex = this.getVariableIndex(distance.value, variables);
+      output.push(1);
+      output.push(hi(variableIndex));
+      output.push(lo(variableIndex));
+    } else {
+      output.push(0);
+      this.pushValue(Math.max(0, Math.min(255, Number(distance.value) || 0)));
+    }
+    compileConditional(truePath, falsePath, {
+      ...this.options,
+      output,
+    });
+  };
 
   ifDataSaved = (saveSlot = 0, truePath = [], falsePath = []) => {
     const output = this.output;

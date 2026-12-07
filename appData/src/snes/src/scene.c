@@ -35,6 +35,7 @@ u8 scene_type = 0;
  * force-blanked until the scene's opening script has run and reached VRAM. */
 u8 scene_unblank_pending = 0;
 u8 scene_num_actors = 0;
+u8 actor_move_cancel[MAX_ACTORS];
 u8 scene_num_triggers = 0;
 u8 scene_width = SCENE_TILE_W;
 u8 scene_height = SCENE_TILE_H;
@@ -517,13 +518,14 @@ static u8 col_solid_row2(s16 tx0, s16 tx1, s16 ty)
  * these brushes - col_solid()/scene_col[] themselves, and every other
  * genre, are completely untouched.
  *
- * Sized smaller than SCENE_COL_BYTES's own 255x64 ceiling on purpose: a
- * byte/tile table at that same tile budget would be 16320 bytes, a real
- * WRAM cost for a feature most scenes won't use. 2040 tiles (e.g. 64x31)
- * comfortably covers a realistic Platform level; compileSnesData.js warns
+ * Sized for SCENE_COL_BYTES's own 255x64 ceiling (16320 tiles), so any scene
+ * fits. It was 2040 (about 64x31): GB Studio 3.2.1's "Path to Sample Town"
+ * has 4508 tiles, and past the limit its ladders became empty and its
+ * one-way platforms walls. The cost is 16 KB of WRAM, of which about 62 KB
+ * were free (measured with that scene). compileSnesData.js still warns
  * if a scene's own width*height exceeds it, and SceneInit below clamps the
  * copy the same defensive way scene_col[] already does for its own bitmap. */
-#define SCENE_COL_DIR_BYTES 2040
+#define SCENE_COL_DIR_BYTES 16384
 static u8 scene_col_dir[SCENE_COL_DIR_BYTES];
 static u8 platform_has_col_dir = 0;
 
@@ -809,6 +811,7 @@ void SceneInit(void)
     u8 use_map_engine; /* v4, Map Engine streaming - see map_engine_active (scene.h) */
 
     scene_num_actors = s[1];
+    for (i = 0; i < MAX_ACTORS; i++) actor_move_cancel[i] = 0;
     scene_num_triggers = s[2];
     scene_width = s[5] ? s[5] : SCENE_TILE_W;
     scene_height = s[6] ? s[6] : SCENE_TILE_H;
@@ -3152,7 +3155,16 @@ u8 ActorMoveAim(void)
         {
             if (sa->y == actor_move_dest_y) arrived = 1;
         }
-        if (arrived)
+        if (actor_move_cancel[a])
+        {
+            // ACTOR_MOVE_CANCEL: stop on this tile, the script goes on
+            actor_move_cancel[a] = 0;
+            actor_move_settings &= ~ACTOR_MOVE_ENABLED;
+            sa->moving = 0;
+            script_action_complete = 1;
+            scripting = 0;
+        }
+        else if (arrived)
         {
             actor_move_settings &= ~ACTOR_MOVE_ENABLED;
             sa->moving = 0;

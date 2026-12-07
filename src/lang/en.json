@@ -787,5 +787,10 @@
   "FIELD_DEFAULT_FONT": "Default Font",
   "FIELD_FONT": "Font",
   "EVENT_RNG_SEED": "Seed Random Number Generator",
-  "FIELD_RNG_SEED_DESCRIPTION": "Place this to run in response to user input to ensure random numbers change between playthroughs"
+  "FIELD_RNG_SEED_DESCRIPTION": "Place this to run in response to user input to ensure random numbers change between playthroughs",
+  "EVENT_IF_ACTOR_DISTANCE_FROM_ACTOR": "If Actor Distance From Actor",
+  "FIELD_DISTANCE": "Distance",
+  "EVENT_ACTOR_MOVE_CANCEL": "Actor: Move Cancel",
+  "EVENT_IDLE": "Idle",
+  "FIELD_IDLE_LABEL": "Wait until next frame"
 }

@@ -23,6 +23,10 @@ effect.
 
 **Actor: Move Relative** - the same, by a number of tiles.
 
+**Actor: Move Cancel** - stops the move of an actor, at the next tile. The script which was
+waiting for the move goes on. It is meant to be used by another script, an actor's **On
+Update** one for instance. It does nothing if the actor is not moving.
+
 **Actor: Push Away From Player** - pushes an actor in the direction the player faces, one step
 or until it meets an obstacle. Only in actor scripts.
 

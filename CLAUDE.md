@@ -63,19 +63,25 @@ format="ICO"|"ICNS")`) — no ImageMagick on this box; Python 3 + Pillow is at `
 
 ## History
 
-Three generations, each on its own branch:
+Three generations, each developed on its own branch (published numbering below):
 
 - **`main` (v1, `v1.1.x`)** — a fork of GB Studio 1.2.2. Dual-target: kept the stock Game Boy
   (GBDK) engine fully working and added a second SNES (PVSnesLib) build target alongside it,
-  never editing GB behaviour in place. Frozen since `v2` started.
+  never editing GB behaviour in place. Frozen since `v2` started; last tag `v1.1.9`.
 - **`v2` (`v2.0.0`)** — rebuilt on **GB Studio 2.0.0-beta5** instead of 1.2.2 (webpack + TS
   replacing `electron-compile`, Redux Toolkit replacing hand-written reducers/actions/
   middleware, GBDK 2020, a genre-based GB engine). Still dual-target, same GB-frozen-reference
   strategy as v1: the current `v1.1.4` SNES implementation was used as a *behavioural
   reference* to rebuild the SNES target feature-by-feature on the new base, not code copied
-  verbatim, and not a git merge/rebase of the upstream divergence. Tagged and released.
-- **`v3` (this branch)** — the Game Boy engine, toolchain, and every target-selection
+  verbatim, and not a git merge/rebase of the upstream divergence. **Never published under
+  its own tag**: the old `v2.0.0`/`v3.0.0`/`v3.1.0` tags were deleted (user's request).
+- **`v3`** — the Game Boy engine, toolchain, and every target-selection
   abstraction were removed entirely, leaving the SNES-only product this file now describes.
+- **`v4` (this branch, the active one)** — GB Studio 3.2.1 features on the SNES-only base. It is
+  what ships as **release 2.0.0** (the publication number follows `v1.1.9`; the branch names
+  are not the release numbers). At release `v4` replaces `main` (decision 2026-12-04, no hand
+  merge of the ~80 diverging files) — that is also what publishes the docs site, which only
+  deploys from `main`. The pre-release checklist is the local, uncommitted `TODO_GBS_3.2.1.md`.
 
 Both rebuilds are tracked as milestones (v2: M0 audit → M13 tag; v3: M14 GB removal → M18
 tag) in a roadmap artifact (not this file) — ask to have it re-shared if the link is lost, or
@@ -114,11 +120,11 @@ set (no Apple identity on CI). **macOS can't block the release**: `build-macos` 
 `continue-on-error` + `timeout-minutes: 120`, and `build-linux` runs `if: always() &&
 needs.build-windows.result == 'success'` (so a macOS runner hiccup delays Linux by at most
 GitHub's queue give-up, never fails the run). The repo is public → macOS runner minutes free.
-`release` (`needs: [build-windows, build-macos, build-linux]`, `if: always() && …windows &&
-linux succeeded`) fires on Windows + Linux alone and attaches the macOS `.zip` only if that job
-produced one. On a `v*` tag `release` attaches the artifacts to the GitHub Release
-(`softprops/action-gh-release`, `fail_on_unmatched_files: false`). Lint is not gated (large
-inherited eslint debt).
+**There is no `release` job and no automatic GitHub Release**: the workflow only builds, packages
+and uploads each platform's result as a workflow artifact (the Windows one is the installer and
+the portable zip only, no Squirrel `.nupkg`). Publishing is a manual step: upload the packages to
+itch.io, then tag `vX.Y.Z` and create the GitHub Release by hand (the in-app update check reads
+the latest GitHub Release). Lint is not gated (large inherited eslint debt).
 Node-16 pin: the 2021 `yarn.lock` is never regenerated, so a clean CI resolve pulls a few
 modern transitive deps that declare `engines.node >=18` (e.g. `node-releases` via browserslist).
 `--ignore-engines` is on the CLI install, plus `YARN_IGNORE_ENGINES=true` in the workflow `env`

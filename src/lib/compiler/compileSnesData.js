@@ -1048,7 +1048,7 @@ const compileSnesData = async (
     // such a tile *non*-solid for Platform alone the moment this scene
     // needs the table for some *other* tile's real directional/ladder bit.
     const PLAT_COL_DIR_MASK = COLLISION_ALL | TILE_PROP_LADDER;
-    const SCENE_COL_DIR_BYTES = 2040; // must match scene.c's own SCENE_COL_DIR_BYTES
+    const SCENE_COL_DIR_BYTES = 16384; // must match scene.c's own SCENE_COL_DIR_BYTES
     const colDirByteFor = (raw) => {
       const dirBits = raw & PLAT_COL_DIR_MASK;
       if (raw !== 0 && dirBits === 0) {

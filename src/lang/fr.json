@@ -415,5 +415,10 @@
   "FIELD_DEFAULT_FONT": "Police par défaut",
   "FIELD_FONT": "Police",
   "EVENT_RNG_SEED": "Initialiser le générateur aléatoire",
-  "FIELD_RNG_SEED_DESCRIPTION": "À placer après une action du joueur, pour que les nombres aléatoires changent d'une partie à l'autre"
+  "FIELD_RNG_SEED_DESCRIPTION": "À placer après une action du joueur, pour que les nombres aléatoires changent d'une partie à l'autre",
+  "EVENT_IF_ACTOR_DISTANCE_FROM_ACTOR": "Si distance entre acteurs",
+  "FIELD_DISTANCE": "Distance",
+  "EVENT_ACTOR_MOVE_CANCEL": "Acteur : annuler le déplacement",
+  "EVENT_IDLE": "Attendre une image",
+  "FIELD_IDLE_LABEL": "Attendre l'image suivante"
 }

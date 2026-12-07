@@ -37,6 +37,9 @@ position or a frame number is kept within 0..255.
 | Event | SNES | Notes |
 | --- | --- | --- |
 | Set / Increment / Decrement, Set to Random, Copy | ✅ | |
+| If Actor Distance From Actor | ✅ | `IF_ACTOR_DISTANCE_FROM_ACTOR` (GB Studio 3.2.1). Tests the squared distance between the tiles two actors stand on, as GB does, against a number of tiles or a variable (0 to 255). Mesen: `<=`, `<`, `==` with a variable and `>` all gave the right branch. |
+| Actor: Move Cancel | ✅ | `ACTOR_MOVE_CANCEL` (GB Studio 3.2.1). Ends the scripted move of an actor (Move To / Move Relative) **at the next tile**; the script which waits for it goes on. It works from another script, an On Update one for instance. Nothing happens if the actor is not moving. Mesen: a 10 tile move cancelled after half a second stopped at 2 tiles, the same move without the cancel reached the 10. |
+| Idle | ✅ | Pauses the script for a frame (`NEXT_FRAME`, no opcode of its own). |
 | Seed Random Number Generator | ✅ | `srand()` with the number of frames since boot. Without it, `rand()` starts from the same seed at every boot. |
 | Math (add/sub/mul/div/mod, by value or variable) | ✅ | |
 | If Variable (value / compare / true / false), If Variable Flags Compare | ✅ | |

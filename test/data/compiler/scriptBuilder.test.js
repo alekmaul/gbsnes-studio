@@ -80,6 +80,8 @@ import {
   SOUND_PLAY_CRASH,
   SOUND_PLAY_CUSTOM,
   ACTOR_SET_STATE,
+  IF_ACTOR_DISTANCE_FROM_ACTOR,
+  ACTOR_MOVE_CANCEL,
   SET_TIMER_SCRIPT,
   TIMER_RESTART,
   TIMER_DISABLE,
@@ -1019,6 +1021,81 @@ test("Should be able to conditionally execute if active actor is relative to ano
     10,
     99
   ]);
+});
+
+test("Should compare the distance to another actor with a number of tiles", () => {
+  const output = [];
+  const sb = new ScriptBuilder(output, {
+    scene: { actors: [{ id: "npc1" }] },
+    compileEvents: () => {
+      output.push(99);
+    }
+  });
+  sb.ifActorDistanceFromActor(
+    "<=",
+    "npc1",
+    { type: "number", value: 4 },
+    [],
+    []
+  );
+  expect(output).toEqual([
+    cmd(IF_ACTOR_DISTANCE_FROM_ACTOR),
+    operatorDec("<="),
+    1,
+    0,
+    0,
+    4,
+    0,
+    12,
+    99,
+    cmd(JUMP),
+    0,
+    13,
+    99
+  ]);
+});
+
+test("Should compare the distance to another actor with a variable", () => {
+  const output = [];
+  const sb = new ScriptBuilder(output, {
+    scene: { actors: [{ id: "npc1" }] },
+    variables: ["0", "1", "2"],
+    compileEvents: () => {
+      output.push(99);
+    }
+  });
+  sb.ifActorDistanceFromActor(
+    ">",
+    "npc1",
+    { type: "variable", value: "2" },
+    [],
+    []
+  );
+  expect(output.slice(0, 6)).toEqual([
+    cmd(IF_ACTOR_DISTANCE_FROM_ACTOR),
+    operatorDec(">"),
+    1,
+    1,
+    0,
+    2
+  ]);
+});
+
+test("Should clamp the distance to what fits the engine", () => {
+  const output = [];
+  const sb = new ScriptBuilder(output, {
+    scene: { actors: [{ id: "npc1" }] },
+    compileEvents: () => {}
+  });
+  sb.ifActorDistanceFromActor("<", "npc1", { type: "number", value: 999 }, [], []);
+  expect(output.slice(3, 6)).toEqual([0, 0, 255]);
+});
+
+test("Should cancel the move of the active actor", () => {
+  const output = [];
+  const sb = new ScriptBuilder(output, {});
+  sb.actorMoveCancel();
+  expect(output).toEqual([cmd(ACTOR_MOVE_CANCEL)]);
 });
 
 test("Should be able to conditionally execute if active actor is facing direction", () => {

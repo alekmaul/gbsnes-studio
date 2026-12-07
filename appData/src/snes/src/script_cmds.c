@@ -778,6 +778,80 @@ void Script_IfActorRelativeToActor_b(void)
     script_continue = 1;
 }
 
+// IF_ACTOR_DISTANCE_FROM_ACTOR (GB Studio 3.2.1). args: operator, other
+// actor, mode (0 = constant, 1 = variable), distance (16 bits) or variable
+// index (16 bits), then the usual true-path jump. As GB, the test is on the
+// squared distance between the tiles the two actors stand on. A far pair is
+// clamped (any dx or dy over 181 tiles is farther than every distance a
+// field takes), so the sum fits 16 bits.
+void Script_IfActorDistance_b(void)
+{
+    u8 other = script_cmd_args[1];
+    s16 dist;
+    s16 dx, dy;
+    u16 adx, ady, d2, lim;
+    u8 match;
+
+    if (script_cmd_args[2])
+    {
+        dist = VAR(ARG16(3, 4));
+    }
+    else
+    {
+        dist = (s16)ARG16(3, 4);
+    }
+    if (dist < 0) dist = 0;
+    if (dist > 255) dist = 255;
+    lim = (u16)dist * (u16)dist;
+
+    dx = (actors[script_actor].x >> 3) - (actors[other].x >> 3);
+    dy = (actors[script_actor].y >> 3) - (actors[other].y >> 3);
+    adx = dx < 0 ? (u16)(-dx) : (u16)dx;
+    ady = dy < 0 ? (u16)(-dy) : (u16)dy;
+    if (adx > 181)
+    {
+        d2 = 0xFFFF;
+    }
+    else if (ady > 181)
+    {
+        d2 = 0xFFFF;
+    }
+    else
+    {
+        d2 = adx * adx + ady * ady;
+    }
+
+    switch (script_cmd_args[0])
+    {
+    case OPERATOR_EQ:  match = d2 == lim; break;
+    case OPERATOR_LT:  match = d2 < lim;  break;
+    case OPERATOR_LTE: match = d2 <= lim; break;
+    case OPERATOR_GT:  match = d2 > lim;  break;
+    case OPERATOR_GTE: match = d2 >= lim; break;
+    case OPERATOR_NE:  match = d2 != lim; break;
+    default:           match = 0;
+    }
+    if (match)
+    {
+        script_ptr = script_start_ptr + ARG16(5, 6);
+    }
+    else
+    {
+        ADVANCE();
+    }
+    script_continue = 1;
+}
+
+// ACTOR_MOVE_CANCEL (GB Studio 3.2.1): ends the active actor's scripted move
+// at the next tile; ActorMoveAim does it, in the context which started the
+// move. Nothing happens if the actor was not moving.
+void Script_ActorMoveCancel_b(void)
+{
+    if (script_actor < MAX_ACTORS) actor_move_cancel[script_actor] = 1;
+    ADVANCE();
+    script_continue = 1;
+}
+
 void Script_ActorSetDir_b(void)
 {
     u8 d = script_cmd_args[0];
@@ -813,6 +887,7 @@ void Script_ActorSetPos_b(void)
 // moveType (horizontal/vertical/diagonal sequencing) is a separate,
 // unrelated field and stays deferred - not what this bug was about.
 #define BEGIN_MOVE(dx, dy, useCollisions)               \
+    if (script_actor < MAX_ACTORS) actor_move_cancel[script_actor] = 0; \
     actor_move_dest_x = (dx);                           \
     actor_move_dest_y = (dy);                           \
     actor_move_settings = ACTOR_MOVE_ENABLED | ((useCollisions) ? 0 : ACTOR_NOCLIP); \
@@ -1402,7 +1477,9 @@ void Script_ActorDeactivateFlag_b(void)
     X(Script_SoundPlayCustom_b, 2) /* 0x7A SOUND_PLAY_CUSTOM - v4, real per-project BRR sound effect, see music.h */ \
     X(Script_PlayerSetState_b, 1) /* 0x7B PLAYER_SET_STATE - sprite state */ \
     X(Script_ActorSetState_b, 1) /* 0x7C ACTOR_SET_STATE - sprite state */ \
-    X(Script_RngSeed_b, 0) /* 0x7D RNG_SEED */
+    X(Script_RngSeed_b, 0) /* 0x7D RNG_SEED */ \
+    X(Script_IfActorDistance_b, 7) /* 0x7E IF_ACTOR_DISTANCE_FROM_ACTOR */ \
+    X(Script_ActorMoveCancel_b, 0) /* 0x7F ACTOR_MOVE_CANCEL */
 
 #define X(fn, n) fn,
 const SCRIPT_CMD_FN script_cmds[SCRIPT_CMD_COUNT] = {SCRIPT_CMD_TABLE};
