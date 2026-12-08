@@ -1648,6 +1648,9 @@ describe("compileSnesData - ladder / one-way platform table size", () => {
       /const SCENE_COL_DIR_BYTES = (\d+);/.exec(compiler)[1]
     );
     expect(inCompiler).toBe(inEngine);
-    expect(inEngine).toBeGreaterThanOrEqual(255 * 64);
+    expect(inEngine).toBeGreaterThanOrEqual(4508); // Path to Sample Town
+    // above ~12 KB the sprite engine's variables pass $7E:8000 and no sprite
+    // is drawn (see scene.c)
+    expect(inEngine).toBeLessThanOrEqual(12288);
   });
 });

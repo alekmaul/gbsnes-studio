@@ -518,14 +518,17 @@ static u8 col_solid_row2(s16 tx0, s16 tx1, s16 ty)
  * these brushes - col_solid()/scene_col[] themselves, and every other
  * genre, are completely untouched.
  *
- * Sized for SCENE_COL_BYTES's own 255x64 ceiling (16320 tiles), so any scene
- * fits. It was 2040 (about 64x31): GB Studio 3.2.1's "Path to Sample Town"
- * has 4508 tiles, and past the limit its ladders became empty and its
- * one-way platforms walls. The cost is 16 KB of WRAM, of which about 62 KB
- * were free (measured with that scene). compileSnesData.js still warns
+ * 8192 tiles (e.g. 128x64): it was 2040 (about 64x31), and GB Studio 3.2.1's
+ * "Path to Sample Town" has 4508 tiles. Past the limit a ladder became empty
+ * and a one-way platform a wall. DO NOT RAISE IT BEYOND ~12 KB: every C
+ * variable (.bss) lives in bank $7E, and with 16384 bytes the sprite engine's
+ * variables landed above $7E:8000 and no sprite was drawn any more (a build
+ * of "Space Battle", 2026-12-07; 14336 worked, 16384 did not). The last
+ * variable of sprites.c must stay under $7E:8000: check game.sym after any
+ * growth of the RAM. compileSnesData.js warns
  * if a scene's own width*height exceeds it, and SceneInit below clamps the
  * copy the same defensive way scene_col[] already does for its own bitmap. */
-#define SCENE_COL_DIR_BYTES 16384
+#define SCENE_COL_DIR_BYTES 8192
 static u8 scene_col_dir[SCENE_COL_DIR_BYTES];
 static u8 platform_has_col_dir = 0;
 

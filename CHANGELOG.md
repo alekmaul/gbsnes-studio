@@ -86,8 +86,8 @@ changes below are relative to 1.1.9.
 - **Text: Set Animation Speed**: speeds 3, 4 and 5 are different again, and match `!S3!` to
   `!S5!`.
 - On an Intel Mac, building a ROM says that a Mac with Apple Silicon is needed.
-- Platformer: the ladders and one-way platforms of a scene work over its whole size (they were
-  lost past its first 2040 tiles, and the build warned about it).
+- Platformer: the ladders and one-way platforms work in scenes of up to 8192 tiles (they were
+  lost past 2040 tiles, and the build warned about it).
 - A project in which two actors or triggers share an id no longer turns the editor blank when
   one is deleted, as in the "all genres" sample.
 

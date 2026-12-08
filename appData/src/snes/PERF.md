@@ -63,11 +63,15 @@ suggests today.)*
 consumers are snesmod's own driver state and the initialised-globals block. **Not a constraint.**
 
 **But bank `$7E` is the tight one (2026-12-07).** The C `.bss` and the library's RAM sections all
-sit in `$7E:2000-FFFF` (56 KB); only the initialised globals go to `$7F`. Measured on "Path to
-Sample Town": `scene_col_dir` grew from 2040 to 16384 bytes (`SCENE_COL_DIR_BYTES`, scene.c and
-compileSnesData.js, so any scene up to 255x64 tiles keeps its ladders and one-way platforms), the
-`.bss` now ends at `$7E:6C4A`, the library's sections end at `$7E:D76A` (library of 2026-12-07): about 10 KB are left in
-bank `$7E`, whatever is free in `$7F`.
+sit in `$7E:2000-FFFF` (56 KB); only the initialised globals go to `$7F`. **The C variables must
+stay below `$7E:8000`**: with `scene_col_dir` at 16384 bytes (`SCENE_COL_DIR_BYTES`, scene.c and
+compileSnesData.js) the sprite engine's variables (`sprites.asm_oam_next`...) were placed at
+`$7E:8375-8480` and the real "Space Battle" project drew **no sprite at all** (the build linked
+without a word); at 14336 bytes (last one at `$7E:7C7E`) it was fine. The cause was not found
+(nothing in the code treats `$8000` as special), the limit was measured. It is 8192 bytes now (last
+sprite variable at `$7E:647E`, about 7 KB below the line): 128x64 tiles, and the 4508 tiles of
+"Path to Sample Town". After any growth of the RAM, read `game.sym` and run a project with
+sprites, not only a build.
 
 ## VRAM (64 KB / 32 K words)
 
