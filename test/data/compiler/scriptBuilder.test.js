@@ -3,6 +3,7 @@ import {
   commandIndex as cmd,
   ACTOR_SET_ACTIVE,
   ACTOR_MOVE_TO,
+  LAUNCH_PROJECTILE,
   ACTOR_SET_DIRECTION,
   ACTOR_SET_FRAME,
   ACTOR_PUSH,
@@ -1089,6 +1090,76 @@ test("Should clamp the distance to what fits the engine", () => {
   });
   sb.ifActorDistanceFromActor("<", "npc1", { type: "number", value: 999 }, [], []);
   expect(output.slice(3, 6)).toEqual([0, 0, 255]);
+});
+
+describe("Launch Projectile (GB Studio 3.2.1's fields)", () => {
+  const launch = (input, options = {}) => {
+    const output = [];
+    const sb = new ScriptBuilder(output, {
+      spriteSlots: ["", "bullet"],
+      stateOrder: ["", "fast"],
+      scene: { actors: [{ id: "npc1" }] },
+      entity: { id: "npc1" },
+      variables: ["0", "7"],
+      ...options,
+    });
+    sb.launchProjectile({
+      spriteSheetId: "bullet",
+      actorId: "$self$",
+      collisionGroup: "1",
+      collisionMask: ["player"],
+      ...input,
+    });
+    return output;
+  };
+
+  test("a fixed direction becomes an angle, with GB's defaults", () => {
+    expect(launch({ directionType: "direction", direction: "left", speed: 2 })).toEqual([
+      cmd(LAUNCH_PROJECTILE),
+      1, // sheet slot
+      0, // state
+      0, 0, 192, // angle type, left
+      0, 0, // offsets
+      0, // initial offset
+      32, // 2 px per frame in 1/16 px
+      15, // animation tick mask
+      60, // 1 second
+      1, // loop animation, destroyed by a hit
+      (1 << 4) + 2, // collide with the player, group "1"
+    ]);
+  });
+
+  test("state, offsets, angle, life time and the flags", () => {
+    const out = launch({
+      directionType: "angle",
+      angle: 300,
+      spriteStateId: "fast",
+      x: -3,
+      y: 5,
+      initialOffset: 12,
+      speed: 3,
+      animSpeed: 1,
+      lifeTime: 2.5,
+      loopAnim: false,
+      destroyOnHit: false,
+    });
+    expect(out.slice(1, 3)).toEqual([1, 1]);
+    expect(out.slice(3, 6)).toEqual([0, 0, 44]); // 300 % 256
+    expect(out.slice(6, 9)).toEqual([253, 5, 12]);
+    expect(out[9]).toBe(64);
+    expect(out.slice(10, 13)).toEqual([1, 150, 2]);
+  });
+
+  test("an angle in a variable, a direction variable, an actor's direction", () => {
+    expect(launch({ directionType: "anglevar", angleVariable: "7" }).slice(3, 6)).toEqual([1, 0, 1]);
+    expect(launch({ directionType: "dirvar", directionVariable: "7" }).slice(3, 6)).toEqual([3, 0, 1]);
+    expect(
+      launch({ directionType: "actor", actorId: "npc1", otherActorId: "npc1" }).slice(3, 6)
+    ).toEqual([2, 0, 255]); // the source itself
+    expect(
+      launch({ directionType: "actor", actorId: "player", otherActorId: "npc1" }).slice(3, 6)
+    ).toEqual([2, 0, 1]); // npc1 is actor 1 (the player is 0)
+  });
 });
 
 test("Should cancel the move of the active actor", () => {

@@ -345,7 +345,7 @@ const compileSnesData = async (
   // Every sheet a scene can show gets a slot there; the player is slot 0.
   // MAX_SCENE_SPRITES must match sprites.h.
   const MAX_SCENE_SPRITES = 32;
-  const MAX_PROJECTILES = 4; // gbs_types.h, for the sprite budget warning
+  const MAX_PROJECTILES = 5; // gbs_types.h, for the sprite budget warning
   const spriteSheets = projectData.spriteSheets || [];
   const spriteById = (id) => spriteSheets.find((s) => s.id === id);
   const isSprite = (id) => id && !!spriteById(id);

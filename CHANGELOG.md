@@ -36,8 +36,13 @@ changes below are relative to 1.1.9.
   Adventure, Shoot Em Up and Point and Click.
 - **Sprites**, as in GB Studio 3.2.1: states, animations, and frames made of 8x8 and 16x16
   tiles, edited on a new Sprites page. Up to 32 sprite sheets per scene.
-- **Projectiles**: Launch Projectile, Weapon Attack, Player Bounce, collision groups and hit
-  scripts for actors and the player.
+- **Projectiles**: Launch Projectile (with GB Studio 3.2.1's fields: animation state, offsets,
+  angle, life time, speed, loop animation, destroy on hit), Weapon Attack, Player Bounce,
+  collision groups and hit scripts for actors and the player.
+- Actors far from the screen are put to sleep, as in GB Studio (no movement, no On Update script, no
+  shots) and wake up when the camera comes back; projectiles vanish when they leave the screen, and
+  five can fly at once. Fixes Shoot 'em up scenes where the enemies' shots filled every slot and the
+  hero could not fire.
 - **Scripting**: math expressions (If Expression, Loop While, Evaluate Expression), Loop For,
   If Current Scene Is, On Update scripts, Activate and Deactivate Actor, 4 timers, setting
   actor sprite sheets and states, reading and writing engine fields, global variables in

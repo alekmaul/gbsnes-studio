@@ -242,18 +242,22 @@ compiler side (event fields, `scriptBuilder.js`'s `launchProjectile()`/`weaponAt
 `playerBounce()`, opcode reservations) had existed since the original port; only the engine side
 was ever missing.
 
-**Direction-based, not angle-based** - unlike GB Studio 3.x's real Launch Projectile (4 aiming
-modes: fixed direction, aim-at-actor, literal 0-255 angle, angle-from-variable; genuine
-diagonal trig movement), this engine's own Launch Projectile only ever compiled a plain 4-way
-`direction` union (fixed/variable/property) - matching how every other actor on this engine
-already moves (axis-locked, `dir_x`/`dir_y` only, no angle/trig anywhere else in the codebase).
-Kept as-is rather than reopening the wire format to add angle support nothing else needs.
+**Same fields as GB Studio 3.2.1 (2026-12-08).** Launch Projectile has the 3.2.1 event's fields:
+sprite sheet + animation state, source actor + offset X/Y, a direction (fixed, direction of an
+actor, angle 0-255, angle variable - plus "direction variable", what the event took before this
+change), initial offset, speed, animation speed, life time (0-4 s), loop animation, destroy on
+hit, collision group and mask. The wire format has **13 argument bytes** (`scriptBuilder.js`
+`launchProjectile`, `ProjectileLaunch()` in scene.c); a shot flies along its angle with the
+engine's sine table, sub-pixel (`mx/my` = sine x speed in 1/16 px, 2048 of it is a pixel). Projects
+saved before are migrated (release 8): the old direction becomes a direction type and the life
+time is 3 s as it was. `mapSceneEvents` now also walks the actors' On Update scripts (it forgot
+them, so no migration had reached those events).
 
 **No dedicated projectile VRAM** - a projectile uses a sheet of the scene's sprite pool; the
 compiler adds every sheet named by `Launch Projectile` / `Weapon: Attack` to it. A projectile
 shows its sheet's default state, animated in the direction it flies.
 
-**Real collision** (not just flight): a small fixed pool (`MAX_PROJECTILES = 4` per scene,
+**Real collision** (not just flight): a small fixed pool (`MAX_PROJECTILES = 5` per scene, as GB,
 `appData/src/snes/src/scene.c`) each carries the launching event's `collisionGroup`/
 `collisionMask` (packed into one byte, matching `collisionGroupDec()`/`collisionMaskDec()`'s
 existing bit values). `Actor.collisionGroup` (already in the schema, carried over from GB,
@@ -278,12 +282,14 @@ debouncing). That other path (enemy-*actor*-touches-player, as opposed to enemy-
 touches-player) **is now also shipped** - see "Walk-into-a-hostile-actor damage" below, which
 does port a real `player_iframes` cooldown.
 
-**No `lifeTime`/`destroyOnHit` fields** - this engine's Launch Projectile wire format (5 bytes,
-fixed since the original port) has no room for either (unlike B's own event). A launched
-projectile always destroys on hit and relies entirely on leaving the scene's bounds to despawn
-otherwise (no countdown). Weapon Attack's momentary hitbox uses a fixed internal 15-frame
-lifetime instead (not author-configurable) - long enough for the collision test to actually run
-against it, short enough to read as instantaneous.
+**Life time and destroy on hit** are fields of the event now. A shot also goes when it leaves
+the screen (as GB), so an unseen shot never holds one of the 5 slots. "Destroy on hit" off makes
+it "strong": it goes through what it hits and fires the hit script at each frame of the overlap.
+Weapon Attack's momentary hitbox still uses a fixed internal 15-frame lifetime.
+
+**Actors off screen sleep (2026-12-08)** - as GB, an actor more than 64 px from the screen is
+deactivated (`asleep`, scene.c `SceneSleepActors`: no movement, no collision, its On Update
+script stopped) and woken within 48 px (its On Update script restarts). Not while a script runs.
 
 **Player: Bounce** matches B exactly: a fixed upward velocity impulse (`PlatformSetVelY()`,
 scene.c) using the identical fixed-point scale this engine's whole Platform physics was already

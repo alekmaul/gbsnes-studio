@@ -444,19 +444,73 @@ class ScriptBuilder {
     output.push(((collisionMaskDec(collisionMask)) << 4) + collisionGroupDec(collisionGroup));
   }
 
-  launchProjectile = (spriteSheetId, x, y, dirVariable, speed, collisionGroup, collisionMask) => {
+  // LAUNCH_PROJECTILE, as GB Studio 3.2.1's event (13 argument bytes):
+  // sheet slot, animation state, direction type + 2 bytes (see below),
+  // offset x, offset y, initial offset, speed (1/16 px per frame), animation
+  // tick mask, life time (frames), flags (1 loop animation, 2 strong = not
+  // destroyed by a hit), (mask << 4) + group.
+  //   direction type 0: a fixed angle (0 up, 64 right, 128 down, 192 left)
+  //   1: an angle held by a variable   2: the direction of an actor (255 =
+  //   the source)   3: a GB direction code (1 down, 2 left, 4 right, 8 up)
+  //   held by a variable - what Launch Projectile did before 2.0.0.
+  launchProjectile = (input) => {
     const output = this.output;
-    const { variables } = this.options;
-    const spriteSceneIndex = this._projectileSpriteSlot(spriteSheetId);
-    const dirVariableIndex = this.getVariableIndex(dirVariable, variables);
+    const { variables, scene, entity, stateOrder = [""] } = this.options;
+    const slot = this._projectileSpriteSlot(input.spriteSheetId);
+    const state = Math.max(0, stateOrder.indexOf(input.spriteStateId || ""));
+
+    let dirType = 0;
+    let dirArg = 0;
+    const angles = { up: 0, right: 64, down: 128, left: 192 };
+    const directionType = input.directionType || "direction";
+    if (directionType === "angle") {
+      dirArg = Math.round(Number(input.angle) || 0) & 255;
+    } else if (directionType === "anglevar") {
+      dirType = 1;
+      dirArg = this.getVariableIndex(input.angleVariable, variables);
+    } else if (directionType === "dirvar") {
+      dirType = 3;
+      dirArg = this.getVariableIndex(input.directionVariable, variables);
+    } else if (directionType === "actor") {
+      dirType = 2;
+      if (!input.otherActorId || input.otherActorId === input.actorId) {
+        dirArg = 255;
+      } else if (input.otherActorId === "$self$") {
+        dirArg = getActorIndex(entity.id, scene);
+      } else {
+        dirArg = getActorIndex(input.otherActorId, scene);
+      }
+    } else {
+      dirArg = angles[input.direction] !== undefined ? angles[input.direction] : 64;
+    }
+
+    const clamp = (value, min, max) =>
+      Math.max(min, Math.min(max, Math.round(Number(value) || 0)));
+    const speedIndex = Number(input.speed);
+    const speed16 =
+      speedIndex === 0 ? 8 : clamp(moveSpeedDec(speedIndex) * 16, 0, 128);
+    const lifeTime = input.lifeTime === undefined ? 1 : Number(input.lifeTime);
+    const flags =
+      (input.loopAnim === false ? 0 : 1) + (input.destroyOnHit === false ? 2 : 0);
 
     output.push(cmd(LAUNCH_PROJECTILE));
-    output.push(spriteSceneIndex);
-    output.push(hi(dirVariableIndex));
-    output.push(lo(dirVariableIndex));
-    output.push(moveSpeedDec(speed));
-    output.push(((collisionMaskDec(collisionMask)) << 4) + collisionGroupDec(collisionGroup));
-  }
+    output.push(slot);
+    output.push(state);
+    output.push(dirType);
+    output.push(hi(dirArg));
+    output.push(lo(dirArg));
+    output.push(clamp(input.x, -128, 127) & 255);
+    output.push(clamp(input.y, -128, 127) & 255);
+    output.push(clamp(input.initialOffset, 0, 255));
+    output.push(speed16);
+    output.push(animSpeedDec(input.animSpeed === undefined ? 15 : input.animSpeed));
+    output.push(clamp(lifeTime * 60, 1, 255));
+    output.push(flags);
+    output.push(
+      (collisionMaskDec(input.collisionMask) << 4) +
+        collisionGroupDec(input.collisionGroup)
+    );
+  };
 
   // Text
 

@@ -918,45 +918,14 @@ void Script_ActorMoveRel_b(void)
                script_cmd_args[4]);
 }
 
-// LAUNCH_PROJECTILE (v4). args: sprite_slot, dirVarHi, dirVarLo, speed,
-// (mask<<4)|group. Spawns from the currently active actor (script_actor,
-// set by ACTOR_SET_ACTIVE right before this at every compiled call site) at
-// its own position, moving in whatever direction script_variables[dirVar]
-// holds - a plain GB direction code (1/2/4/8), the same encoding
-// actors[].dir_x/y already use (dir_to_vec decodes it identically). No
-// lifeTime field exists on this opcode's own wire format (see the
-// PROJECTILE struct's own comment in scene.c) - a fixed internal
-// LAUNCH_PROJECTILE_TTL is used instead (same pattern WEAPON_ATTACK_TTL
-// below already established), not a per-call author-chosen value.
-// v4 fix (user-found, real project: "player can't shoot"): MAX_PROJECTILES
-// is a small, fixed pool (4) shared by every projectile source. Once On
-// Update scripts loop forever (see update_script.c's own history), a Shoot
-// Em Up scene with several enemies continuously firing - and nothing to
-// ever despawn their shots short of leaving the whole scene, 255 tiles in
-// the real reported case - permanently fills the pool with enemy bullets,
-// so the player's own LAUNCH_PROJECTILE silently finds no free slot,
-// forever. A flat frame-count lifetime (not distance-based, matching
-// WEAPON_ATTACK_TTL's own simplicity) bounds how long any one projectile -
-// player's or an enemy's - can occupy a pool slot, so the pool always
-// drains on its own regardless of how many sources keep firing. 180 frames
-// (3s) is long enough to read as a real travelling shot (180px of travel
-// even at the slowest speed, moveSpeedDec's "1") and comfortably cross a
-// 256px screen, short enough that a handful of concurrent shooters can't
-// starve the shared pool for long.
-#define LAUNCH_PROJECTILE_TTL 180
+// LAUNCH_PROJECTILE: 13 argument bytes, see scriptBuilder.js launchProjectile
+// and ProjectileLaunch (scene.c). The shooter is script_actor.
 void Script_LaunchProjectile_b(void)
 {
-    s8 dx, dy;
-    u16 dir_var = ARG16(1, 2);
-    dir_to_vec((u8)VAR(dir_var), &dx, &dy);
-    ProjectileSpawn(actors[script_actor].x, actors[script_actor].y, dx, dy,
-                     script_cmd_args[3], script_cmd_args[0],
-                     script_cmd_args[4] & 0x0F, script_cmd_args[4] >> 4,
-                     LAUNCH_PROJECTILE_TTL);
+    ProjectileLaunch();
     ADVANCE();
     script_continue = 1;
 }
-
 // WEAPON_ATTACK (v4 - deprecated on B, but still a real, non-Noop opcode
 // here since it was already fully wired on the compiler side). args:
 // sprite_slot, offset (px), (mask<<4)|group. A momentary, non-moving hitbox
@@ -966,13 +935,9 @@ void Script_LaunchProjectile_b(void)
 // arbitrary (a quarter-second at 60fps) - long enough that
 // ProjectilesUpdate's collision test actually runs against it more than
 // once, short enough to read as instantaneous.
-#define WEAPON_ATTACK_TTL 15
 void Script_WeaponAttack_b(void)
 {
-    s16 x = actors[script_actor].x + (s16)actors[script_actor].dir_x * script_cmd_args[1];
-    s16 y = actors[script_actor].y + (s16)actors[script_actor].dir_y * script_cmd_args[1];
-    ProjectileSpawn(x, y, 0, 0, 0, script_cmd_args[0],
-                     script_cmd_args[2] & 0x0F, script_cmd_args[2] >> 4, WEAPON_ATTACK_TTL);
+    ProjectileWeapon();
     ADVANCE();
     script_continue = 1;
 }
@@ -1330,6 +1295,7 @@ void Script_ActorActivateFlag_b(void)
 {
     actors[script_actor].enabled = 1;
     actors[script_actor].active = 1;
+    actors[script_actor].asleep = 0;
     ActorStartUpdate(script_actor);
     ADVANCE();
     script_continue = 1;
@@ -1341,6 +1307,7 @@ void Script_ActorDeactivateFlag_b(void)
     if (script_actor != 0)
     {
         actors[script_actor].active = 0;
+        actors[script_actor].asleep = 0;
         ActorStopUpdate(script_actor);
     }
     ADVANCE();
@@ -1446,7 +1413,7 @@ void Script_ActorDeactivateFlag_b(void)
     X(Script_TextWithAvatar_b, 4) /* 0x5B TEXT_WITH_AVATAR */ \
     X(Script_Menu_b, 7) /* 0x5C MENU */ \
     X(Script_ActorSetCollisions_b, 1) /* 0x5D ACTOR_SET_COLLISIONS */ \
-    X(Script_LaunchProjectile_b, 5) /* 0x5E LAUNCH_PROJECTILE - v4, Projectiles subsystem */ \
+    X(Script_LaunchProjectile_b, 13) /* 0x5E LAUNCH_PROJECTILE - v4, Projectiles subsystem */ \
     X(Script_Noop_b, 4) /* 0x5F SET_PROPERTY - union-type generic property setter */ \
     X(Script_ActorSetSprite_b, 2) /* 0x60 ACTOR_SET_SPRITE - v4, same pre-loaded-slot lookup as PLAYER_SET_SPRITE, not On Update */ \
     X(Script_IfActorRelativeToActor_b, 4) /* 0x61 IF_ACTOR_RELATIVE_TO_ACTOR - v4, plain position compare, not On Update */ \

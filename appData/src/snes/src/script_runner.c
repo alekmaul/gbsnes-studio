@@ -12,7 +12,7 @@
 
 const unsigned char *script_ptr = 0;
 const unsigned char *script_start_ptr = 0;
-u8 script_cmd_args[7] = {0};
+u8 script_cmd_args[16] = {0};
 u8 script_cmd_args_len = 0;
 u16 script_ptr_x = 0;
 u16 script_ptr_y = 0;
@@ -102,6 +102,11 @@ void ScriptRunnerUpdate(void)
 
         script_cmd_args_len = script_cmd_arg_lens[idx];
         for (i = 0; i < 7; i++)
+        {
+            script_cmd_args[i] = script_ptr[1 + i];
+        }
+        /* Launch Projectile has 13 argument bytes */
+        for (i = 7; i < script_cmd_args_len; i++)
         {
             script_cmd_args[i] = script_ptr[1 + i];
         }

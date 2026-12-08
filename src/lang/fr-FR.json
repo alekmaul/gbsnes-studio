@@ -360,5 +360,13 @@
   "FIELD_DISTANCE": "Distance",
   "EVENT_ACTOR_MOVE_CANCEL": "Acteur : annuler le déplacement",
   "EVENT_IDLE": "Attendre une image",
-  "FIELD_IDLE_LABEL": "Attendre l'image suivante"
+  "FIELD_IDLE_LABEL": "Attendre l'image suivante",
+  "FIELD_ANGLE": "Angle",
+  "FIELD_ANGLE_VARIABLE": "Variable d'angle",
+  "FIELD_DIRECTION_VARIABLE": "Variable de direction",
+  "FIELD_ACTOR_DIRECTION": "Direction d'un acteur",
+  "FIELD_DIRECTION_OFFSET": "Décalage initial",
+  "FIELD_LIFE_TIME": "Durée de vie (secondes)",
+  "FIELD_LOOP_ANIMATION": "Animation en boucle",
+  "FIELD_DESTROY_ON_HIT": "Détruire au contact"
 }

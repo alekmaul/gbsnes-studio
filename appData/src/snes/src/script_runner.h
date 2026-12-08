@@ -19,7 +19,7 @@
 
 extern const unsigned char *script_ptr;
 extern const unsigned char *script_start_ptr;
-extern u8 script_cmd_args[7];
+extern u8 script_cmd_args[16];
 extern u8 script_cmd_args_len;
 extern u16 script_ptr_x, script_ptr_y;
 extern u8 script_action_complete;

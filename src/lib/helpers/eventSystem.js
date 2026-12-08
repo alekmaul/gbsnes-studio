@@ -43,6 +43,7 @@ const mapSceneEvents = (scene, callback) => {
         ...actor,
         script: mapEvents(actor.script, callback),
         startScript: mapEvents(actor.startScript, callback),
+        updateScript: mapEvents(actor.updateScript, callback),
         hit1Script: mapEvents(actor.hit1Script, callback),
         hit2Script: mapEvents(actor.hit2Script, callback),
         hit3Script: mapEvents(actor.hit3Script, callback)

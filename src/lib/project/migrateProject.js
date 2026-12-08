@@ -65,6 +65,10 @@ const migrateProject = project => {
       data = migrateFrom200r6To200r7Symbols(data);
       release = "7";
     }
+    if (release === "7") {
+      data = migrateFrom200r7To200r8Events(data);
+      release = "8";
+    }
   }
 
   if (process.env.NODE_ENV !== "production") {
@@ -921,6 +925,65 @@ const migrateFrom200r6To200r7Symbols = data => {
         symbol: toValidSymbol(`var_${variable.name || variableIndex + 1}`),
       };
     }),
+  };
+};
+
+/*
+ * Version 2.0.0 r8: Launch Projectile takes GB Studio 3.2.1's fields (a
+ * direction type, a life time, an animation speed, "loop animation" and
+ * "destroy on hit"...) instead of one direction union. A shot keeps the
+ * 3 seconds it used to live.
+ */
+export const migrateFrom200r7To200r8Event = (event) => {
+  if (
+    !event.args ||
+    event.command !== "EVENT_LAUNCH_PROJECTILE" ||
+    event.args.directionType !== undefined
+  ) {
+    return event;
+  }
+  const migrateMeta = generateMigrateMeta(event);
+  const args = { ...event.args };
+  const direction = args.direction;
+  delete args.direction;
+  if (direction && typeof direction === "object") {
+    if (direction.type === "variable") {
+      args.directionType = "dirvar";
+      args.directionVariable = direction.value;
+    } else if (direction.type === "property") {
+      // "actor:direction"
+      args.directionType = "actor";
+      args.otherActorId = String(direction.value || "$self$").split(":")[0];
+    } else {
+      args.directionType = "direction";
+      args.direction = direction.value || "right";
+    }
+  } else {
+    args.directionType = "direction";
+    args.direction = direction || "right";
+  }
+  return migrateMeta({
+    ...event,
+    args: {
+      ...args,
+      lifeTime: 3,
+      animSpeed: 15,
+      loopAnim: true,
+      destroyOnHit: true,
+    },
+  });
+};
+
+const migrateFrom200r7To200r8Events = data => {
+  return {
+    ...data,
+    scenes: mapScenesEvents(data.scenes, migrateFrom200r7To200r8Event),
+    customEvents: (data.customEvents || []).map((customEvent) => {
+      return {
+        ...customEvent,
+        script: mapEvents(customEvent.script, migrateFrom200r7To200r8Event)
+      }
+    })
   };
 };
 

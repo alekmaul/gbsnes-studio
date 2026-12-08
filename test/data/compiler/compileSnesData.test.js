@@ -283,7 +283,7 @@ describe("compileSnesData - sprites", () => {
 
     const many = await compile(project([sheet("p", 8)], actors(19, "p")));
     expect(many.warnings.find((w) => /hardware sprites/.test(w))).toMatch(
-      /'Town' can need 166 hardware sprites/
+      /'Town' can need 167 hardware sprites/
     );
   });
 

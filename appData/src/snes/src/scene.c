@@ -155,34 +155,31 @@ void ScenePlayerSetSheet(u8 slot)
 u8 scene_music_preload;
 u8 scene_music_preload_loop;
 
-/* Projectiles (v4, LAUNCH_PROJECTILE / WEAPON_ATTACK). A small fixed pool -
- * no free-list, just a linear scan for a free slot each spawn. sprite_slot is
+/* Projectiles (v4, LAUNCH_PROJECTILE / WEAPON_ATTACK), as GB Studio 3.2.1's:
+ * a small fixed pool (MAX_PROJECTILES, a linear scan for a free slot), each
+ * shot flying along an angle (0 up, 64 right, 128 down, 192 left) at a speed
+ * in 1/16 px per frame, with a life time, an animation speed and the flags
+ * "loop the animation" and "strong" (not destroyed by a hit). sprite_slot is
  * this scene's slot of the projectile's sheet: it plays the animation of that
- * sheet facing the way it flies. Direction-only movement (no angle/trig,
- * matching this engine's other movement) and always destroyed on hit. */
+ * sheet facing the way it flies. */
 typedef struct
 {
     u8 active;
     s16 x, y;
-    s8 dir_x, dir_y;
-    u8 speed;
+    s16 mx, my;          /* sine * speed per frame; 2048 of it is 1 px */
+    s16 fx, fy;          /* what is left of it, under a pixel */
     u8 sprite_slot;
     u8 frame, frame_start, frame_end; /* positions in the slot's frame table */
     u8 collision_group;  /* what this projectile IS - selects which of the
                              hit actor's scripts fires (see below) */
     u8 collision_mask;   /* which actor collision_group(s) it can hit */
-    u8 ttl;              /* frames until auto-destroy, 0 = no ttl (relies on
-                             leaving the scene instead). WEAPON_ATTACK's
-                             momentary hitbox always sets this (its own
-                             WEAPON_ATTACK_TTL); LAUNCH_PROJECTILE now does
-                             too (LAUNCH_PROJECTILE_TTL, script_cmds.c) -
-                             without it, a scene with several actors
-                             continuously firing (On Update scripts loop
-                             forever) can permanently fill the small shared
-                             MAX_PROJECTILES pool, starving every other
-                             source (a real user-found bug: the player's own
-                             shots silently found no free slot) */
+    u8 ttl;              /* frames until it is gone (the Life Time of the
+                             event; a Weapon Attack's own WEAPON_ATTACK_TTL) */
+    u8 anim_tick;        /* the frame changes when (time & anim_tick) == 0 */
+    u8 flags;            /* PROJ_LOOP_ANIM, PROJ_STRONG */
 } PROJECTILE;
+#define PROJ_LOOP_ANIM 1
+#define PROJ_STRONG 2
 static PROJECTILE projectiles[MAX_PROJECTILES];
 /* On Player Hit script indices (collision group 1/2/3), read from the scene
  * blob by SceneInit right after the parallax table - see that code and
@@ -1027,6 +1024,7 @@ void SceneInit(void)
         actors[i].moving = 0;
         actors[i].enabled = 1;
         actors[i].active = 1;
+        actors[i].asleep = 0;
         actors[i].move_speed = 1;
         actors[i].collisions_enabled = 1;
         actors[i].anim_speed = p[8];
@@ -1056,6 +1054,7 @@ void SceneInit(void)
     {
         actors[i].enabled = 0;
         actors[i].active = 0;
+        actors[i].asleep = 0;
         actors[i].update_ctx = UPDATE_CTX_NONE;
     }
 
@@ -3332,49 +3331,135 @@ static void SceneRenderActors(void)
     }
 }
 
-void ProjectileSpawn(s16 x, s16 y, s8 dir_x, s8 dir_y, u8 speed, u8 sprite_slot,
-                      u8 collision_group, u8 collision_mask, u8 ttl)
+/* The animation (0 down, 1 right, 2 up, 3 left) facing an angle, as GB's
+ * projectile_launch(). */
+static u8 angle_anim(u8 angle)
+{
+    if (angle > 224) return 2;
+    if (angle >= 160) return 3;
+    if (angle > 96) return 0;
+    if (angle >= 32) return 1;
+    return 2;
+}
+
+/* The angle of a facing */
+static u8 dir_angle(s16 dx, s16 dy)
+{
+    if (dy < 0) return 0;
+    if (dy > 0) return 128;
+    if (dx < 0) return 192;
+    return 64;
+}
+
+static u8 projectile_alloc(void)
 {
     u8 i;
     for (i = 0; i < MAX_PROJECTILES; i++)
     {
-        if (projectiles[i].active) continue;
-        projectiles[i].active = 1;
-        projectiles[i].x = x;
-        projectiles[i].y = y;
-        projectiles[i].dir_x = dir_x;
-        projectiles[i].dir_y = dir_y;
-        projectiles[i].speed = speed;
-        projectiles[i].sprite_slot = sprite_slot;
-        {
-            /* the sheet's animation facing the way it flies - or, for a
-             * motionless weapon hitbox, the way its owner faces */
-            s8 fx = dir_x;
-            s8 fy = dir_y;
-            u8 anim = 0;
-            if (fx == 0)
-            {
-                if (fy == 0)
-                {
-                    fx = actors[script_actor].dir_x;
-                    fy = actors[script_actor].dir_y;
-                }
-            }
-            if (fy < 0) anim = 2;
-            else if (fx > 0) anim = 1;
-            else if (fx < 0) anim = 3;
-            SpriteAnimationRange(sprite_slot, 0, anim,
-                                 &projectiles[i].frame_start,
-                                 &projectiles[i].frame_end);
-            projectiles[i].frame = projectiles[i].frame_start;
-        }
-        projectiles[i].collision_group = collision_group;
-        projectiles[i].collision_mask = collision_mask;
-        projectiles[i].ttl = ttl;
-        return;
+        if (!projectiles[i].active) return i;
     }
-    /* Pool exhausted - silently dropped, matching B's own projectile_launch()
-     * behaviour (no warning/queueing mechanism on that side either). */
+    /* Pool exhausted - silently dropped, as GB's projectile_launch() */
+    return 0xFF;
+}
+
+/* LAUNCH_PROJECTILE: script_cmd_args = sheet slot, animation state, direction
+ * type, direction argument (2 bytes), offset x, offset y, initial offset,
+ * speed, animation tick, life time, flags, (mask << 4) + group - see
+ * scriptBuilder.js launchProjectile. The shooter is script_actor. */
+void ProjectileLaunch(void)
+{
+    u8 n, angle, a, anim;
+    u16 darg;
+    s16 sn, cs, x, y;
+    s8 dx, dy;
+    PROJECTILE *p;
+
+    n = projectile_alloc();
+    if (n == 0xFF) return;
+    p = &projectiles[n];
+
+    darg = ((u16)script_cmd_args[3] << 8) | script_cmd_args[4];
+    angle = 64;
+    if (script_cmd_args[2] == 0)
+    {
+        angle = (u8)darg;
+    }
+    else if (script_cmd_args[2] == 1)
+    {
+        if (darg <= NUM_VARIABLES) angle = (u8)script_variables[darg];
+    }
+    else if (script_cmd_args[2] == 2)
+    {
+        a = (u8)darg;
+        if (a == 255) a = script_actor;
+        if (a < MAX_ACTORS) angle = dir_angle(actors[a].dir_x, actors[a].dir_y);
+    }
+    else
+    {
+        if (darg <= NUM_VARIABLES)
+        {
+            dir_to_vec((u8)script_variables[darg], &dx, &dy);
+            angle = dir_angle(dx, dy);
+        }
+    }
+
+    sn = sine_wave[angle];
+    cs = sine_wave[(u8)(angle + 64)];
+    x = actors[script_actor].x + (s16)(s8)script_cmd_args[5];
+    y = actors[script_actor].y - (s16)(s8)script_cmd_args[6];
+    /* the initial offset along the direction */
+    x += (sn * (s16)script_cmd_args[7]) >> 7;
+    y -= (cs * (s16)script_cmd_args[7]) >> 7;
+
+    p->active = 1;
+    p->x = x;
+    p->y = y;
+    p->mx = sn * (s16)script_cmd_args[8];
+    p->my = -(cs * (s16)script_cmd_args[8]);
+    p->fx = 0;
+    p->fy = 0;
+    p->sprite_slot = script_cmd_args[0];
+    anim = angle_anim(angle);
+    SpriteAnimationRange(p->sprite_slot, script_cmd_args[1], anim,
+                         &p->frame_start, &p->frame_end);
+    p->frame = p->frame_start;
+    p->anim_tick = script_cmd_args[9];
+    p->ttl = script_cmd_args[10];
+    p->flags = script_cmd_args[11];
+    p->collision_group = script_cmd_args[12] & 0x0F;
+    p->collision_mask = script_cmd_args[12] >> 4;
+}
+
+/* WEAPON_ATTACK: a motionless hitbox in front of the shooter, which goes
+ * after WEAPON_ATTACK_TTL frames. script_cmd_args = sheet slot, offset,
+ * (mask << 4) + group. */
+#define WEAPON_ATTACK_TTL 15
+void ProjectileWeapon(void)
+{
+    u8 n;
+    PROJECTILE *p;
+    ACTOR *src = &actors[script_actor];
+
+    n = projectile_alloc();
+    if (n == 0xFF) return;
+    p = &projectiles[n];
+
+    p->active = 1;
+    p->x = src->x + (s16)src->dir_x * script_cmd_args[1];
+    p->y = src->y + (s16)src->dir_y * script_cmd_args[1];
+    p->mx = 0;
+    p->my = 0;
+    p->fx = 0;
+    p->fy = 0;
+    p->sprite_slot = script_cmd_args[0];
+    SpriteAnimationRange(p->sprite_slot, 0, angle_anim(dir_angle(src->dir_x, src->dir_y)),
+                         &p->frame_start, &p->frame_end);
+    p->frame = p->frame_start;
+    p->anim_tick = 7;
+    p->ttl = WEAPON_ATTACK_TTL;
+    p->flags = PROJ_LOOP_ANIM;
+    p->collision_group = script_cmd_args[2] & 0x0F;
+    p->collision_mask = script_cmd_args[2] >> 4;
 }
 
 /* Fires the hit actor's own script matching the projectile's collision_group -
@@ -3397,60 +3482,74 @@ static void projectile_fire_hit_script(u8 actor_i, u8 collision_group)
 void ProjectilesUpdate(void)
 {
     u8 i, j;
+    s16 d;
+    PROJECTILE *p;
     for (i = 0; i < MAX_PROJECTILES; i++)
     {
-        if (!projectiles[i].active) continue;
+        p = &projectiles[i];
+        if (!p->active) continue;
 
-        if (projectiles[i].ttl)
+        if (p->ttl)
         {
-            projectiles[i].ttl--;
-            if (!projectiles[i].ttl)
+            p->ttl--;
+            if (!p->ttl)
             {
-                projectiles[i].active = 0;
+                p->active = 0;
                 continue;
             }
         }
 
-        projectiles[i].x += (s16)projectiles[i].dir_x * projectiles[i].speed;
-        projectiles[i].y += (s16)projectiles[i].dir_y * projectiles[i].speed;
+        /* the sub-pixel movement of the angle: what is left under a pixel is
+         * kept for the next frame */
+        p->fx += p->mx;
+        p->fy += p->my;
+        d = p->fx >> 11;
+        p->fx -= d << 11;
+        p->x += d;
+        d = p->fy >> 11;
+        p->fy -= d << 11;
+        p->y += d;
 
-        /* Leaving the scene despawns it - the only lifetime check
-         * LAUNCH_PROJECTILE relies on (its wire format has no lifeTime
-         * field to count down instead, see the PROJECTILE struct comment). */
-        if (projectiles[i].x < 0 || projectiles[i].x >= ((s16)scene_width << 3) ||
-            projectiles[i].y < 0 || projectiles[i].y >= ((s16)scene_height << 3))
+        /* Leaving the screen despawns it, as in GB Studio (a shot nobody can
+         * see must not keep one of the few slots). The scene's own edges
+         * too. */
+        if (p->x < 0 || p->x >= ((s16)scene_width << 3) ||
+            p->y < 0 || p->y >= ((s16)scene_height << 3))
         {
-            projectiles[i].active = 0;
+            p->active = 0;
             continue;
         }
+        {
+            s16 sx = p->x - scroll_x;
+            s16 sy = p->y - scroll_y;
+            if (sx < -16 || sx > 272 || sy < -16 || sy > 240)
+            {
+                p->active = 0;
+                continue;
+            }
+        }
 
-        /* Collision vs. the player (index 0, follow-up - the actor loop just
-         * below only ever tested 1..scene_num_actors). Fires the scene's
+        /* Collision vs. the player (index 0). Fires the scene's
          * playerHit1/2/3Script by the *projectile's own* collision_group -
          * "1"/"2"/"3" (bits 2/4/8) map to player_hit_idx[0/1/2]; "player"
          * (bit 1) fires nothing (no slot for it - matches B: a player-owned
-         * projectile hitting the player isn't a thing to author against). No
-         * player_iframes/invincibility-window concept here, unlike B's own
-         * actor-walks-into-player path - not needed for this path specifically
-         * since a projectile is always a single, one-shot hit (destroyed
-         * immediately below), never a multi-frame overlap that would need
-         * debouncing the way a standing/wandering hostile actor would. */
-        if (actors[0].enabled && (actors[0].collision_group & projectiles[i].collision_mask))
+         * projectile hitting the player isn't a thing to author against). */
+        if (actors[0].enabled && (actors[0].collision_group & p->collision_mask))
         {
             s16 px = actors[0].x, py = actors[0].y;
-            if (projectiles[i].x + 4 >= px - 8 && projectiles[i].x - 4 <= px + 8 &&
-                projectiles[i].y + 4 >= py - 16 && projectiles[i].y - 4 <= py)
+            if (p->x + 4 >= px - 8 && p->x - 4 <= px + 8 &&
+                p->y + 4 >= py - 16 && p->y - 4 <= py)
             {
-                u8 g = projectiles[i].collision_group;
+                u8 g = p->collision_group;
                 if (g == 2 || g == 4 || g == 8)
                 {
                     u8 idx = player_hit_idx[g == 2 ? 0 : g == 4 ? 1 : 2];
                     if (!script_ptr) run_script(event_ptrs[idx], 0);
                 }
-                projectiles[i].active = 0;
+                if (!(p->flags & PROJ_STRONG)) p->active = 0;
             }
         }
-        if (!projectiles[i].active) continue;
+        if (!p->active) continue;
 
         /* Collision vs. actors (1..scene_num_actors). */
         for (j = 1; j <= scene_num_actors && j < MAX_ACTORS; j++)
@@ -3458,35 +3557,41 @@ void ProjectilesUpdate(void)
             s16 ax, ay;
             if (!actors[j].enabled) continue;
             if (!actors[j].active) continue;
-            if (!(actors[j].collision_group & projectiles[i].collision_mask)) continue;
+            if (!(actors[j].collision_group & p->collision_mask)) continue;
             ax = actors[j].x;
             ay = actors[j].y;
             /* Actor box: x-8..x+8, y-16..y (matches SceneRenderActors' own
              * -8/-16 OAM offset). Projectile box: a small 8x8 centred on its
              * own x,y. */
-            if (projectiles[i].x + 4 < ax - 8) continue;
-            if (projectiles[i].x - 4 > ax + 8) continue;
-            if (projectiles[i].y + 4 < ay - 16) continue;
-            if (projectiles[i].y - 4 > ay) continue;
+            if (p->x + 4 < ax - 8) continue;
+            if (p->x - 4 > ax + 8) continue;
+            if (p->y + 4 < ay - 16) continue;
+            if (p->y - 4 > ay) continue;
 
-            projectile_fire_hit_script(j, projectiles[i].collision_group);
-            projectiles[i].active = 0;
-            break;
+            projectile_fire_hit_script(j, p->collision_group);
+            if (!(p->flags & PROJ_STRONG))
+            {
+                p->active = 0;
+                break;
+            }
         }
-        if (!projectiles[i].active) continue;
+        if (!p->active) continue;
 
-        if ((time & 7) == 0)
+        if ((time & p->anim_tick) == 0)
         {
-            if (projectiles[i].frame >= projectiles[i].frame_end)
-                projectiles[i].frame = projectiles[i].frame_start;
+            if (p->frame >= p->frame_end)
+            {
+                if (p->flags & PROJ_LOOP_ANIM) p->frame = p->frame_start;
+            }
             else
-                projectiles[i].frame++;
+            {
+                p->frame++;
+            }
         }
         /* centred on the hitbox: a frame's own origin is 8px below its
          * middle for a 16x16 sprite */
-        SpriteDrawFrame(projectiles[i].sprite_slot, projectiles[i].frame,
-                        projectiles[i].x - scroll_x,
-                        projectiles[i].y - scroll_y + 8);
+        SpriteDrawFrame(p->sprite_slot, p->frame, p->x - scroll_x,
+                        p->y - scroll_y + 8);
     }
 }
 
@@ -3586,8 +3691,56 @@ void SceneArmTriggers(void)
     check_triggers = 1;
 }
 
+/* Is the actor within `m` pixels of the screen (256x224)? One test per `if`:
+ * 816-tcc mis-links a long && chain. */
+static u8 actor_near_screen(ACTOR *a, s16 m)
+{
+    s16 sx = a->x - scroll_x;
+    s16 sy = a->y - scroll_y;
+    if (sx < -m) return 0;
+    if (sx > 256 + m) return 0;
+    if (sy < -m) return 0;
+    if (sy > 224 + m) return 0;
+    return 1;
+}
+
+/* As GB Studio: an actor which is off screen is deactivated (no AI, no
+ * movement, no collision, and its On Update script stops) and woken when the
+ * camera comes back - its On Update script then restarts. Without it, the 15
+ * ships of a long Shoot 'em up scene all ran and fired from the first frame,
+ * the invisible shots filled the few projectile slots and the CPU was spent
+ * on actors nobody sees. Every 4 frames, never while a script runs (a
+ * cutscene may move an actor which is off screen). Hysteresis: asleep beyond
+ * 64 px of the screen, awake again within 48 px. An actor a script
+ * deactivated (asleep 0, active 0) is left alone. */
+static void SceneSleepActors(void)
+{
+    u8 i;
+    if (script_ptr) return;
+    if ((time & 3) != 0) return;
+    for (i = 1; i <= scene_num_actors && i < MAX_ACTORS; i++)
+    {
+        ACTOR *a = &actors[i];
+        if (a->asleep)
+        {
+            if (!actor_near_screen(a, 48)) continue;
+            a->asleep = 0;
+            a->active = 1;
+            ActorStartUpdate(i);
+        }
+        else if (a->active)
+        {
+            if (actor_near_screen(a, 64)) continue;
+            a->asleep = 1;
+            a->active = 0;
+            ActorStopUpdate(i);
+        }
+    }
+}
+
 void SceneUpdate(void)
 {
+    SceneSleepActors();
     SceneUpdateActors();
     SceneAnimateActors();
     SceneUpdateEmote();

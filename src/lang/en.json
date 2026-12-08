@@ -792,5 +792,13 @@
   "FIELD_DISTANCE": "Distance",
   "EVENT_ACTOR_MOVE_CANCEL": "Actor: Move Cancel",
   "EVENT_IDLE": "Idle",
-  "FIELD_IDLE_LABEL": "Wait until next frame"
+  "FIELD_IDLE_LABEL": "Wait until next frame",
+  "FIELD_ANGLE": "Angle",
+  "FIELD_ANGLE_VARIABLE": "Angle Variable",
+  "FIELD_DIRECTION_VARIABLE": "Direction Variable",
+  "FIELD_ACTOR_DIRECTION": "Actor Direction",
+  "FIELD_DIRECTION_OFFSET": "Initial Offset",
+  "FIELD_LIFE_TIME": "Life Time (seconds)",
+  "FIELD_LOOP_ANIMATION": "Loop Animation",
+  "FIELD_DESTROY_ON_HIT": "Destroy On Hit"
 }

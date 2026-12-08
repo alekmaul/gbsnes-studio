@@ -37,7 +37,7 @@ test("should migrate conditional events from 1.0.0 to 2.0.0", () => {
   const newProject = JSON.parse(JSON.stringify(migrateProject(oldProject)));
   expect(newProject).toEqual({
     _version: "2.0.0",
-    _release: "7",
+    _release: "8",
     settings: {
       startMoveSpeed: 1,
       startAnimSpeed: 3,
@@ -122,7 +122,7 @@ test("should carry SNES-only settings through the 1.2.0 -> 2.0.0 migration uncha
     customControlsR: "p",
   });
   expect(newProject._version).toBe("2.0.0");
-  expect(newProject._release).toBe("7");
+  expect(newProject._release).toBe("8");
 });
 
 test("should migrate conditional events from 1.2.0 to 2.0.0", () => {
@@ -164,7 +164,7 @@ test("should migrate conditional events from 1.2.0 to 2.0.0", () => {
   const newProject = JSON.parse(JSON.stringify(migrateProject(oldProject)));
   expect(newProject).toEqual({
     _version: "2.0.0",
-    _release: "7",
+    _release: "8",
     settings: {
       startMoveSpeed: 1,
       startAnimSpeed: 3,

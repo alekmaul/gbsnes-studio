@@ -24,7 +24,7 @@
  * scene; this port picks a smaller pool - real OAM headroom isn't the
  * constraint (actors use ~10 of 128 hardware sprites), it's just no reason
  * to go bigger than what a scene realistically needs at once. */
-#define MAX_PROJECTILES 4
+#define MAX_PROJECTILES 5
 /* Script variables, signed 16 bit (GB Studio 3.x's count and range). Must
  * match maxVariables in src/lib/compiler/targets/snes.js */
 #ifndef NUM_VARIABLES
@@ -68,6 +68,10 @@ typedef struct
     u8 anim_hold;    /* frames since last moved - bridges the 1-frame gaps at
                         tile boundaries so a walk cycle doesn't stutter/reset */
     u8 enabled;
+    u8 asleep;  /* put to sleep by the engine because it is far from the
+                   screen (active is 0 then too, as in GB Studio, where an
+                   actor off screen is deactivated and woken when the camera
+                   comes back). A script's own ACTOR_DEACTIVATE clears it. */
     u8 active;  /* ACTOR_ACTIVATE/DEACTIVATE: AI, movement, collision and
                    interaction. A script deactivating an actor also clears
                    `enabled`, as in GB Studio 3.x, so that it disappears; an
