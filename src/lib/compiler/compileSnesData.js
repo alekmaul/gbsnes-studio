@@ -691,6 +691,77 @@ const compileSnesData = async (
 
   const pushScript = (bytes) => pushRaw(bytes);
 
+  // A hit script (Actor.hit1/2/3Script) runs beside the game, in a context of
+  // its own, instead of as the one foreground script - as in GB Studio,
+  // where only an interact script locks the game. An explosion which waits
+  // half a second must not stop the scrolling. A background context only
+  // owns its own Wait: an event which waits for something else (a dialogue,
+  // a fade, a camera shake...) would never be woken up, so a script is only
+  // run that way if every event of it is on this list (default-deny, nested
+  // events and custom events included). The engine reads the flag in the
+  // top bit of the script's index (HIT_BACKGROUND, scene.c).
+  const BACKGROUND_SAFE_EVENTS = [
+    "EVENT_END",
+    "EVENT_IDLE",
+    "EVENT_WAIT",
+    "EVENT_SET_VALUE",
+    "EVENT_INC_VALUE",
+    "EVENT_DEC_VALUE",
+    "EVENT_SET_TRUE",
+    "EVENT_SET_FALSE",
+    "EVENT_IF_VALUE",
+    "EVENT_IF_TRUE",
+    "EVENT_IF_FALSE",
+    "EVENT_IF_ACTOR_DISTANCE_FROM_ACTOR",
+    "EVENT_LAUNCH_PROJECTILE",
+    "EVENT_SOUND_PLAY_EFFECT", // only without "wait", see below
+    "EVENT_ACTOR_COLLISIONS_DISABLE",
+    "EVENT_ACTOR_COLLISIONS_ENABLE",
+    "EVENT_ACTOR_START_UPDATE",
+    "EVENT_ACTOR_STOP_UPDATE",
+    "EVENT_ACTOR_ACTIVATE",
+    "EVENT_ACTOR_DEACTIVATE",
+    "EVENT_ACTOR_HIDE",
+    "EVENT_ACTOR_SHOW",
+    "EVENT_ACTOR_SET_STATE",
+    "EVENT_ACTOR_SET_ANIMATE",
+    "EVENT_ACTOR_SET_DIRECTION",
+    "EVENT_ACTOR_SET_POSITION",
+    "EVENT_ACTOR_SET_FRAME",
+    "EVENT_ACTOR_SET_SPRITE",
+    "EVENT_ACTOR_SET_MOVEMENT_SPEED",
+    "EVENT_ACTOR_SET_ANIMATION_SPEED",
+    "EVENT_ACTOR_MOVE_RELATIVE",
+    "EVENT_ACTOR_MOVE_TO",
+    "EVENT_ACTOR_MOVE_CANCEL",
+  ];
+  const customEventById = (id) =>
+    (projectData.customEvents || []).find((c) => c.id === id);
+  const runsInBackground = (events, seen = []) =>
+    (events || []).every((ev) => {
+      if (ev.command === "EVENT_CALL_CUSTOM_EVENT") {
+        const id = ev.args && ev.args.customEventId;
+        const custom = customEventById(id);
+        if (!custom || seen.indexOf(id) !== -1) return false;
+        return runsInBackground(custom.script, seen.concat(id));
+      }
+      if (BACKGROUND_SAFE_EVENTS.indexOf(ev.command) === -1) return false;
+      if (ev.command === "EVENT_SOUND_PLAY_EFFECT" && ev.args && ev.args.wait) {
+        return false;
+      }
+      return Object.keys(ev.children || {}).every((key) =>
+        runsInBackground(ev.children[key], seen)
+      );
+    });
+  const HIT_BACKGROUND = 0x8000;
+  const hitScriptIdx = (events, bytes) => {
+    const index = pushScript(bytes);
+    if (index >= HIT_BACKGROUND) {
+      throw new Error("Too many scripts in the project");
+    }
+    return index | (runsInBackground(events) ? HIT_BACKGROUND : 0);
+  };
+
   // MUSIC_PLAY preload (v4, "Space Battle" fix): PVSnesLib's spcLoad/spcPlay
   // (inside MusicPlay(), prebuilt binary, no source to read or fix directly)
   // takes dramatically longer to complete the more CPU load is running
@@ -966,13 +1037,13 @@ const compileSnesData = async (
     // empty, same as actor.script) so every actor has a valid event_ptrs[]
     // slot to run - a hit with no authored script just completes instantly.
     const hit1ScriptIdx = (scene.actors || []).map((actor, i) =>
-      pushScript(compile(actor.hit1Script, actor, "actor", i, sceneIndex, scene))
+      hitScriptIdx(actor.hit1Script, compile(actor.hit1Script, actor, "actor", i, sceneIndex, scene))
     );
     const hit2ScriptIdx = (scene.actors || []).map((actor, i) =>
-      pushScript(compile(actor.hit2Script, actor, "actor", i, sceneIndex, scene))
+      hitScriptIdx(actor.hit2Script, compile(actor.hit2Script, actor, "actor", i, sceneIndex, scene))
     );
     const hit3ScriptIdx = (scene.actors || []).map((actor, i) =>
-      pushScript(compile(actor.hit3Script, actor, "actor", i, sceneIndex, scene))
+      hitScriptIdx(actor.hit3Script, compile(actor.hit3Script, actor, "actor", i, sceneIndex, scene))
     );
     // On Update subsystem (v4): Actor.updateScript, the "On Update" tab
     // ActorEditor.tsx already had wired up (schema field pre-existing,

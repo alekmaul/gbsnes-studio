@@ -299,6 +299,28 @@ describe("compileSnesData - sprites", () => {
     expect(actor[7]).toBe(3);
   });
 
+  test("a hit script which only waits for itself runs beside the game (flag 0x8000 in its index)", async () => {
+    const wait = { id: "w", command: "EVENT_WAIT", args: { time: 0.5 } };
+    const text = { id: "t", command: "EVENT_TEXT", args: { text: ["Hi"] } };
+    const shake = { id: "s", command: "EVENT_CAMERA_SHAKE", args: { time: 0.5 } };
+    const { out } = await compile(
+      project(
+        [sheet("p", 1), sheet("npc", 1)],
+        actors(1, "npc", {
+          collisionGroup: "1",
+          hit1Script: [wait],
+          hit2Script: [wait, text],
+          hit3Script: [shake],
+        })
+      )
+    );
+    const actor = out.stats.sceneBlobs[0].slice(20, 39);
+    const idx = (at) => actor[at] | (actor[at + 1] << 8);
+    expect(idx(11) & 0x8000).toBe(0x8000);
+    expect(idx(13) & 0x8000).toBe(0); // a dialogue waits for the box
+    expect(idx(15) & 0x8000).toBe(0); // a camera shake for the shake
+  });
+
   test("Set Animation State refers to the project's state names", async () => {
     const { out } = await compile(
       project([sheet("p", 1, ["", "Jump"])], [], [

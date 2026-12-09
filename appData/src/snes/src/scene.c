@@ -166,8 +166,8 @@ typedef struct
 {
     u8 active;
     s16 x, y;
-    s16 mx, my;          /* sine * speed per frame; 2048 of it is 1 px */
-    s16 fx, fy;          /* what is left of it, under a pixel */
+    s16 mx, my;          /* sine * speed per frame in 1/256 px */
+    u8 fx, fy;           /* what is left of it, under a pixel (1/256) */
     u8 sprite_slot;
     u8 frame, frame_start, frame_end; /* positions in the slot's frame table */
     u8 collision_group;  /* what this projectile IS - selects which of the
@@ -3414,8 +3414,8 @@ void ProjectileLaunch(void)
     p->active = 1;
     p->x = x;
     p->y = y;
-    p->mx = sn * (s16)script_cmd_args[8];
-    p->my = -(cs * (s16)script_cmd_args[8]);
+    p->mx = (sn * (s16)script_cmd_args[8]) >> 3;
+    p->my = (-(cs * (s16)script_cmd_args[8])) >> 3;
     p->fx = 0;
     p->fy = 0;
     p->sprite_slot = script_cmd_args[0];
@@ -3470,20 +3470,39 @@ void ProjectileWeapon(void)
  * a script is already running - this engine only ever runs one script at a
  * time project-wide, same constraint every other script-launch site already
  * lives with (SceneTryInteract, timers, triggers). */
+#define HIT_BACKGROUND 0x8000 /* a hit script index's flag, see compileSnesData.js */
 static void projectile_fire_hit_script(u8 actor_i, u8 collision_group)
 {
+    u16 idx;
+    if (collision_group == 1)
+    {
+        if (script_ptr) return;
+        run_script(actors[actor_i].events_ptr, actor_i);
+        return;
+    }
+    if (collision_group == 2) idx = actors[actor_i].hit1_idx;
+    else if (collision_group == 4) idx = actors[actor_i].hit2_idx;
+    else if (collision_group == 8) idx = actors[actor_i].hit3_idx;
+    else return;
+    if (idx & HIT_BACKGROUND)
+    {
+        /* beside the game: the scrolling goes on during an explosion */
+        ScriptStartBackground(event_ptrs[idx & 0x7FFF], actor_i);
+        return;
+    }
     if (script_ptr) return;
-    if (collision_group == 1) { run_script(actors[actor_i].events_ptr, actor_i); return; }
-    if (collision_group == 2) { run_script(event_ptrs[actors[actor_i].hit1_idx], actor_i); return; }
-    if (collision_group == 4) { run_script(event_ptrs[actors[actor_i].hit2_idx], actor_i); return; }
-    if (collision_group == 8) { run_script(event_ptrs[actors[actor_i].hit3_idx], actor_i); }
+    run_script(event_ptrs[idx], actor_i);
 }
 
 void ProjectilesUpdate(void)
 {
-    u8 i, j;
-    s16 d;
+    u8 i, j, check, jmax;
+    s16 t, x_hi, x_lo, y_hi, y_lo;
     PROJECTILE *p;
+    ACTOR *a;
+    /* the hits are tested every other frame, as GB does: 5 shots against
+     * every actor were 40% of a frame in a busy Shoot 'em up scene */
+    check = (time & 1) == 0;
     for (i = 0; i < MAX_PROJECTILES; i++)
     {
         p = &projectiles[i];
@@ -3499,16 +3518,15 @@ void ProjectilesUpdate(void)
             }
         }
 
-        /* the sub-pixel movement of the angle: what is left under a pixel is
-         * kept for the next frame */
-        p->fx += p->mx;
-        p->fy += p->my;
-        d = p->fx >> 11;
-        p->fx -= d << 11;
-        p->x += d;
-        d = p->fy >> 11;
-        p->fy -= d << 11;
-        p->y += d;
+        /* the sub-pixel movement of the angle, in 1/256 px: the high byte of
+         * the sum is the whole pixels, the low byte is kept for the next
+         * frame (a shift by 8 or 11 is a slow loop in 816-tcc) */
+        t = (s16)p->fx + p->mx;
+        p->x += ((s8 *)&t)[1];
+        p->fx = ((u8 *)&t)[0];
+        t = (s16)p->fy + p->my;
+        p->y += ((s8 *)&t)[1];
+        p->fy = ((u8 *)&t)[0];
 
         /* Leaving the screen despawns it, as in GB Studio (a shot nobody can
          * see must not keep one of the few slots). The scene's own edges
@@ -3534,7 +3552,7 @@ void ProjectilesUpdate(void)
          * "1"/"2"/"3" (bits 2/4/8) map to player_hit_idx[0/1/2]; "player"
          * (bit 1) fires nothing (no slot for it - matches B: a player-owned
          * projectile hitting the player isn't a thing to author against). */
-        if (actors[0].enabled && (actors[0].collision_group & p->collision_mask))
+        if (check && actors[0].enabled && (actors[0].collision_group & p->collision_mask))
         {
             s16 px = actors[0].x, py = actors[0].y;
             if (p->x + 4 >= px - 8 && p->x - 4 <= px + 8 &&
@@ -3543,7 +3561,7 @@ void ProjectilesUpdate(void)
                 u8 g = p->collision_group;
                 if (g == 2 || g == 4 || g == 8)
                 {
-                    u8 idx = player_hit_idx[g == 2 ? 0 : g == 4 ? 1 : 2];
+                    u16 idx = player_hit_idx[g == 2 ? 0 : g == 4 ? 1 : 2];
                     if (!script_ptr) run_script(event_ptrs[idx], 0);
                 }
                 if (!(p->flags & PROJ_STRONG)) p->active = 0;
@@ -3551,22 +3569,32 @@ void ProjectilesUpdate(void)
         }
         if (!p->active) continue;
 
-        /* Collision vs. actors (1..scene_num_actors). */
-        for (j = 1; j <= scene_num_actors && j < MAX_ACTORS; j++)
+        /* Collision vs. actors (1..scene_num_actors). A shot which only
+         * collides with the player (mask 1, the enemies' own) has nothing to
+         * find among them. */
+        jmax = 0;
+        if (check)
         {
-            s16 ax, ay;
-            if (!actors[j].enabled) continue;
-            if (!actors[j].active) continue;
-            if (!(actors[j].collision_group & p->collision_mask)) continue;
-            ax = actors[j].x;
-            ay = actors[j].y;
-            /* Actor box: x-8..x+8, y-16..y (matches SceneRenderActors' own
-             * -8/-16 OAM offset). Projectile box: a small 8x8 centred on its
-             * own x,y. */
-            if (p->x + 4 < ax - 8) continue;
-            if (p->x - 4 > ax + 8) continue;
-            if (p->y + 4 < ay - 16) continue;
-            if (p->y - 4 > ay) continue;
+            if (p->collision_mask & 0x0E) jmax = scene_num_actors;
+        }
+        /* Actor box: x-8..x+8, y-16..y (matches SceneRenderActors' own
+         * -8/-16 OAM offset). Projectile box: a small 8x8 centred on its own
+         * x,y. The limits an actor's position must stay within are worked
+         * out once here, not for each actor. */
+        x_hi = p->x + 12;
+        x_lo = p->x - 12;
+        y_hi = p->y + 20;
+        y_lo = p->y - 4;
+        a = &actors[1];
+        for (j = 1; j <= jmax && j < MAX_ACTORS; j++, a++)
+        {
+            if (a->x > x_hi) continue;
+            if (a->x < x_lo) continue;
+            if (a->y > y_hi) continue;
+            if (a->y < y_lo) continue;
+            if (!a->enabled) continue;
+            if (!a->active) continue;
+            if (!(a->collision_group & p->collision_mask)) continue;
 
             projectile_fire_hit_script(j, p->collision_group);
             if (!(p->flags & PROJ_STRONG))
@@ -3671,7 +3699,7 @@ void PlayerContactUpdate(void)
 
         if (!script_ptr)
         {
-            u8 idx = player_hit_idx[g == 2 ? 0 : g == 4 ? 1 : 2];
+            u16 idx = player_hit_idx[g == 2 ? 0 : g == 4 ? 1 : 2];
             if (event_ptrs[idx].ptr[0] != 0)
             {
                 run_script(event_ptrs[idx], 0);

@@ -28,6 +28,10 @@ typedef struct
 
 static UPDATE_CTX update_ctxs[MAX_UPDATE_CONTEXTS];
 static u8 update_ctx_used[MAX_UPDATE_CONTEXTS] = {0};
+/* 1: a script run once by ScriptStartBackground (a hit script), not the
+ * actor's own On Update one - it is freed when it ends and leaves
+ * actors[].update_ctx alone */
+static u8 update_ctx_oneshot[MAX_UPDATE_CONTEXTS] = {0};
 
 /* actors[] is already declared extern by script_runner.h (included above). */
 
@@ -37,6 +41,7 @@ void UpdateScriptsReset(void)
     for (i = 0; i < MAX_UPDATE_CONTEXTS; i++)
     {
         update_ctx_used[i] = 0;
+        update_ctx_oneshot[i] = 0;
     }
 }
 
@@ -66,6 +71,7 @@ void ActorStartUpdate(u8 actor)
         if (!update_ctx_used[i])
         {
             update_ctx_used[i] = 1;
+            update_ctx_oneshot[i] = 0;
             update_ctxs[i].ptr = script.ptr;
             update_ctxs[i].start_ptr = script.ptr;
             update_ctxs[i].stack_ptr = 0;
@@ -81,6 +87,49 @@ void ActorStartUpdate(u8 actor)
     }
     /* Pool exhausted - documented cap (update_script.h), this actor's
      * update script simply doesn't run this scene. */
+}
+
+u8 ScriptStartBackground(BANK_PTR script, u8 actor)
+{
+    u8 i;
+
+    if (script.ptr[0] == 0)
+    {
+        return 0;
+    }
+    /* the same hit still running for this actor: GB doesn't start it twice */
+    for (i = 0; i < MAX_UPDATE_CONTEXTS; i++)
+    {
+        if (update_ctx_used[i])
+        {
+            if (update_ctx_oneshot[i])
+            {
+                if (update_ctxs[i].actor == actor)
+                {
+                    return 0;
+                }
+            }
+        }
+    }
+    for (i = 0; i < MAX_UPDATE_CONTEXTS; i++)
+    {
+        if (!update_ctx_used[i])
+        {
+            update_ctx_used[i] = 1;
+            update_ctx_oneshot[i] = 1;
+            update_ctxs[i].ptr = script.ptr;
+            update_ctxs[i].start_ptr = script.ptr;
+            update_ctxs[i].stack_ptr = 0;
+            update_ctxs[i].actor = actor;
+            update_ctxs[i].wait_time = 0;
+            update_ctxs[i].action_complete = 1;
+            update_ctxs[i].move_settings = 0;
+            update_ctxs[i].move_dest_x = 0;
+            update_ctxs[i].move_dest_y = 0;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 void ActorStopUpdate(u8 actor)
@@ -186,7 +235,11 @@ void UpdateScriptsProcess(void)
              * doesn't auto-relaunch on its own, Start Update Script
              * re-launches it fresh. */
             update_ctx_used[i] = 0;
-            actors[update_ctxs[i].actor].update_ctx = UPDATE_CTX_NONE;
+            if (!update_ctx_oneshot[i])
+            {
+                actors[update_ctxs[i].actor].update_ctx = UPDATE_CTX_NONE;
+            }
+            update_ctx_oneshot[i] = 0;
             continue;
         }
 

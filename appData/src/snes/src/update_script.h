@@ -65,8 +65,17 @@
  */
 #include "gbs_types.h"
 
-#define MAX_UPDATE_CONTEXTS 16
+#define MAX_UPDATE_CONTEXTS 20
 #define UPDATE_CTX_NONE 0xFF
+
+/* Runs `script` beside the game, in a context of its own, for `actor` (the
+ * actor a hit script is about) - a hit script does not stop the player or the
+ * scrolling, as in GB Studio, where only an interact script locks the game.
+ * Only for scripts the compiler marked as safe (compileSnesData.js
+ * runsInBackground: nothing which waits for the dialogue box, a fade, a
+ * camera shake...). Returns 0 when nothing was started: an empty script, the
+ * same hit already running for this actor, or no free context. */
+u8 ScriptStartBackground(BANK_PTR script, u8 actor);
 
 /* SceneInit: clears the pool (a previous scene's saved pointers are
  * meaningless once the scene's own bytecode is gone). */

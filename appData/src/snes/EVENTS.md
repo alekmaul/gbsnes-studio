@@ -287,6 +287,17 @@ the screen (as GB), so an unseen shot never holds one of the 5 slots. "Destroy o
 it "strong": it goes through what it hits and fires the hit script at each frame of the overlap.
 Weapon Attack's momentary hitbox still uses a fixed internal 15-frame lifetime.
 
+**Hit scripts run in the background (2026-12-09)** - GB only locks the game for an actor's interact
+script; `hit1/2/3Script` run in a thread of their own. Here an actor's hit script is started with
+`ScriptStartBackground()` (update_script.c, a context of the On Update pool, now 20, freed when
+the script ends) when `compileSnesData.js` `runsInBackground()` allows it: every event must be on
+its allowlist (waits, actor setters, moves, variables, `Launch Projectile`, a sound without
+"wait"...; custom events and nested events included). A dialogue, fade, camera shake... would
+wait for a flag only the foreground clears, so such a script still runs as the foreground one
+(and is dropped while another runs). The flag is the top bit (0x8000) of the hit script's index
+in the scene blob. Mesen: a Shoot 'em up scene's longest foreground-busy streak after the intro
+went from 37 frames (explosion `Wait`) to 1.
+
 **Actors off screen sleep (2026-12-08)** - as GB, an actor more than 64 px from the screen is
 deactivated (`asleep`, scene.c `SceneSleepActors`: no movement, no collision, its On Update
 script stopped) and woken within 48 px (its On Update script restarts). Not while a script runs.
