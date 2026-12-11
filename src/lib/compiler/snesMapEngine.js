@@ -62,7 +62,7 @@ const wordsToBytesLE = words => {
  */
 const buildMapEngineBackground = (bgData, options = {}) => {
   const { paletteSlot = 0, priority = false } = options;
-  const { tiles, tilemap, tileW, tileH } = bgData;
+  const { tiles, tilemap, tileW, tileH, tilePalettes } = bgData;
 
   if (tiles.length > METATILE_DEF_INDEX_MASK + 1) {
     throw new Error(
@@ -85,7 +85,9 @@ const buildMapEngineBackground = (bgData, options = {}) => {
   const prioBit = priority ? 1 << 13 : 0;
   const defWords = new Array(METATILE_DEF_WORDS).fill(0);
   for (let i = 0; i < tiles.length; i++) {
-    defWords[i] = (i & METATILE_DEF_INDEX_MASK) | palBits | prioBit;
+    // a background with several palettes: each tile has its own
+    const tilePalBits = tilePalettes ? (tilePalettes[i] & 7) << 10 : palBits;
+    defWords[i] = (i & METATILE_DEF_INDEX_MASK) | tilePalBits | prioBit;
   }
   const metatiles = wordsToBytesLE(defWords);
 

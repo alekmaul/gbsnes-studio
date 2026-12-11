@@ -354,10 +354,23 @@ by target, `undefined` target still falls back to gb).
   `compileData.js` / `scriptBuilder.js` / `compileImages.js` are **not** target-aware yet — that
   lands in M6/M7 when there is a SNES data path to test it against.
 - **`src/lib/compiler/snesgfx.js`** — the SNES counterpart of `ggbgfx.js` (M6 core). PNG →
-  real extracted palette (≤16 colours, 8-bit RGB → 15-bit BGR555), SNES **4bpp planar** tiles
+  real extracted palette (≤16 colours, 8-bit RGB → 15-bit BGR555; **more than 16 colours → up to 6
+  palettes**, see below), SNES **4bpp planar** tiles
   (32 B/tile), tile dedup with H/V-flip matching, 16-bit tilemap (`tile | pal<<10 | prio<<13 |
   xflip<<14 | yflip<<15`). `imageToBGData(file)` for backgrounds (sprite sheets are compiled by
   `compileSnesSprites.js`, see *Sprites*); `decodeBGData()` inverts it.
+  **Several palettes per background (2026-12-10, user-asked).** An image of more than 16 colours is
+  split by `splitPalettes()` into up to 6 palettes of 16 (`maxPalettes` option): colour 0 of every
+  palette is the image's first colour (index 0 is transparent and shows CGRAM 0, so it must be the
+  same everywhere), each tile takes its other colours (15 at most) from one palette, placed greedily
+  (biggest colour sets first, palette that grows least). Tile dedup keys include the palette.
+  `tilePalettes[i]` is the hardware palette number of tile i, also in tilemap bits 10-12, and
+  `snesMapEngine.js` bakes it into each definition word. Logical palette N is hardware palette
+  `BG_PAL_SLOTS[N]` = 0,2,3,4,5,6 (slot 1 = colours 16-19 belong to the dialogue box, `scene.c`
+  `SceneUploadBgPalette` already skipped it). An image of 16 colours or fewer is byte-identical to
+  before. Too many colours for 6 palettes (or a tile with more than 15 besides colour 0) snaps to the
+  nearest colour with a warning. Tests: `test/data/compiler/snesgfxPalettes.test.js`; checked in
+  Mesen with a 3-band, 37-colour start background. Docs: `docs/backgrounds.md`.
   `targets/snes.js` `maxTilesetTiles` is the real tile-index-field ceiling (1024 — see the
   "Fixed VRAM layout" entry below for why it isn't a VRAM-size number).
 - **`src/lib/compiler/compileSnesData.js`** — the SNES data compiler (M7 phase 1). A

@@ -62,7 +62,8 @@ changes below are relative to 1.1.9.
   Studio, a **Default Font** setting, and font changes inside a dialogue text (type `!F`). A **Dialogue** layout menu of more than 5 choices
   uses two columns.
 - **Backgrounds**: up to 1024 unique tiles, up to 2040 pixels wide, parallax scrolling in
-  Platformer scenes, and tiles drawn in front of sprites (priority tool).
+  Platformer scenes, tiles drawn in front of sprites (priority tool), and up to 6 palettes of 16
+  colours in one background.
 - **Camera** deadzone and offset.
 - **Audio**: `.it` music besides `.mod`, and your own `.wav` sound effects.
 - **Save data**: 3 save slots.

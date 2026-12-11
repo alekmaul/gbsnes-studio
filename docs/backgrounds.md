@@ -12,9 +12,14 @@ folder.
 
 ## Colors
 
-SNES backgrounds use a real palette extracted directly from your PNG - up to **16 colors** per background. Export as an indexed PNG with
-16 colors or fewer for a predictable result; if your image has more than 16 distinct colors,
-the extras are snapped to the nearest already-kept color and a warning is shown.
+SNES backgrounds use real palettes extracted directly from your PNG. A background of **16 colors or
+fewer** gets one palette. A background with more colors is split in up to **6 palettes of 16 colors**
+(15 colors plus the first color of the image, which is shared by all the palettes): each 8x8 tile
+takes its colors from one palette, so keep the colors of a tile together (a gradient for the sky, other
+colors for the ground...). The tiles of one 8x8 square can use 15 colors besides the first one.
+
+If the image needs more than 6 palettes, the extra colors are snapped to the nearest color of their
+palette and a warning is shown.
 
 ## Size
 

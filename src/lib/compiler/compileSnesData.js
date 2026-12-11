@@ -102,10 +102,9 @@ const BLANK_SHEET = {
 };
 
 // The BG3 UI graphics (ascii font, nine-slice frame, menu cursor) plus the
-// emote bubbles are project assets, same as on Game Boy (compileData.js reads
-// assets/ui/emotes.png via ensureProjectAsset there too). Backfill any that
-// are missing from the stock sample so an older project still builds, and
-// return the assets/ui dir.
+// emote bubbles are project assets. Backfill any that are missing from the
+// "sneshtml" sample template (appData/templates/sneshtml/assets/ui) so an
+// older project still builds, and return the assets/ui dir.
 const UI_FILES = ["ascii.png", "frame.png", "cursor.png", "emotes.png"];
 const ensureSnesUiAssets = async (projectRoot, warnings) => {
   const uiDir = Path.join(projectRoot, "assets", "ui");
