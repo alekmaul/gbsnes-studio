@@ -106,6 +106,22 @@ class ScriptEventForm extends Component {
         return renderEvents(field.key);
       }
 
+      // A row of fields (GB Studio 3.2.1 `type: "group"`)
+      if (field.type === "group" && field.fields) {
+        return (
+          <div
+            key={genKey(id, "group", index)}
+            className={
+              field.width === "50%"
+                ? "ScriptEventForm__Group ScriptEventForm__Group--Half"
+                : "ScriptEventForm__Group"
+            }
+          >
+            {this.renderFields(field.fields)}
+          </div>
+        );
+      }
+
       if (field.type === "tabs") {
         return (
           <div className="ScriptEditorEvent__Tabs">

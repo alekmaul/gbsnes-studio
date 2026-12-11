@@ -38,3 +38,30 @@
 .ScriptEventForm__Btn:hover {
   background: rgba(128, 128, 128, 0.5);
 }
+
+.ScriptEventForm__Group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  vertical-align: top;
+}
+
+.ScriptEventForm__Group--Half {
+  display: inline-flex;
+  width: 50%;
+}
+
+.ScriptEventForm__Group > .FormField {
+  flex: 1 1 0;
+  min-width: 100px;
+  width: auto;
+}
+
+.ScriptEventForm__Choice {
+  box-sizing: border-box;
+  width: 100%;
+  height: 28px;
+  font-size: 11px;
+}

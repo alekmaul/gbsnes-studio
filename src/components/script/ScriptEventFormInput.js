@@ -244,6 +244,23 @@ class ScriptEventFormInput extends Component {
         />
       );
     }
+    if (type === "selectbutton") {
+      // a small list of choices (GB Studio 3.2.1 shows an icon menu)
+      return (
+        <select
+          id={id}
+          className="ScriptEventForm__Choice"
+          value={value === undefined ? field.defaultValue : value}
+          onChange={e => this.onChange(e.currentTarget.value)}
+        >
+          {(field.options || []).map(([optionValue, label]) => (
+            <option key={optionValue} value={optionValue}>
+              {label}
+            </option>
+          ))}
+        </select>
+      );
+    }
     if (type === "fadeSpeed") {
       return <FadeSpeedSelect id={id} value={value} onChange={this.onChange} />;
     }

@@ -314,7 +314,7 @@ wired X/Y/L/R (fixed keys u/i/o/p) so no emulator-side change. Verified in Mesen
 back 42 / 43 from WRAM). Tests: `scriptBuilder.test.js` (SNES 2-byte mask), `targets.test.js`,
 `snesScriptCmds.test.js`.
 
-**Settings > Controls, SNES pad (M9-cont., user-found: "in SNES mode I don't see the X/Y/L/R
+**(2026-12-11: the pad drawing described next no longer exists - `v2`'s fresh vendor import dropped `SNESControlsPreview`/`GBControlsPreview`, as 3.2.1's own page has none; the page is only the key list with the X/Y/L/R rows, and the user decided not to redraw it.)** **Settings > Controls, SNES pad (M9-cont., user-found: "in SNES mode I don't see the X/Y/L/R
 controls and the pad is the Game Boy one").** `CustomControlsPicker.js` is target-aware: a
 SNES project gets a fourth column of key-binding rows for **X / Y / L / R** and the preview
 widget is a new `SNESControlsPreview` (L/R shoulders + X/Y/A/B diamond + Select/Start) instead

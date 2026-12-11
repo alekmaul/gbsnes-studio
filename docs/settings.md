@@ -23,8 +23,8 @@ ROM: there is no target platform to choose.
 The card also recalls some limits of a scene:
 
 - up to 32 sprite sheets, the player's included - see [Sprites](sprites.html#limits);
-- up to 4 projectiles in flight at once;
-- up to 16 actors running an **On Update** script at once.
+- up to 5 projectiles in flight at once;
+- up to 20 actors running an **On Update** script at once.
 
 <img src="/gbsnes-studio/assets/images/screenshots/snes-options.png" alt="SNES Options" width="600" />
 

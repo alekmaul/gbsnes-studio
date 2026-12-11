@@ -4,6 +4,7 @@ import { connect } from "react-redux";
 import FilesSidebar from "../../components/assets/FilesSidebar";
 import ImageViewer from "../../components/assets/ImageViewer";
 import electronActions from "../../store/features/electron/electronActions";
+import { fontSelectors } from "../../store/features/entities/entitiesState";
 
 class UIPage extends Component {
   constructor(props) {
@@ -94,7 +95,14 @@ function mapStateToProps(state) {
           name: "Emotes",
           filename: `emotes.png`,
           _v: uiVersion
-        }
+        },
+        // the project's own fonts (assets/fonts), shown by the same viewer
+        ...fontSelectors.selectAll(state).map(f => ({
+          id: `font-${f.id}`,
+          name: f.name,
+          filename: `../fonts/${f.filename}`,
+          _v: f._v
+        }))
       ]
     : [];
   return {

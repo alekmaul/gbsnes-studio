@@ -39,7 +39,7 @@ to duplicate an event or a script, in the same script, another one, or even anot
 | Trigger | On Trigger | when the player walks into its area |
 
 Only one script runs at a time, except the **On Update** scripts, which run alongside it (up to
-16 actors per scene).
+20 actors per scene).
 
 ## Custom events
 
