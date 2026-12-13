@@ -25,6 +25,8 @@ whatever the color is.
 
 ### Other fonts
 
+<img src="/gbsnes-studio/assets/images/screenshots/ui-fonts.png" alt="Fonts on the UI Elements page" width="700" />
+
 You can put font files of the same layout in your project's `assets/fonts` folder (create it
 if it doesn't exist); one of them then replaces `ascii.png`. Choose it with **Default Font**
 on the **Settings** page; without a choice, the first font of the folder is used.
@@ -49,6 +51,8 @@ room at the end of the lines.
 
 ## `frame.png` - the box frame
 
+<img src="/gbsnes-studio/assets/images/screenshots/ui-dialogue-box.png" alt="Dialogue box in game" width="400" />
+
 A **24px x 24px** image of 3x3 tiles: the four corners, the four edges and the center, repeated
 to fit the size of each dialogue or menu box.
 
@@ -57,6 +61,8 @@ to fit the size of each dialogue or menu box.
 A single **8px x 8px** tile, shown next to the selected choice of a menu.
 
 ## Emotes
+
+<img src="/gbsnes-studio/assets/images/screenshots/ui-emotes.png" alt="Emotes" width="600" />
 
 The bubbles shown by the **Actor: Emote Bubble** event are **16px x 16px** PNG files in
 `assets/emotes`, one per emote, up to **8**. A project without any uses

@@ -97,10 +97,14 @@ in the preview but you're not sure, trust a real Build ROM + emulator test over 
 
 ## Playing music
 
+<img src="/gbsnes-studio/assets/images/screenshots/music-page.png" alt="Music page" width="700" />
+
 **Music: Play Track** starts a track, **Music: Stop** stops it. With **Loop** ticked (the
 default), the track starts again when it ends; otherwise it plays once.
 
 ## Sound effects
+
+<img src="/gbsnes-studio/assets/images/screenshots/sound-effects.png" alt="Sound effects list" width="300" />
 
 **Sound: Play Effect** plays a sound over the music: a built-in **Beep**, **Tone** or
 **Crash**, or one of your own.

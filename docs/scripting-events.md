@@ -12,6 +12,8 @@ triggers, and edited in the sidebar of the Game World.
 
 ## Adding events
 
+<img src="/gbsnes-studio/assets/images/screenshots/script-editor.png" alt="Script editor" width="300" />
+
 Click the **Add Event** button at the point of the script where you want to add one, then
 search, or browse by category. The [Event Reference](event-reference.html) describes every
 event.

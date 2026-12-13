@@ -7,6 +7,10 @@ nav_order: 1
 
 # Text
 
+<img src="/gbsnes-studio/assets/images/screenshots/event-text.png" alt="Display Dialogue" width="300" />
+
+<img src="/gbsnes-studio/assets/images/screenshots/event-choice.png" alt="Menu and Choice" width="300" />
+
 Dialogue, choices, menus and the overlay.
 
 **Text: Display Dialogue** - shows one or more boxes of text with a typewriter effect. A line

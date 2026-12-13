@@ -32,12 +32,14 @@ A new sheet whose image is **16px high** is set up automatically from its width:
 
 Facing left mirrors the "right" frames.
 
-<img src="/gbsnes-studio/assets/images/screenshots/sprite-actor.png" alt="Actor" width="288" />
+<img src="/gbsnes-studio/assets/images/screenshots/sprite-editor.png" alt="Sprite editor" width="900" />
 
 Any other image starts with an empty state for you to fill. **Auto Detect Animations** redoes
 this setup at any time (it replaces what the sheet had).
 
 ## Animation states
+
+<img src="/gbsnes-studio/assets/images/screenshots/sprite-states.png" alt="Animation states" width="500" />
 
 A sheet has one **default state** and any number of named states ("Jump", "Hurt", ...). Add them
 with **Add Animation State**. The _Actor: Set Animation State_ event shows a state by its name;
@@ -61,6 +63,10 @@ To keep an actor in one pose whatever its direction, give it a **Fixed Direction
 state.
 
 ## Frames and tiles
+
+<img src="/gbsnes-studio/assets/images/screenshots/sprite-bounds.png" alt="Collision rectangle" width="300" />
+
+<img src="/gbsnes-studio/assets/images/screenshots/sprite-frames.gif" alt="Placing tiles in a frame" width="700" />
 
 An animation is a list of frames, shown in the timeline under the canvas: add, clone, delete and
 drag frames to reorder them.
@@ -106,6 +112,8 @@ Every sheet a scene can show - its actors, the player, projectiles and _Set Spri
 events - is loaded when the scene starts.
 
 ## Dialogue portraits
+
+<img src="/gbsnes-studio/assets/images/screenshots/sprite-portrait.png" alt="Dialogue with a portrait" width="300" />
 
 The portrait of _Display Dialogue_ is a **16x16** sheet. Its transparent pixels take the colour
 of the dialogue box, and the portraits of one scene share 15 colours.

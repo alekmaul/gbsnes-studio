@@ -351,6 +351,14 @@ void UIInit(void)
         consoleSetvwTextLineAddr(
             i, UI_FONT_VRAM +
                    (UI_TEXT_TILE0 + i * UI_LINE_TILES) * UI_TILE_WORDS);
+        /* The library only learns a line's map address when something is drawn
+         * on it, and consoleSetvwTextLineAddr() resets it to 0. A line that was
+         * cleared (marked dirty) but not drawn yet would then flush its blank
+         * map row to VRAM 0: the first 2 OBJ tiles, the top of the player's
+         * body. Drawing a space gives it a harmless address (the spare map). */
+        ui_glyph[0] = ' ';
+        ui_glyph[1] = 0;
+        consoleDrawvwText(i, 0, i, ui_glyph);
     }
     bgSetMapPtr(2, UI_MAP_VRAM, SC_32x32);
     /* Blank the WHOLE BG3 map in VRAM, not just the dialogue-box rows. Left

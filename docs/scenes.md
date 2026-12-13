@@ -17,6 +17,8 @@ right to name the scene and pick a background from your `assets/backgrounds` fol
 
 ## Scene properties
 
+<img src="/gbsnes-studio/assets/images/screenshots/scene-properties.png" alt="Scene properties" width="300" />
+
 - **Name**
 - **Type** - the scene type, see below.
 - **Background** - the background image this scene uses.
@@ -26,6 +28,8 @@ right to name the scene and pick a background from your `assets/backgrounds` fol
 - **Notes** - editor only text, not shown in the game.
 
 ## Scene types
+
+<img src="/gbsnes-studio/assets/images/screenshots/scene-types.png" alt="Scene types" width="300" />
 
 | Type | Player |
 | --- | --- |
@@ -52,6 +56,8 @@ a projectile of a collision group. See [Scripting Events](scripting-events.html)
 
 ## Automatic fade in
 
+<img src="/gbsnes-studio/assets/images/screenshots/scene-autofade.png" alt="Automatic fade in" width="400" />
+
 A scene starts on a black screen. A **Screen: Fade In** is added to its **On Init** script,
 just before the first event which needs to be seen: a dialogue, a movement, a wait... The
 editor shows it at that place, where you can choose its speed, or disable it from the menu on
@@ -75,6 +81,8 @@ from all sides, so use the plain **Solid** swatch there.
 
 ## Priority tiles
 
+<img src="/gbsnes-studio/assets/images/screenshots/scene-priority.png" alt="Priority tiles" width="700" />
+
 With the Priority tool, mark the background tiles which must be drawn **in front of** the
 sprites: the top of a tree or a doorway the player walks behind, for instance.
 
@@ -82,6 +90,10 @@ sprites: the top of a tree or a doorway the player walks behind, for instance.
 > Priority tiles have no effect in a scene **wider than 512px**, unless it uses parallax.
 
 ## Parallax
+
+<img src="/gbsnes-studio/assets/images/screenshots/scene-parallax.png" alt="Parallax layers" width="300" />
+
+<img src="/gbsnes-studio/assets/images/screenshots/game-parallax.png" alt="Parallax in game" width="400" />
 
 In a Platformer scene, the parallax button splits the background into up to **3 horizontal
 bands** which scroll at different speeds when the camera moves. Each band has a height in tiles

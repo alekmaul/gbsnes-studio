@@ -18,6 +18,8 @@ real SNES hardware.
 
 ## What you can make
 
+<img src="/gbsnes-studio/assets/images/screenshots/game-town.png" alt="Sample Town in game" width="400" />
+
 - Games mixing five scene types: Top Down 2D, Platformer, Adventure, Shoot Em Up and Point and
   Click.
 - Animated sprites built from 8x8 and 16x16 tiles, with named animation states.

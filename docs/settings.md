@@ -30,15 +30,21 @@ The card also recalls some limits of a scene:
 
 ## UI Elements
 
+<img src="/gbsnes-studio/assets/images/screenshots/settings-font.png" alt="Default Font" width="400" />
+
 - **Default Font** - the font of the dialogue boxes and menus, among those of the
   `assets/fonts` folder. See [UI Elements](ui-elements.html).
 
 ## Default Player Sprites
 
+<img src="/gbsnes-studio/assets/images/screenshots/settings-default-sprites.png" alt="Default Player Sprites" width="500" />
+
 Choose the sprite sheet of the player for each [scene type](scenes.html#scene-types). A scene
 can still use its own.
 
 ## Engine Fields
+
+<img src="/gbsnes-studio/assets/images/screenshots/settings-engine-fields.png" alt="Engine Fields" width="500" />
 
 Constants of the game engine, grouped by scene type:
 

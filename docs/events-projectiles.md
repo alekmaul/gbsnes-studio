@@ -7,6 +7,10 @@ nav_order: 9
 
 # Projectiles
 
+<img src="/gbsnes-studio/assets/images/screenshots/event-launch-projectile.png" alt="Launch Projectile" width="300" />
+
+<img src="/gbsnes-studio/assets/images/screenshots/game-shmup.png" alt="Shoot Em Up in game" width="400" />
+
 Projectiles and attacks hit the actors, and the player, of the chosen **collision groups**.
 Give an actor a collision group in its properties, then write its **On Hit** scripts; the
 scene's **On Player Hit** scripts answer for the player.
