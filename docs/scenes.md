@@ -31,6 +31,8 @@ right to name the scene and pick a background from your `assets/backgrounds` fol
 
 <img src="/gbsnes-studio/assets/images/screenshots/scene-types.png" alt="Scene types" width="300" />
 
+<img src="/gbsnes-studio/assets/images/screenshots/game-platform.png" alt="Platformer scene in game" width="400" />
+
 | Type | Player |
 | --- | --- |
 | Top Down 2D | Walks on a grid in four directions and talks with the **A** button |

@@ -14,6 +14,8 @@ runtime while the typewriter effect reveals the text.
 
 ## Inserting a variable's value
 
+<img src="/gbsnes-studio/assets/images/screenshots/dialogue-variables.png" alt="A variable shown in a dialogue" width="400" />
+
 Typing one of the codes below into a dialogue field inserts that variable's current value as
 decimal digits (e.g. a variable holding `42` prints as the two characters `4` `2`) the moment
 the typewriter effect reaches that point in the text.
