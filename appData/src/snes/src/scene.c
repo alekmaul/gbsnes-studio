@@ -3669,7 +3669,7 @@ void ProjectilesUpdate(void)
 void PlayerContactUpdate(void)
 {
     u8 j;
-    s16 px, py;
+    s16 px, py, pl, pr, pt, pb;
 
     if (player_iframes)
     {
@@ -3680,6 +3680,10 @@ void PlayerContactUpdate(void)
 
     px = actors[0].x;
     py = actors[0].y;
+    pl = player_bounds_left;
+    pr = player_bounds_right;
+    pt = player_bounds_top;
+    pb = player_bounds_bottom;
     for (j = 1; j <= scene_num_actors && j < MAX_ACTORS; j++)
     {
         s16 ax, ay;
@@ -3690,12 +3694,15 @@ void PlayerContactUpdate(void)
         if (g != 2 && g != 4 && g != 8) continue; /* "1"/"2"/"3" only - see PROJECTILE's own note on the bit values */
         ax = actors[j].x;
         ay = actors[j].y;
-        /* Same 16x16-actor-box-vs-16x16-actor-box test as everywhere else
-         * actor bounds are compared (SceneRenderActors' -8/-16 OAM offset). */
-        if (px + 8 < ax - 8) continue;
-        if (px - 8 > ax + 8) continue;
-        if (py + 8 < ay - 16) continue;
-        if (py - 8 > ay) continue;
+        /* The actor is a 16x16 box standing on its position (OAM offset -8/-16);
+         * the player's box is its sheet's own collision bounds, relative to the
+         * same bottom-centre anchor. (It used to be a 16x16 box centred on the
+         * position, i.e. 8 px too low: a carrot walking under the platform the
+         * player stood on killed it.) */
+        if (px + pr < ax - 8) continue;
+        if (px + pl > ax + 8) continue;
+        if (py + pb < ay - 16) continue;
+        if (py + pt > ay) continue;
 
         if (!script_ptr)
         {
