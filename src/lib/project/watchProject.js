@@ -1,4 +1,5 @@
 import chokidar from "chokidar";
+import pluginAssetFolder from "../helpers/path/pluginAssetFolder";
 import Path from "path";
 
 const watchProject = async (
@@ -50,7 +51,7 @@ const watchProject = async (
   };
 
   const pluginSubfolder = filename => {
-    return Path.relative(pluginsRoot, filename).split(Path.sep)[1];
+    return pluginAssetFolder(pluginsRoot, filename);
   };
 
   const spriteWatcher = chokidar
@@ -142,7 +143,7 @@ const watchProject = async (
     
   const pluginsWatcher = chokidar
     .watch(pluginsRoot, {
-      ignored: /^.*\.(?!(png|mod|wav|PNG|MOD|WAV)$)[^.]+$/,
+      ignored: /^.*\.(?!(png|mod|it|wav|PNG|MOD|IT|WAV)$)[^.]+$/,
       ignoreInitial: true,
       persistent: true,
       awaitWriteFinish

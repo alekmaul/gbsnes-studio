@@ -5,7 +5,9 @@ import debounce from "lodash/debounce";
 import mapValues from "lodash/mapValues";
 import store from "./store/configureStore";
 import watchProject from "./lib/project/watchProject";
+import Path from "path";
 import plugins from "./lib/plugins/plugins";
+import { listInstalledPlugins } from "./lib/plugins/pluginManifest";
 import editorActions from "./store/features/editor/editorActions";
 import entitiesActions from "./store/features/entities/entitiesActions";
 import settingsActions from "./store/features/settings/settingsActions";
@@ -36,6 +38,23 @@ const projectPath = urlParams.get("path");
 if (projectPath) {
   store.dispatch(projectActions.openProject(projectPath));
   store.dispatch(engineActions.scanEngine(projectPath));
+
+  // Plugins with a plugin.json: say in the console which ones do not fit this
+  // version or have a broken file (the plugin manager will show them).
+  // VERSION comes from webpack.plugins.js.
+  const installed = listInstalledPlugins(Path.dirname(projectPath), VERSION);
+  installed.plugins
+    .filter((p) => !p.compatible)
+    .forEach((p) => {
+      // eslint-disable-next-line no-console
+      console.warn(
+        `Plugin "${p.manifest.name}" ${p.manifest.version} is made for GB2SNES Studio ${p.manifest.gbsVersion}, this is ${VERSION}`
+      );
+    });
+  installed.errors.forEach((e) => {
+    // eslint-disable-next-line no-console
+    console.warn(`Plugin file ${e.file}: ${e.problems.join("; ")}`);
+  });
 }
 
 watchProject(projectPath, {

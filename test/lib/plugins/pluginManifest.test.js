@@ -117,3 +117,23 @@ describe("scanProjectPlugins", () => {
     );
   });
 });
+
+describe("listInstalledPlugins", () => {
+  const { listInstalledPlugins } = require("../../../src/lib/plugins/pluginManifest");
+  test("marks the plugins which do not fit this version", () => {
+    const root = fs.mkdtempSync(Path.join(os.tmpdir(), "gb2snes-list-"));
+    const put = (folder, data) => {
+      fs.mkdirSync(Path.join(root, "plugins", folder), { recursive: true });
+      fs.writeFileSync(Path.join(root, "plugins", folder, "plugin.json"), JSON.stringify(data));
+    };
+    put("ok", { ...valid, id: "ok", gbsVersion: "^2.0.0" });
+    put("future", { ...valid, id: "future", gbsVersion: "^3.0.0" });
+    const { plugins, errors } = listInstalledPlugins(root, "2.0.0");
+    expect(errors).toEqual([]);
+    expect(plugins.map((p) => [p.folder, p.compatible])).toEqual([
+      ["future", false],
+      ["ok", true],
+    ]);
+    fs.rmdirSync(root, { recursive: true });
+  });
+});

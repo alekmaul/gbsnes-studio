@@ -199,3 +199,27 @@ export const scanProjectPlugins = (projectRoot: string): PluginScanResult => {
   }
   return result;
 };
+
+export interface InstalledPluginInfo extends InstalledPlugin {
+  /** Does the plugin's gbsVersion range accept this version of the application? */
+  compatible: boolean;
+}
+
+/**
+ * What the plugin manager shows: the plugins of the project with, for each,
+ * whether it is made for this version of the application. Broken plugin.json
+ * files are returned in `errors`.
+ */
+export const listInstalledPlugins = (
+  projectRoot: string,
+  appVersion: string
+): { plugins: InstalledPluginInfo[]; errors: PluginScanResult["errors"] } => {
+  const { plugins, errors } = scanProjectPlugins(projectRoot);
+  return {
+    plugins: plugins.map((p) => ({
+      ...p,
+      compatible: isPluginCompatible(p.manifest, appVersion),
+    })),
+    errors,
+  };
+};
