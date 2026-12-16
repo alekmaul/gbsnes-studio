@@ -1,0 +1,10 @@
+{
+  "id": "example-sound-pack",
+  "type": "assetPack",
+  "version": "1.0.0",
+  "gbsVersion": "^2.0.0",
+  "name": "Example sound pack",
+  "author": "alekmaul",
+  "description": "One short beep sound effect. An example of a plugin, to try the plugin manager.",
+  "license": "MIT"
+}

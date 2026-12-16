@@ -1,0 +1,22 @@
+{
+  "id": "core",
+  "name": "GB2SNES Studio",
+  "shortName": "Official",
+  "author": "alekmaul",
+  "description": "Plugins made for GB2SNES Studio",
+  "url": "https://github.com/alekmaul/gbsnes-studio",
+  "plugins": [
+    {
+      "id": "example-sound-pack",
+      "type": "assetPack",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "Example sound pack",
+      "author": "alekmaul",
+      "description": "One short beep sound effect. An example of a plugin, to try the plugin manager.",
+      "license": "MIT",
+      "filename": "example-sound-pack-1.0.0.zip",
+      "sha256": "d784de745888810b2274c70ec230f0164aaaaddf9b298a367ef15e2cac5b6ad2"
+    }
+  ]
+}

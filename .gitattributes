@@ -1,0 +1,4 @@
+
+# Plugin sources are zipped and checksummed: never convert their line endings
+plugins-src/** -text
+docs/plugins/** -text
