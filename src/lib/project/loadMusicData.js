@@ -26,7 +26,7 @@ const loadAllMusicData = async projectRoot => {
     `${projectRoot}/assets/music/**/@(*.mod|*.MOD|*.it|*.IT)`
   );
   const pluginPaths = await globAsync(
-    `${projectRoot}/plugins/*/music/**/@(*.mod|*.MOD|*.it|*.IT)`
+    `${projectRoot}/plugins/*/**/music/**/@(*.mod|*.MOD|*.it|*.IT)`
   );
   const musicData = await Promise.all(
     [].concat(

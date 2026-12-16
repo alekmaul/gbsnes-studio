@@ -35,7 +35,7 @@ const loadAllSfxData = async projectRoot => {
     `${projectRoot}/assets/sounds/**/@(*.wav|*.WAV)`
   );
   const pluginPaths = await globAsync(
-    `${projectRoot}/plugins/*/sounds/**/@(*.wav|*.WAV)`
+    `${projectRoot}/plugins/*/**/sounds/**/@(*.wav|*.WAV)`
   );
   const soundData = (
     await Promise.all(
