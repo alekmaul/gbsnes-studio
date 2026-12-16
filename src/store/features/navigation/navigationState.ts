@@ -9,7 +9,8 @@ export type NavigationSection =
   | "music"
   | "dialogue"
   | "build"
-  | "settings";
+  | "settings"
+  | "plugins";
 
 export interface NavigationState {
   section: NavigationSection;

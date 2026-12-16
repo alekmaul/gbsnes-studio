@@ -10,6 +10,7 @@ import DialoguePage from "../../containers/pages/DialoguePage";
 import BuildPage from "../../containers/pages/BuildPage";
 import WorldPage from "../../containers/pages/WorldPage";
 import UIPage from "../../containers/pages/UIPage";
+import PluginsPage from "../../containers/pages/PluginsPage";
 import MusicPage from "../../containers/pages/MusicPage";
 import SettingsPage from "../../containers/pages/SettingsPage";
 import l10n from "../../lib/helpers/l10n";
@@ -70,6 +71,7 @@ class App extends Component {
             {section === "dialogue" && <DialoguePage />}
             {section === "build" && <BuildPage />}
             {section === "settings" && <SettingsPage />}
+            {section === "plugins" && <PluginsPage />}
           </div>
         )}
       </div>
@@ -87,6 +89,7 @@ App.propTypes = {
     "dialogue",
     "build",
     "settings",
+    "plugins",
   ]).isRequired,
   loaded: PropTypes.bool.isRequired,
   error: ErrorShape.isRequired,

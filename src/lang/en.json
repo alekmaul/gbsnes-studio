@@ -565,6 +565,7 @@
   "MENU_DIALOGUE_REVIEW": "Dialogue Review",
   "MENU_BUILD_AND_RUN": "Build && Run",
   "MENU_SETTINGS": "Settings",
+  "MENU_PLUGINS": "Plugins",
   "MENU_THEME": "Theme",
   "MENU_THEME_DEFAULT": "System Default",
   "MENU_THEME_LIGHT": "Light",

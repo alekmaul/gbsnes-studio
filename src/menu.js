@@ -213,6 +213,13 @@ const buildMenu = async (plugins = []) => {
             notifyListeners("section", "settings");
           }
         },
+        {
+          label: l10n("MENU_PLUGINS"),
+          accelerator: "CommandOrControl+9",
+          click: () => {
+            notifyListeners("section", "plugins");
+          }
+        },
         { type: "separator" },
         {
           label: l10n("MENU_THEME"),
