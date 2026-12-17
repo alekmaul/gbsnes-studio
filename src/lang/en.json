@@ -615,6 +615,7 @@
   "MENU_EDIT_CUSTOM_EVENT": "Edit Custom Event",
   "MENU_CHECK_FOR_UPDATES": "Check For Updates...",
   "MENU_PLUGINS": "Plugins",
+  "MENU_PLUGIN_MANAGER": "Plugin Manager",
   "MENU_RELOAD_ASSETS": "Reload Assets",
   "MENU_ADVANCED": "Advanced",
   "MENU_EJECT_ENGINE": "Eject Engine",

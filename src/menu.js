@@ -213,13 +213,7 @@ const buildMenu = async (plugins = []) => {
             notifyListeners("section", "settings");
           }
         },
-        {
-          label: l10n("MENU_PLUGINS"),
-          accelerator: "CommandOrControl+9",
-          click: () => {
-            notifyListeners("section", "plugins");
-          }
-        },
+
         { type: "separator" },
         {
           label: l10n("MENU_THEME"),
@@ -387,13 +381,23 @@ const buildMenu = async (plugins = []) => {
     }
   ];
 
+  const pluginsSubmenu = [
+    {
+      label: l10n("MENU_PLUGIN_MANAGER"),
+      accelerator: "CommandOrControl+9",
+      click: () => {
+        notifyListeners("section", "plugins");
+      }
+    }
+  ];
   if (plugins && plugins.length > 0) {
-    template.splice(3, 0, {
-      id: "plugins",
-      label: l10n("MENU_PLUGINS"),
-      submenu: plugins
-    });
+    pluginsSubmenu.push({ type: "separator" }, ...plugins);
   }
+  template.splice(3, 0, {
+    id: "plugins",
+    label: l10n("MENU_PLUGINS"),
+    submenu: pluginsSubmenu
+  });
 
   if (isDevMode) {
     template[template.length - 3].submenu.push({ type: "separator" });
