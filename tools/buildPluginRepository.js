@@ -47,8 +47,13 @@ const zipPlugin = (pluginDir) => {
   listFiles(pluginDir).forEach((rel) => {
     zip.addFile(rel, fs.readFileSync(path.join(pluginDir, rel)));
   });
+  // Everything which could differ between machines is fixed: the date, the
+  // "made by" field (adm-zip sets it from the operating system) and the
+  // compression (stored, so no zlib version can change the bytes).
   zip.getEntries().forEach((entry) => {
     entry.header.time = FIXED_DATE;
+    entry.header.made = 0x0314;
+    entry.header.method = 0;
   });
   return zip.toBuffer();
 };
