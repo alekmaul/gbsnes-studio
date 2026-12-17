@@ -42,6 +42,7 @@ const sectionNames = {
   dialogue: l10n("NAV_DIALOGUE_REVIEW"),
   build: l10n("NAV_BUILD_AND_RUN"),
   settings: l10n("NAV_SETTINGS"),
+  plugins: l10n("MENU_PLUGINS"),
 };
 
 type SectionKey = keyof typeof sectionNames;
@@ -55,6 +56,7 @@ const sectionAccelerators = {
   dialogue: "CommandOrControl+6",
   build: "CommandOrControl+7",
   settings: "CommandOrControl+8",
+  plugins: "CommandOrControl+9",
 };
 
 const zoomSections = ["world", "sprites", "backgrounds", "ui"];
