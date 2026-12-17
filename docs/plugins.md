@@ -10,7 +10,8 @@ sprites, backgrounds, fonts or emotes. You can add one from the **Plugin Manager
 hand.
 
 Plugins made for GB Studio 4 which only hold assets (an `assets` folder) are read as they
-are. Plugins which hold scripting events or engine code (GBVM) are not supported.
+are. Plugins which hold scripting events written in GBVM, or engine code for the Game Boy,
+cannot work here: see *Engine plugins* below for the SNES version.
 
 ## The Plugin Manager
 
@@ -85,13 +86,67 @@ Make a folder with a `plugin.json` and your assets. Only the first five fields a
 | Field | Meaning |
 | --- | --- |
 | `id` | Folder name. Letters, digits, `.`, `_` and `-`. |
-| `type` | `assetPack`. |
+| `type` | `assetPack` or `enginePlugin`. |
 | `version` | A semantic version, such as `1.2.0`. |
 | `gbsVersion` | The versions of GB2SNES Studio the plugin works with, such as `^2.0.0`. |
 | `preserveFiles` | Files an update must not overwrite. |
+| `order` | For engine plugins: the lower numbers are applied first (default 0). |
+| `nativeCommands` | For engine plugins: the C functions a script can call. |
 
 The editor warns in its console about a plugin whose `plugin.json` is wrong or made for
 another version.
+
+## Engine plugins
+
+A plugin can change the C engine of the games built with it. Only add engine plugins you
+trust: their code is built into your ROM.
+
+```
+plugins/my-plugin/
+  plugin.json
+  engine/
+    engine.json            {"version": "2.0.0-e2"}
+    src/my_code.c          copied into the engine (replaces a file of the same name)
+    src/scene.c.patch      a unified diff applied to src/scene.c
+  events/
+    eventMyEvent.js        a scripting event (optional)
+```
+
+- When the game is built, the files of `engine/` are copied over the engine, then the `.patch`
+  files are applied. Order: the engine, your project's `assets/engine`, then the plugins
+  (lowest `order` first, then by id).
+- `engine.json` tells which engine the plugin was written for. A warning shows if it is not
+  the engine of this version, or if it is missing.
+- Warnings also show when two plugins write the same file, or when a patch does not apply.
+  Nothing can be written outside the engine.
+- A plugin made for another version of the application is skipped, with a warning.
+- Keep new C files in `src/` or one folder below, so that a project ejected with
+  **Eject Engine** still builds with `make`.
+
+### Calling your C code from a script
+
+List the functions in `plugin.json`:
+
+```json
+"nativeCommands": ["my_function"]
+```
+
+Write `void my_function(void)` in the engine folder, and call it from an event of your plugin:
+
+```js
+const compile = (input, helpers) => {
+  const { _callNative } = helpers;
+  _callNative("my_function", 12, 34); // up to 8 bytes
+};
+```
+
+In the C function the bytes are in `script_cmd_args[1]` to `script_cmd_args[8]`. The script has
+already moved to the next command and will go on right after the function, unless the function
+blocks it like the engine's own commands do (`script_continue = 0; script_action_complete =
+0;`). Variables are in `script_variables[]`. A variable number takes two bytes, high then low.
+
+The *Example native event* plugin of the official repository shows all of it: the event
+**Frame Counter to Variable** and the C function behind it.
 
 ## Publishing a repository
 

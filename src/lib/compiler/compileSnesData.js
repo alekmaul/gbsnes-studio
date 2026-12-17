@@ -288,7 +288,7 @@ ${lines.join("\n")}
 
 const compileSnesData = async (
   rawProjectData,
-  { projectRoot = "/tmp", warnings = () => {} } = {}
+  { projectRoot = "/tmp", warnings = () => {}, nativeCommands = [] } = {}
 ) => {
   // Idempotent: no-op when the project is already at LATEST_PROJECT_VERSION.
   // Turns legacy EVENT_MATH_* / collision / actor-frame shapes into current ones.
@@ -669,6 +669,8 @@ const compileSnesData = async (
       emotes,
       fonts,
       usedFonts,
+      // C functions of the engine plugins (scriptBuilder.js _callNative)
+      nativeCommands,
       strings,
       variables,
       // Engine Field runtime writes (ENGINE_FIELD_UPDATE/STORE, scriptBuilder.js

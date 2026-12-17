@@ -1,6 +1,7 @@
 import fs from "fs-extra";
 import compileSnesData from "./compileSnesData";
 import ejectBuild from "./ejectBuild";
+import { collectNativeCommands } from "../plugins/nativeCommands";
 import buildSnesRom from "./buildSnesRom";
 import compileSnesMusic from "./compileSnesMusic";
 import compileSnesSfx from "./compileSnesSfx";
@@ -60,16 +61,24 @@ const buildProjectData = async (
     warnings = (_msg) => {},
   } = {}
 ) => {
+  // VERSION comes from webpack.plugins.js; tests run without it.
+  const appVersion = typeof VERSION !== "undefined" ? VERSION : undefined;
+  const nativeCommands = await collectNativeCommands(projectRoot, appVersion);
   await ejectBuild({
     projectType: "snes",
     projectRoot,
     outputRoot,
     compiledData: { files: {} },
+    nativeCommands,
     progress,
     warnings,
   });
   progress("Compiling SNES data");
-  const snesData = await compileSnesData(data, { projectRoot, warnings });
+  const snesData = await compileSnesData(data, {
+    projectRoot,
+    warnings,
+    nativeCommands,
+  });
   await fs.writeFile(`${outputRoot}/src/assets.h`, snesData.assetsH);
   await fs.writeFile(`${outputRoot}/src/assets.c`, snesData.assetsC);
   // Engine Fields (v4) - real project-chosen values baked into a real C

@@ -7,6 +7,21 @@
   "url": "https://github.com/alekmaul/gbsnes-studio",
   "plugins": [
     {
+      "id": "example-native-event",
+      "type": "enginePlugin",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "Example native event",
+      "author": "alekmaul",
+      "description": "An example of an engine plugin: the event \"Frame Counter to Variable\" calls a C function added to the engine, which stores the number of frames since power on in a variable.",
+      "license": "MIT",
+      "nativeCommands": [
+        "plugin_frame_counter"
+      ],
+      "filename": "example-native-event-1.0.0.zip",
+      "sha256": "0acee5e93bd835716920e4fb3f76b1f2212cf3f7ee8d929852941fae2f1d4903"
+    },
+    {
       "id": "example-sound-pack",
       "type": "assetPack",
       "version": "1.0.0",

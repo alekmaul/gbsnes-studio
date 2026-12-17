@@ -7,6 +7,10 @@ import copy from "../helpers/fsCopy";
 import ejectEngineChangelog from "../project/ejectEngineChangelog";
 import l10n from "../helpers/l10n";
 import { applyEnginePlugins } from "../plugins/enginePlugins";
+import {
+  collectNativeCommands,
+  generatePluginCmdsSource,
+} from "../plugins/nativeCommands";
 
 const rmdir = promisify(rimraf);
 
@@ -25,6 +29,7 @@ const ejectBuild = async ({
   outputRoot = "/tmp",
   projectRoot = "/tmp",
   compiledData,
+  nativeCommands,
   progress = () => {},
   warnings = () => {},
 } = {}) => {
@@ -82,6 +87,18 @@ const ejectBuild = async ({
     progress,
     warnings,
   });
+
+  // The table of the engine plugins' functions (PLUGIN_CMD opcode). Written
+  // only when some plugin declares any, so a project without plugin keeps the
+  // engine's own empty plugin_cmds.c.
+  const natives =
+    nativeCommands || (await collectNativeCommands(projectRoot, appVersion));
+  if (natives.length > 0) {
+    await fs.writeFile(
+      `${outputRoot}/src/plugin_cmds.c`,
+      generatePluginCmdsSource(natives)
+    );
+  }
 
   await fs.ensureDir(`${outputRoot}/src/data`);
   await fs.ensureDir(`${outputRoot}/obj`);

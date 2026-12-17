@@ -18,7 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   invalid `plugin.json`.
 - Plugins can hold Impulse Tracker (`.it`) music, and assets found at any depth of a plugin
   folder are picked up while the project is open.
-- Documentation page about plugins.
+- **Engine plugins**: a plugin's `engine/` folder is copied into the engine when the game is
+  built, and its `.patch` files are applied.
+- A plugin can declare C functions (`nativeCommands` in `plugin.json`) which its events call
+  with `_callNative("name", bytes...)`, through a new script command.
+- Documentation page about plugins, and an example plugin with a native event.
 
 ## [2.0.0] - 2026-12-13
 

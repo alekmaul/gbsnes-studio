@@ -1314,6 +1314,21 @@ void Script_ActorDeactivateFlag_b(void)
     script_continue = 1;
 }
 
+/* PLUGIN_CMD: args[0] = number of the plugin function, args[1..8] = its bytes.
+   The script is already advanced and set to continue when the function runs, so
+   it can read script_cmd_args[1..8], and block the script as any command does
+   (script_continue = 0, script_action_complete = 0) or even jump. */
+void Script_PluginCmd_b(void)
+{
+    u8 n = script_cmd_args[0];
+    ADVANCE();
+    script_continue = 1;
+    if (n < plugin_cmd_count)
+    {
+        plugin_cmds[n]();
+    }
+}
+
 /*---------------------------------------------------------------------------------
     Dispatch table - index order MUST match src/lib/events/scriptCommands.js
     (and appData/src/gb/src/ScriptRunner.c script_cmds[]).
@@ -1446,7 +1461,8 @@ void Script_ActorDeactivateFlag_b(void)
     X(Script_ActorSetState_b, 1) /* 0x7C ACTOR_SET_STATE - sprite state */ \
     X(Script_RngSeed_b, 0) /* 0x7D RNG_SEED */ \
     X(Script_IfActorDistance_b, 7) /* 0x7E IF_ACTOR_DISTANCE_FROM_ACTOR */ \
-    X(Script_ActorMoveCancel_b, 0) /* 0x7F ACTOR_MOVE_CANCEL */
+    X(Script_ActorMoveCancel_b, 0) /* 0x7F ACTOR_MOVE_CANCEL */ \
+    X(Script_PluginCmd_b, 9) /* 0x80 PLUGIN_CMD - a C function of an engine plugin, see plugin_cmds.c */
 
 #define X(fn, n) fn,
 const SCRIPT_CMD_FN script_cmds[SCRIPT_CMD_COUNT] = {SCRIPT_CMD_TABLE};

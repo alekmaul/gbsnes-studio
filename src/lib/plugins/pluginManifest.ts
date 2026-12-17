@@ -46,6 +46,11 @@ export interface PluginManifest {
   preserveFiles?: string[];
   /** Order in which engine plugins are applied (lowest first) */
   order?: number;
+  /**
+   * Names of C functions of the plugin's engine which scripts can call
+   * (`helpers._callNative("name", ...bytes)` in an event plugin).
+   */
+  nativeCommands?: string[];
 }
 
 export interface ManifestResult {
@@ -124,6 +129,18 @@ export const validatePluginManifest = (data: unknown): ManifestResult => {
   }
   if (obj.order !== undefined && typeof obj.order !== "number") {
     problems.push(`"order" must be a number`);
+  }
+  if (obj.nativeCommands !== undefined) {
+    const ok =
+      Array.isArray(obj.nativeCommands) &&
+      obj.nativeCommands.every(
+        (n) => typeof n === "string" && /^[A-Za-z_][A-Za-z0-9_]*$/.test(n)
+      );
+    if (!ok) {
+      problems.push(
+        `"nativeCommands" must be a list of C function names (letters, digits and _)`
+      );
+    }
   }
   for (const key of ["license", "url"] as const) {
     if (obj[key] !== undefined && typeof obj[key] !== "string") {

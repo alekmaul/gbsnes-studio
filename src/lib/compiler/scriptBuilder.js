@@ -113,6 +113,7 @@ import {
   RNG_SEED,
   IF_ACTOR_DISTANCE_FROM_ACTOR,
   ACTOR_MOVE_CANCEL,
+  PLUGIN_CMD,
 } from "../events/scriptCommands";
 import {
   getActorIndex,
@@ -153,6 +154,28 @@ class ScriptBuilder {
     this.output = output;
     this.options = options;
   }
+
+  // Calls a C function of an engine plugin (declared in the plugin's
+  // "nativeCommands"), with up to 8 bytes of arguments, readable in the
+  // function as script_cmd_args[1..8]. Same idea as GB Studio's _callNative.
+  _callNative = (name, ...bytes) => {
+    const { nativeCommands = [], warnings = () => {} } = this.options;
+    const index = nativeCommands.indexOf(name);
+    if (index < 0) {
+      warnings(
+        `Native command "${name}" is not declared by any engine plugin: the call is skipped.`
+      );
+      return;
+    }
+    if (bytes.length > 8) {
+      throw new Error(`_callNative("${name}") takes 8 bytes at most.`);
+    }
+    this.output.push(cmd(PLUGIN_CMD));
+    this.output.push(index);
+    for (let i = 0; i < 8; i++) {
+      this.output.push((bytes[i] || 0) & 0xff);
+    }
+  };
 
   actorSetActive = (id) => {
     const output = this.output;

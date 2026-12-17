@@ -15,7 +15,7 @@
 #include "gbs_types.h"
 
 #define SCRIPT_STACK_SIZE 8
-#define SCRIPT_CMD_COUNT 128
+#define SCRIPT_CMD_COUNT 129
 
 extern const unsigned char *script_ptr;
 extern const unsigned char *script_start_ptr;
@@ -39,6 +39,12 @@ extern u8 script_stack_ptr;
  * read of a mixed-size struct field mis-indexes under 816-tcc. */
 extern const SCRIPT_CMD_FN script_cmds[SCRIPT_CMD_COUNT];
 extern const u8 script_cmd_arg_lens[SCRIPT_CMD_COUNT];
+
+/* C functions of the engine plugins, called by the PLUGIN_CMD opcode.
+   plugin_cmds.c is generated at build time from the plugins' "nativeCommands"
+   (the file in the engine is the empty default). */
+extern const u8 plugin_cmd_count;
+extern const SCRIPT_CMD_FN plugin_cmds[];
 
 /* Provided by game.c */
 extern ACTOR actors[MAX_ACTORS];

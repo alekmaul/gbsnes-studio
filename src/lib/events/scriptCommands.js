@@ -138,6 +138,7 @@ export const RNG_SEED = "RNG_SEED";
 // GB Studio 3.2.1: If Actor Distance From Actor, Actor Move Cancel
 export const IF_ACTOR_DISTANCE_FROM_ACTOR = "IF_ACTOR_DISTANCE_FROM_ACTOR";
 export const ACTOR_MOVE_CANCEL = "ACTOR_MOVE_CANCEL";
+export const PLUGIN_CMD = "PLUGIN_CMD";
 
 export const scriptCommands = [
   END,
@@ -268,6 +269,7 @@ export const scriptCommands = [
   RNG_SEED,
   IF_ACTOR_DISTANCE_FROM_ACTOR,
   ACTOR_MOVE_CANCEL,
+  PLUGIN_CMD,
 ];
 
 export const commandIndex = key => {
