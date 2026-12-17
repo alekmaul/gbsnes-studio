@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Plugin Manager** (menu **Plugins > Plugin Manager**, Ctrl+9): browse a plugin repository,
+  add a plugin to the project, update it and remove it. The official repository is used by
+  default and you can add your own (https). Downloads are checked (SHA-256, compatibility,
+  safe unpacking) before anything is written.
+- Plugins use the GB Studio 4 layout, `plugins/<id>/plugin.json` with the assets in
+  `plugins/<id>/assets/...`. The older layout still works.
+- The editor warns when a plugin is made for another version of the application or has an
+  invalid `plugin.json`.
+- Plugins can hold Impulse Tracker (`.it`) music, and assets found at any depth of a plugin
+  folder are picked up while the project is open.
+- Documentation page about plugins.
+
 ## [2.0.0] - 2026-12-13
 
 A new generation of the editor and of the SNES engine, now called **GB2SNES Studio**. The
