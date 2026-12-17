@@ -9,10 +9,18 @@ const buildGame = createAction(
       buildType = "web",
       exportBuild = false,
       ejectBuild = false,
+      startSceneId,
+      startX,
+      startY,
     }: {
       buildType?: BuildType;
       exportBuild?: boolean;
       ejectBuild?: boolean;
+      /** Run From Here: start in this scene... */
+      startSceneId?: string;
+      /** ...with the player on this tile */
+      startX?: number;
+      startY?: number;
     } = {
       buildType: "web",
       exportBuild: false,
@@ -24,6 +32,9 @@ const buildGame = createAction(
         buildType,
         exportBuild,
         ejectBuild,
+        startSceneId,
+        startX,
+        startY,
       },
     };
   }

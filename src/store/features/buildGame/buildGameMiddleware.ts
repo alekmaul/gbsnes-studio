@@ -14,6 +14,7 @@ import { statSync } from "fs-extra";
 import confirmEjectEngineReplaceDialog from "../../../lib/electron/dialog/confirmEjectEngineReplaceDialog";
 import ejectEngineToDir from "../../../lib/project/ejectEngineToDir";
 import actions from "./buildGameActions";
+import { withStartOverride } from "./startOverride";
 
 const rmdir = promisify(rimraf);
 
@@ -26,7 +27,14 @@ const buildGameMiddleware: Middleware<{}, RootState> = (store) => (
     const state = store.getState();
     const dispatch = store.dispatch.bind(store);
 
-    const { buildType, exportBuild, ejectBuild } = action.payload;
+    const {
+      buildType,
+      exportBuild,
+      ejectBuild,
+      startSceneId,
+      startX,
+      startY,
+    } = action.payload;
     const buildStartTime = Date.now();
 
     if (state.console.status === "running") {
@@ -38,7 +46,10 @@ const buildGameMiddleware: Middleware<{}, RootState> = (store) => (
 
     try {
       const projectRoot = state.document && state.document.root;
-      const project = denormalizeProject(state.project.present);
+      const project = withStartOverride(
+        denormalizeProject(state.project.present),
+        { startSceneId, startX, startY }
+      );
       const outputRoot = Path.normalize(`${getTmp()}/${buildUUID}`);
       const romName = "game.sfc";
 

@@ -356,6 +356,7 @@
   "FIELD_INPUT_RUN": "Run Button",
   "FIELD_INPUT_INTERACT": "Interact Button",
   "FIELD_WALK_VEL": "Walk Velocity",
+  "FIELD_RUN_FROM_HERE": "Run From Here",
   "FIELD_RUN_VEL": "Run Velocity",
   "FIELD_WALK_ACC": "Walk Acceleration",
   "FIELD_RUN_ACC": "Run Acceleration",

@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Run From Here**: right-click on a scene in the World editor to build and play the game
+  from that scene, with the player on the tile under the mouse. The project's start settings
+  are not changed.
 - **Plugin Manager** (menu **Plugins > Plugin Manager**, Ctrl+9): browse a plugin repository,
   add a plugin to the project, update it and remove it. The official repository is used by
   default and you can add your own (https). Downloads are checked (SHA-256, compatibility,

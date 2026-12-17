@@ -22,6 +22,9 @@ import {
 } from "../../consts";
 import SceneInfo from "./SceneInfo";
 import { sceneSelectors, actorSelectors, triggerSelectors, backgroundSelectors } from "../../store/features/entities/entitiesState";
+import { remote } from "electron";
+import buildGameActions from "../../store/features/buildGame/buildGameActions";
+import l10n from "../../lib/helpers/l10n";
 import editorActions from "../../store/features/editor/editorActions";
 import entitiesActions from "../../store/features/entities/entitiesActions";
 
@@ -67,6 +70,26 @@ class Scene extends Component {
       this.lastTX = tX;
       this.lastTY = tY;
     }
+  };
+
+  // Right click: Run From Here starts the game in this scene, with the player
+  // on the tile under the mouse.
+  onContextMenu = (e) => {
+    const { id, zoomRatio, width, height, runFromHere } = this.props;
+    const pos = getCoords(e.currentTarget);
+    const tX = Math.floor((e.pageX - pos.left) / (8 * zoomRatio));
+    const tY = Math.floor((e.pageY - pos.top) / (8 * zoomRatio));
+    e.preventDefault();
+    if (tX < 0 || tY < 0 || tX >= width || tY >= height) {
+      return;
+    }
+    const menu = remote.Menu.buildFromTemplate([
+      {
+        label: l10n("FIELD_RUN_FROM_HERE"),
+        click: () => runFromHere({ startSceneId: id, startX: tX, startY: tY }),
+      },
+    ]);
+    menu.popup({ window: remote.getCurrentWindow() });
   };
 
   onMouseLeave = (e) => {
@@ -173,6 +196,7 @@ class Scene extends Component {
         <div
           className="Scene__Image"
           onMouseMove={this.onMouseMove}
+          onContextMenu={this.onContextMenu}
           onMouseLeave={this.onMouseLeave}
           style={{
             width: width * TILE_SIZE,
@@ -256,6 +280,7 @@ Scene.propTypes = {
   selectScene: PropTypes.func.isRequired,
   moveSelectedEntity: PropTypes.func.isRequired,
   sceneHover: PropTypes.func.isRequired,
+  runFromHere: PropTypes.func.isRequired,
   sceneName: PropTypes.string.isRequired,
   sceneFiltered: PropTypes.bool.isRequired,
   labelOffsetLeft: PropTypes.number.isRequired,
@@ -363,6 +388,7 @@ const mapDispatchToProps = {
   selectScene: editorActions.selectScene,
   moveSelectedEntity: entitiesActions.moveSelectedEntity,
   sceneHover: editorActions.sceneHover,
+  runFromHere: buildGameActions.buildGame,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(Scene);

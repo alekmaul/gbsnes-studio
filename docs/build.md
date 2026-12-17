@@ -10,6 +10,13 @@ nav_order: 7
 Clicking the Play button (&#9654;) in the top right of the window builds your game and opens
 it in a new window, with the bundled emulator.
 
+### Run From Here
+
+To test a scene without playing the game from its beginning, right-click on the scene in the
+World editor and choose **Run From Here**. The game is built and starts in that scene, with the
+player on the tile under the mouse. The project's own start scene and position are not
+changed.
+
 ## Build & Run
 
 The **Build & Run** page gives you full control over building your game:
