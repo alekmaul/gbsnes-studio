@@ -71,6 +71,8 @@ const PluginsPage: FC = () => {
   const [selectedId, setSelectedId] = useState<string>("");
   const [busy, setBusy] = useState<boolean>(false);
   const [message, setMessage] = useState<string>("");
+  const [adding, setAdding] = useState<boolean>(false);
+  const [newUrl, setNewUrl] = useState<string>("");
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -100,19 +102,23 @@ const PluginsPage: FC = () => {
       setRepoUrl(value);
       return;
     }
-    const url = (window.prompt("Repository address (https://.../repository.json)") || "").trim();
-    if (!url) {
-      return;
-    }
+    setNewUrl("");
+    setAdding(true);
+  };
+
+  const onConfirmAdd = () => {
+    const url = newUrl.trim();
     if (!/^https:\/\//i.test(url)) {
       setMessage("The address must start with https://");
       return;
     }
+    setMessage("");
     const next = repos.includes(url) ? repos : [...repos, url];
     settings.set(REPOSITORIES_KEY, next);
     setRepos(next);
     setSelectedId("");
     setRepoUrl(url);
+    setAdding(false);
   };
 
   const onForgetRepo = () => {
@@ -181,6 +187,24 @@ const PluginsPage: FC = () => {
           ))}
           <option value={ADD_VALUE}>Add a repository...</option>
         </select>
+        {adding && (
+          <div>
+            <input
+              style={{ width: "100%" }}
+              autoFocus
+              placeholder="https://.../repository.json"
+              value={newUrl}
+              onChange={(e) => setNewUrl(e.currentTarget.value)}
+              onKeyDown={(e) => e.key === "Enter" && onConfirmAdd()}
+            />
+            <p>
+              <Button variant="primary" onClick={onConfirmAdd}>
+                Add
+              </Button>{" "}
+              <Button onClick={() => setAdding(false)}>Cancel</Button>
+            </p>
+          </div>
+        )}
         <input
           placeholder="Search plugins..."
           value={search}
