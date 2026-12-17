@@ -134,10 +134,15 @@ List the functions in `plugin.json`:
 Write `void my_function(void)` in the engine folder, and call it from an event of your plugin:
 
 ```js
+const id = "EVENT_MY_EVENT";
+const name = "My event"; // shown in the editor
+
 const compile = (input, helpers) => {
   const { _callNative } = helpers;
   _callNative("my_function", 12, 34); // up to 8 bytes
 };
+
+module.exports = { id, name, groups: ["EVENT_GROUP_MISC"], fields: [], compile };
 ```
 
 In the C function the bytes are in `script_cmd_args[1]` to `script_cmd_args[8]`. The script has

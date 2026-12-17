@@ -1,4 +1,6 @@
 const id = "EVENT_PLUGIN_FRAME_COUNTER";
+// shown in the editor (a plugin has no translation file for its own events)
+const name = "Frame Counter to Variable";
 const groups = ["EVENT_GROUP_VARIABLES"];
 
 const fields = [
@@ -18,6 +20,7 @@ const compile = (input, helpers) => {
 
 module.exports = {
   id,
+  name,
   groups,
   fields,
   compile,
