@@ -28,7 +28,9 @@ const REPOSITORY_INFO = {
   url: "https://github.com/alekmaul/gbsnes-studio"
 };
 
-const FIXED_DATE = new Date(Date.UTC(2026, 0, 1, 0, 0, 0));
+// Local time on purpose: adm-zip writes the DOS date from the local-time fields,
+// so a date built in UTC would give another zip in another time zone.
+const FIXED_DATE = new Date(2026, 0, 1, 0, 0, 0);
 
 const listFiles = (dir, base = dir) =>
   fs

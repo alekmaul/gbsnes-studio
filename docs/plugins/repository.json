@@ -19,7 +19,7 @@
         "plugin_frame_counter"
       ],
       "filename": "example-native-event-1.0.0.zip",
-      "sha256": "1be094ed0cd955b913b187e0c4384c8f3ea5f33440c6c452c41dc186777b403c"
+      "sha256": "84d48e0227b0c7f8671e0f7617e66cd95f6d1e2793fe5ea5bffdd2c645cc3769"
     },
     {
       "id": "example-sound-pack",
@@ -31,7 +31,7 @@
       "description": "One short beep sound effect. An example of a plugin, to try the plugin manager.",
       "license": "MIT",
       "filename": "example-sound-pack-1.0.0.zip",
-      "sha256": "b7a608eda76366a04bb12316d4e6f0c0fef6ab6f9d5eb4f0193e15f06e786959"
+      "sha256": "6025cb6fbb978864a89a93161bc7e7ec470943eba8868d086c14e0db8c63c889"
     }
   ]
 }
