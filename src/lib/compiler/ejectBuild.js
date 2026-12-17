@@ -6,6 +6,7 @@ import { engineRoot } from "../../consts";
 import copy from "../helpers/fsCopy";
 import ejectEngineChangelog from "../project/ejectEngineChangelog";
 import l10n from "../helpers/l10n";
+import { applyEnginePlugins } from "../plugins/enginePlugins";
 
 const rmdir = promisify(rimraf);
 
@@ -68,6 +69,19 @@ const ejectBuild = async ({
   } catch (e) {
     progress("Local engine not found, using default engine");
   }
+
+  // Engine plugins (plugins/<id>/engine): files and patches, after the
+  // project's own local engine.
+  // VERSION comes from webpack.plugins.js; tests run without it.
+  const appVersion = typeof VERSION !== "undefined" ? VERSION : undefined;
+  await applyEnginePlugins({
+    projectRoot,
+    outputRoot,
+    appVersion,
+    expectedEngineVersion,
+    progress,
+    warnings,
+  });
 
   await fs.ensureDir(`${outputRoot}/src/data`);
   await fs.ensureDir(`${outputRoot}/obj`);
