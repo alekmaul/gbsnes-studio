@@ -20,7 +20,7 @@ import ScriptEditorEvent from "./ScriptEditorEvent";
 import ScriptEventAutoFade from "./ScriptEventAutoFade";
 import autoFadePosition from "../../lib/helpers/autoFade";
 import l10n from "../../lib/helpers/l10n";
-import { sceneSelectors, spriteSheetSelectors, musicSelectors } from "../../store/features/entities/entitiesState";
+import { sceneSelectors, spriteSheetSelectors, musicSelectors, fontSelectors } from "../../store/features/entities/entitiesState";
 import editorActions from "../../store/features/editor/editorActions";
 import clipboardActions from "../../store/features/clipboard/clipboardActions";
 
@@ -87,7 +87,7 @@ class ScriptEditor extends Component {
   };
 
   onAdd = id => (command, defaults = {}, defaultChildren = {}) => {
-    const { musicIds, sceneIds, actorIds, spriteSheetIds, scope } = this.props;
+    const { musicIds, sceneIds, actorIds, spriteSheetIds, fontIds, scope } = this.props;
     const { value: root } = this.props;
     const eventFields = events[command].fields;
     const defaultArgs = eventFields
@@ -104,6 +104,8 @@ class ScriptEditor extends Component {
               replaceValue = scope === "customEvents" ? "0" : "L0";
             } else if (defaultValue === "LAST_MUSIC") {
               replaceValue = musicIds[0];
+            } else if (defaultValue === "LAST_FONT") {
+              replaceValue = fontIds[0];
             } else if (defaultValue === "LAST_SPRITE") {
               replaceValue = spriteSheetIds[0];
             } else if (defaultValue === "LAST_ACTOR") {
@@ -265,6 +267,7 @@ ScriptEditor.propTypes = {
   sceneIds: PropTypes.arrayOf(PropTypes.string).isRequired,
   actorIds: PropTypes.arrayOf(PropTypes.string).isRequired,
   spriteSheetIds: PropTypes.arrayOf(PropTypes.string).isRequired,
+  fontIds: PropTypes.arrayOf(PropTypes.string),
   selectScriptEvent: PropTypes.func.isRequired,
   copyEvent: PropTypes.func.isRequired,
   selectCustomEvent: PropTypes.func.isRequired,
@@ -298,12 +301,14 @@ function mapStateToProps(state, props) {
   const sceneIds = sceneSelectors.selectIds(state);
   const musicIds = musicSelectors.selectIds(state);
   const spriteSheetIds = spriteSheetSelectors.selectIds(state);
+  const fontIds = fontSelectors.selectIds(state);
 
   return {
     sceneIds,
     actorIds: props.actors || (scene && scene.actors) || [],
     musicIds,
     spriteSheetIds,
+    fontIds,
     value: props.value && props.value.length > 0 ? props.value : undefined,
     scope
   };

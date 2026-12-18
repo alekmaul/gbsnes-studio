@@ -60,6 +60,9 @@ extern u8 time;
 /* !F:<font>!: UI_FONT_CODE then 0x80 + the font's place in ui_font_ptrs
  * (trimlines.js). The change holds until the end of the text. */
 #define UI_FONT_CODE 0x02
+/* !W:<n>f|s!: UI_WAIT_CODE then 2 bytes (0x80 + frames>>7, 0x80 + frames&127):
+ * the typewriter pauses that many frames. Zero-width like the other codes. */
+#define UI_WAIT_CODE 0x03
 
 #define BOX_ROW0 21        /* top of the max-size box */
 #define BOX_ROWS 7         /* max box height: 5 lines of text */
@@ -106,11 +109,15 @@ static void ui_set_box(u8 content_rows)
  * separate 1 vs 2 step-size distinction since this box moves/reveals in
  * coarser units already. 0 means instant (no animation), handled by the
  * caller, not this gate. Defaults (1) match pre-existing hardcoded behaviour. */
+/* The font a text starts with: 0 (the project's default font) until a Set Font
+ * event changes it. */
+static u8 ui_default_font = 0;
 static u8 ui_slide_in_speed = 1;
 static u8 ui_slide_out_speed = 1;
 static u8 ui_text_speed = 1;
 /* the speed of the text being typed: ui_text_speed, until a !Sx! code */
 static u8 ui_typing_speed = 1;
+static u16 ui_wait_frames = 0; /* !W! pause left */
 static u8 ui_fast_forward = 1;
 /* TEXT_MULTI (0x50): save/restore slots so a multi-page TEXT event can force
  * the box to stay "open" between pages (instant close before all-but-last
@@ -295,6 +302,13 @@ static void ui_set_font(u8 font)
     consoleSetvwTextFont(ui_widths, (u8 *)ui_font_ptrs[font]);
 }
 
+/* SET_FONT: the font the next texts start with (a place in ui_font_ptrs) */
+void UISetDefaultFont(u8 font)
+{
+    if (font >= NUM_UI_FONTS) font = 0;
+    ui_default_font = font;
+}
+
 void UIInit(void)
 {
     ui_fast_forward = 1;
@@ -306,6 +320,7 @@ void UIInit(void)
     /* Every UI static gets an explicit reset here: on this toolchain a plain
      * `u8 foo;` (no initializer) is NOT reliably pre-zeroed at boot, only
      * `.data`-style initialized globals are safe to assume a value for. */
+    ui_default_font = 0;
     ui_state = 0;
     ui_dirty = 1;
     ui_slide_off = 0;
@@ -469,7 +484,7 @@ static void ui_wrap(u16 width)
 {
     u16 x = 0;
     u8 i;
-    ui_widths = (u8 *)ui_font_widths;
+    ui_widths = (u8 *)ui_font_width_ptrs[ui_default_font];
     for (i = 0; i < ui_len; i++)
     {
         char c = ui_text[i];
@@ -484,6 +499,11 @@ static void ui_wrap(u16 width)
         if ((u8)c == UI_SPEED_CODE)
         {
             i++; /* this i++ plus the for loop's own = skip both bytes */
+            continue;
+        }
+        if ((u8)c == UI_WAIT_CODE)
+        {
+            i += 2;
             continue;
         }
         if ((u8)c == UI_FONT_CODE)
@@ -504,6 +524,11 @@ static void ui_wrap(u16 width)
                 if ((u8)ui_text[j] == UI_SPEED_CODE)
                 {
                     j++;
+                    continue;
+                }
+                if ((u8)ui_text[j] == UI_WAIT_CODE)
+                {
+                    j += 2;
                     continue;
                 }
                 if ((u8)ui_text[j] == UI_FONT_CODE)
@@ -587,7 +612,7 @@ static void ui_begin_text(const unsigned char *str, u8 xoff)
     ui_xoff = xoff;
     ui_subst(str);
     ui_wrap(TXT_END_PX - ((u16)xoff << 3));
-    ui_set_font(0);
+    ui_set_font(ui_default_font);
     /* size the box to the wrapped line count (>= 2 rows for an avatar portrait) */
     for (i = 0; i < ui_len; i++)
     {
@@ -599,6 +624,7 @@ static void ui_begin_text(const unsigned char *str, u8 xoff)
     ui_text_mapped = 0;
     ui_rushing = 0;
     ui_typing_speed = ui_text_speed;
+    ui_wait_frames = 0;
     ui_pos = 0;
     ui_pen = (u16)xoff << 3;
     ui_row = 0;
@@ -696,7 +722,7 @@ void UIShowMenu(u16 flag, const unsigned char *str, u8 cancel_cfg, u8 layout)
 {
     u8 i;
     ui_avatar_active = 0;
-    ui_set_font(0);
+    ui_set_font(ui_default_font);
     ui_subst(str);
     ui_menu_count = 1;
     for (i = 0; i < ui_len; i++)
@@ -765,6 +791,12 @@ static void ui_reveal_char(void)
         {
             ui_set_font(ui_font_of((u8)ui_text[ui_pos++]));
             continue;
+        }
+        if ((u8)ch == UI_WAIT_CODE)
+        {
+            u16 hi = (u8)ui_text[ui_pos++] - 0x80;
+            ui_wait_frames = (hi << 7) + ((u8)ui_text[ui_pos++] - 0x80);
+            return;
         }
         break;
     }
@@ -1041,6 +1073,11 @@ static void ui_update_box(void)
                 ui_reveal_char();
                 if (ui_row != line) break;
             }
+            return;
+        }
+        if (ui_wait_frames)
+        {
+            ui_wait_frames--;
             return;
         }
         if (ui_speed_tick(ui_typing_speed))

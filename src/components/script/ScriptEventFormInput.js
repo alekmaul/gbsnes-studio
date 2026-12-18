@@ -34,7 +34,7 @@ import { SliderField } from "../ui/form/SliderField";
 import { CheckboxField } from "../ui/form/CheckboxField";
 import { Input } from "../ui/form/Input";
 import { Select } from "../ui/form/Select";
-import { constantSelectors } from "../../store/features/entities/entitiesState";
+import { constantSelectors, fontSelectors } from "../../store/features/entities/entitiesState";
 import compilerTarget from "../../lib/compiler/targets";
 
 const argValue = (arg) => {
@@ -56,7 +56,7 @@ class ScriptEventFormInput extends Component {
       // Toggle direction
       newValue = "";
     }
-    if (type === "select" || type === "constant") {
+    if (type === "select" || type === "constant" || type === "font") {
       newValue = newValue.value;
     }
     if (updateFn) {
@@ -248,6 +248,22 @@ class ScriptEventFormInput extends Component {
           id={id}
           name={id}
           value={currentConstant}
+          options={options}
+          onChange={this.onChange}
+        />
+      );
+    }
+    if (type === "font") {
+      const options = (this.props.fonts || []).map((f) => ({
+        value: f.id,
+        label: f.name
+      }));
+      const currentFont = options.find((o) => o.value === value) || options[0];
+      return (
+        <Select
+          id={id}
+          name={id}
+          value={currentFont}
           options={options}
           onChange={this.onChange}
         />
@@ -481,6 +497,7 @@ function mapStateToProps(state) {
   return {
     scope,
     constants: constantSelectors.selectAll(state),
+    fonts: fontSelectors.selectAll(state),
   };
 }
 

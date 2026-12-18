@@ -378,6 +378,8 @@ confirmed end to end rather than assumed from the code alone.
 | Event | SNES | Notes |
 | --- | --- | --- |
 | Fade In, Fade Out | ✅ | A scene starts black; the compiler adds its automatic Fade In (`autoFade.js`) as GB Studio 3.2.1 does. Brightness-based (`setBrightness`) rather than GB's palette cycle — visually equivalent. |
+| Set Default Font | ✅ | `UISetDefaultFont` - the font every following text and menu starts with (`!F:id!` still changes it inside a text). |
+| Pause / Resume Logic For Scene Type | ✅ | `scene_update_paused`: `SceneHandleInput` skips the genre's update function (player, collisions…) while paused; scripts, actors' scripts and the UI keep running. Reset on each scene load. |
 | Mosaic | ✅ | SNES-exclusive (no GB Studio equivalent) - `REG_MOSAIC` hardware pixelisation, ramped frame by frame like Fade In/Out rather than PVSnesLib's own blocking `setMosaicEffect()`, see `mosaic.h`. Targets BG1 and/or BG3 only - BG2/BG4 don't apply to this engine's layout, and sprites (OBJ) have no hardware mosaic on the SNES at all. |
 
 ## Music & sound

@@ -59,6 +59,7 @@ A font change doesn't count in the number of characters of a line.
 
 | Code              | Effect                                                                   |
 | ----------------- | --------------------------------------------------------------------------- |
+| `!W:30f!`, `!W:2s!` | Pauses the typewriter for that many frames (`f`) or seconds (`s`) at this point of the text. Pressing A or B to fast forward skips the pause. |
 | `!S0!` ... `!S5!` | Changes the typewriter speed from this point in the text onward, without needing a separate **Text: Set Animation Speed** event. `0`-`2` reveal a character every frame (the fastest, and indistinguishable from each other); `3`, `4` and `5` progressively slow down to every 2nd, 4th and 8th frame. |
 
 A speed code takes effect instantly and reveals no character of its own - it doesn't cost a
