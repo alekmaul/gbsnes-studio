@@ -31,6 +31,10 @@ for the following texts. Speeds 1 and 2 are the fastest; 3, 4 and 5 type a chara
 4th and 8th frame, as the `!S3!` to `!S5!` [codes](dialogue-variables.html) do. With **Fast forward text while buttons held** ticked (the default),
 pressing **A** or **B** while a text is typing shows the rest of it at once.
 
+**Text: Set Default Font** - changes the font that the following texts and menus start with,
+among the fonts of the project. A `!F:id!` [code](dialogue-variables.html) still changes the font
+in the middle of a text.
+
 **Overlay: Show** - covers the screen with a solid panel, from a given row to the bottom. The
 color and the X position have no effect.
 

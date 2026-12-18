@@ -62,6 +62,11 @@ distance is measured between the tiles they stand on, in a straight line.
 
 **Event Group** - groups events in the editor; it changes nothing in the game.
 
+**Pause Logic For Scene Type** and **Resume Logic For Scene Type** - stop and restart what the
+scene type does each frame (the player's movement and collisions, the platformer's physics...).
+Scripts, actors' scripts and dialogue boxes keep running. The scene starts resumed each time it
+is loaded.
+
 **Comment** - a note for you; it changes nothing in the game.
 
 [Custom events](scripting-events.html#custom-events) are listed with the other events.

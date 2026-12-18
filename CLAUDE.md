@@ -1913,6 +1913,32 @@ forward shows one line a frame. Older passages about a 235 tile glyph set or a 6
 predate this. The editor still wraps text by characters. A `!Sx!` speed code holds until the end of its
 text (`ui_typing_speed`): older passages saying it writes `ui_text_speed` predate this.
 
+### Editor and scripting additions after the port (Dec 2026, branch v4 -> main)
+
+Each has user docs in `docs/` and a CHANGELOG entry; this is only what is not obvious from the code.
+
+- **Plugins** (`src/lib/plugins/`, `docs/plugins.md`): project plugins (events, engine plugins, native
+  commands = opcode `PLUGIN_CMD` 0x80) and **global plugins** (theme / lang / template, installed once
+  in `<userData>/plugins`, need a restart; `globalPlugins.ts`, `themePlugins.ts`, `templatePlugins.ts`).
+  The official repository is built from `plugins-src/` with `yarn plugins:build` (output `docs/plugins/`,
+  served by GitHub Pages, so it only updates when `main` is published).
+- **Constants** (`entities.constants`, navigator list, `ConstantEditor`): a named number. A `constant`
+  choice exists in union fields and, through the connector icon, in every plain `number` field; `@NAME@`
+  works in math expressions and in dialogue texts (names with spaces allowed, violet token in
+  `DialogueTextarea`). Compile turns them into plain numbers (`src/lib/compiler/constants.js`), the
+  game never sees them.
+- **World notes**: `entities.worldNotes` (the JSON key is `worldNotes` because `notes` is already the
+  project's own text), tool `notes` (key `N`), `NoteView`/`NoteEditor`, right-click menu on empty
+  world (`World.js` `onContextMenu`). Editor only, never compiled.
+- **Run From Here**: right-click a scene; builds with `startSceneId/startX/startY` overridden.
+- **Small events**: `EVENT_SET_FONT` (opcode 0x81, `UISetDefaultFont`), `EVENT_SCENE_UPDATE_PAUSE` /
+  `_RESUME` (0x82 / 0x83, `scene_update_paused` skips the genre's update function in
+  `SceneHandleInput`, reset by `SceneInit`), and the `!W:30f!` / `!W:2s!` text code (3 bytes: 0x03 then
+  frames as two 7 bit halves + 0x80, `encodeTextWaitCodes` in `trimlines.js`; `ui.c` `ui_wait_frames`,
+  skipped when fast forwarding). Not done on purpose: Load/Launch Projectile In Slot.
+- Test fixtures must carry every project key (`test/dummydata.ts`); run `npx jest --no-cache` before a
+  push, the cache hides type errors in `.ts` tests.
+
 ## Tests
 
 Jest under `test/`, mirroring `src/lib`/`src/store` (`test/events/*` one per event,
