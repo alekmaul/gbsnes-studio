@@ -35,6 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with `_callNative("name", bytes...)`, through a new script command.
 - Documentation page about plugins, and an example plugin with a native event.
 
+### Changed
+- When a build tool is killed (Linux), the error now says which signal and what it usually means, instead of "exit null".
+
 ## [2.0.0] - 2026-12-13
 
 A new generation of the editor and of the SNES engine, now called **GB2SNES Studio**. The
@@ -115,9 +118,6 @@ changes below are relative to 1.1.9.
 - Updated toolchain: PVSnesLib 4.8.1.
 - New application identifier on macOS (`dev.gb2snes.gb2snesstudio`): the system sees it as a
   new application.
-
-### Changed
-- When a build tool is killed (Linux), the error now says which signal and what it usually means, instead of "exit null".
 
 ### Fixed
 - The update check and its "Download" buttons point to this project, not to GB Studio.
