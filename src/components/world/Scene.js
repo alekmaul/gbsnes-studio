@@ -72,17 +72,22 @@ class Scene extends Component {
     }
   };
 
-  // Right click: Run From Here starts the game in this scene, with the player
-  // on the tile under the mouse.
+  // Right click on the scene (its picture or its name): Run From Here starts
+  // the game in this scene, with the player on the tile under the mouse (the
+  // nearest tile of the picture when the mouse is on the name).
   onContextMenu = (e) => {
     const { id, zoomRatio, width, height, runFromHere } = this.props;
-    const pos = getCoords(e.currentTarget);
-    const tX = Math.floor((e.pageX - pos.left) / (8 * zoomRatio));
-    const tY = Math.floor((e.pageY - pos.top) / (8 * zoomRatio));
+    const image =
+      this.containerRef.current &&
+      this.containerRef.current.querySelector(".Scene__Image");
     e.preventDefault();
-    if (tX < 0 || tY < 0 || tX >= width || tY >= height) {
+    if (!image) {
       return;
     }
+    const pos = getCoords(image);
+    const clamp = (v, max) => Math.max(0, Math.min(max - 1, v));
+    const tX = clamp(Math.floor((e.pageX - pos.left) / (8 * zoomRatio)), width);
+    const tY = clamp(Math.floor((e.pageY - pos.top) / (8 * zoomRatio)), height);
     const menu = remote.Menu.buildFromTemplate([
       {
         label: l10n("FIELD_RUN_FROM_HERE"),
@@ -163,6 +168,7 @@ class Scene extends Component {
     return (
       <div
         ref={this.containerRef}
+        onContextMenu={this.onContextMenu}
         className={cx("Scene", {
           "Scene--Selected": selected,
           "Scene--Filtered": sceneFiltered,
@@ -196,7 +202,6 @@ class Scene extends Component {
         <div
           className="Scene__Image"
           onMouseMove={this.onMouseMove}
-          onContextMenu={this.onContextMenu}
           onMouseLeave={this.onMouseLeave}
           style={{
             width: width * TILE_SIZE,
