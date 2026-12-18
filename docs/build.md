@@ -17,6 +17,10 @@ World editor and choose **Run From Here**. The game is built and starts in that 
 player on the tile under the mouse. The project's own start scene and position are not
 changed.
 
+Right-click on the **picture** of the scene, on the tile where you want the player to start. A
+right-click on the scene's **name** also works, but it starts the player on the top row of the
+scene, which is often a wall or outside of the playable area, so the player may be stuck there.
+
 ## Build & Run
 
 The **Build & Run** page gives you full control over building your game:
