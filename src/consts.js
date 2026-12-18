@@ -49,6 +49,7 @@ export const TOOL_ACTORS = "actors";
 export const TOOL_COLLISIONS = "collisions";
 export const TOOL_COLORS = "colors";
 export const TOOL_SCENE = "scene";
+export const TOOL_NOTES = "notes";
 export const TOOL_TRIGGERS = "triggers";
 export const TOOL_ERASER = "eraser";
 

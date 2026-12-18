@@ -6,9 +6,10 @@ import throttle from "lodash/throttle";
 import Scene from "./Scene";
 import WorldHelp from "./WorldHelp";
 import Connections from "./Connections";
+import { NoteView } from "./NoteView";
 import { MIDDLE_MOUSE, TOOL_COLLISIONS, TOOL_COLORS, TOOL_ERASER } from "../../consts";
 import { SceneShape, VariableShape } from "../../store/stateShape";
-import { sceneSelectors, getMaxSceneRight, getMaxSceneBottom } from "../../store/features/entities/entitiesState";
+import { noteSelectors, sceneSelectors, getMaxSceneRight, getMaxSceneBottom } from "../../store/features/entities/entitiesState";
 import editorActions from "../../store/features/editor/editorActions";
 import clipboardActions from "../../store/features/clipboard/clipboardActions";
 import entitiesActions from "../../store/features/entities/entitiesActions";
@@ -242,9 +243,23 @@ class World extends Component {
     this.setState({ hover: false });
   };
 
+  onAddNote = e => {
+    const { addNote, setTool, zoomRatio } = this.props;
+    if (!this.scrollContentsRef.current) {
+      return;
+    }
+    const rect = this.scrollContentsRef.current.getBoundingClientRect();
+    addNote({
+      x: (e.clientX - rect.left) / zoomRatio,
+      y: (e.clientY - rect.top) / zoomRatio
+    });
+    setTool({ tool: "select" });
+  };
+
   render() {
     const {
       scenes,
+      notes,
       scrollWidth,
       scrollHeight,
       tool,
@@ -267,7 +282,12 @@ class World extends Component {
         onMouseDown={this.startWorldDragIfAltOrMiddleClick}
         onScroll={this.onScroll}
       >
-        <div ref={this.scrollContentsRef} className="World__Content">
+        <div
+          ref={this.scrollContentsRef}
+          className="World__Content"
+          style={tool === "notes" ? { cursor: "crosshair" } : undefined}
+          onClick={tool === "notes" ? this.onAddNote : undefined}
+        >
           <div
             ref={this.worldRef}
             className="World__Grid"
@@ -283,6 +303,10 @@ class World extends Component {
               id={sceneId}
               index={index}
             />
+          ))}
+
+          {notes.map(noteId => (
+            <NoteView key={noteId} id={noteId} zoomRatio={zoomRatio} />
           ))}
 
           {showConnections&& (
@@ -315,6 +339,8 @@ World.propTypes = {
   scrollX: PropTypes.number.isRequired,
   scrollY: PropTypes.number.isRequired,
   scenes: PropTypes.arrayOf(PropTypes.string).isRequired,
+  notes: PropTypes.arrayOf(PropTypes.string).isRequired,
+  addNote: PropTypes.func.isRequired,
   zoomRatio: PropTypes.number.isRequired,
   focus: PropTypes.bool.isRequired,
   sceneDefaults: PropTypes.shape({}),
@@ -343,6 +369,7 @@ World.defaultProps = {
 function mapStateToProps(state) {
   const loaded = state.document.loaded;
   const scenes = sceneSelectors.selectIds(state)
+  const notes = noteSelectors.selectIds(state);
   const scenesLookup = sceneSelectors.selectEntities(state);
 
   const {
@@ -383,6 +410,7 @@ function mapStateToProps(state) {
 
   return {
     scenes,
+    notes,
     scrollWidth,
     scrollHeight,
     scrollX,
@@ -401,6 +429,7 @@ function mapStateToProps(state) {
 
 const mapDispatchToProps = {
   addScene: entitiesActions.addScene,
+  addNote: entitiesActions.addNote,
   setTool: editorActions.setTool,
   selectWorld: editorActions.selectWorld,
   removeSelectedEntity: entitiesActions.removeSelectedEntity,

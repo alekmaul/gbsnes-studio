@@ -56,6 +56,8 @@ class ToolPicker extends Component<ToolPickerProps & ToolPickerActionProps, Tool
       this.setTool("colors")(e);
     } else if (e.code === "KeyS") {
       this.setTool("scene")(e);
+    } else if (e.code === "KeyN") {
+      this.setTool("notes")(e);
     } else if (e.code === "KeyE") {
       this.setTool("eraser")(e);
     } else if (e.code === "KeyV") {
@@ -67,7 +69,7 @@ class ToolPicker extends Component<ToolPickerProps & ToolPickerActionProps, Tool
 
   isAddSelected = () => {
     const { selected } = this.props;
-    return ["actors", "triggers", "scene"].indexOf(selected) > -1;
+    return ["actors", "triggers", "scene", "notes"].indexOf(selected) > -1;
   };
 
   openAdd = () => {
@@ -141,6 +143,12 @@ class ToolPicker extends Component<ToolPickerProps & ToolPickerActionProps, Tool
                 title={`${l10n("TOOL_ADD_SCENE_LABEL")} (s)`}
               >
                 {l10n("SCENE")}
+              </MenuItem>
+              <MenuItem
+                onClick={this.setTool("notes")}
+                title={`${l10n("TOOL_ADD_NOTE_LABEL")} (n)`}
+              >
+                {l10n("FIELD_NOTES")}
               </MenuItem>
             </Menu>
           )}
