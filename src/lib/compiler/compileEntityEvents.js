@@ -1,4 +1,5 @@
 import ScriptBuilder from "./scriptBuilder";
+import { resolveConstantArgs } from "./constants";
 import { isVariableField, isPropertyField } from "../helpers/eventSystem";
 
 const STRING_NOT_FOUND = "STRING_NOT_FOUND";
@@ -80,7 +81,11 @@ const compileEntityEvents = (input = [], options = {}) => {
     if (events[command]) {
       try {
         events[command].compile(
-          { ...input[i].args, ...input[i].children },
+          resolveConstantArgs(
+            { ...input[i].args, ...input[i].children },
+            options.constants,
+            warnings
+          ),
           {
             ...helpers,
             ...scriptBuilder,

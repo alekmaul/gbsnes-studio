@@ -1,0 +1,23 @@
+# Constants
+
+A constant is a name for a number that you use in several places, for example the speed of an
+enemy or the number of lives. Change it once and every script that uses it follows.
+
+## Creating a constant
+
+In the navigator (left side), open the **Constants** list and click **+**. Select the constant to
+rename it and to set its value (a whole number between -32768 and 32767). Use **Delete Constant**
+to remove it.
+
+## Using a constant
+
+- In any field that accepts a number or a variable, click the small connector icon next to the
+  field and choose **constant**, then pick one from the list.
+- In a math expression, write the name between `@` signs, for example `$L0$ + @SPEED@`.
+
+## Good to know
+
+- Constants are replaced by their value when the game is built. Nothing about them exists in the ROM,
+  and they cannot be changed while the game runs (use a variable for that).
+- If a constant is deleted while a script still uses it, the build uses 0 and shows a warning.
+- Only the fields that already accept a variable can take a constant.

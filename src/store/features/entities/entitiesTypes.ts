@@ -78,6 +78,13 @@ export type Variable = {
   symbol?: string;
 };
 
+/** A named number, replaced by its value when the game is built */
+export type Constant = {
+  id: string;
+  name: string;
+  value: number;
+};
+
 export type CustomEventVariable = {
   id: string;
   name: string;
@@ -283,6 +290,7 @@ export type ProjectEntitiesData = {
   emotes: Emote[];
   soundEffects: SoundEffect[];
   variables: Variable[];
+  constants: Constant[];
 };
 
 export interface EntitiesState {
@@ -301,6 +309,7 @@ export interface EntitiesState {
   emotes: EntityState<Emote>;
   soundEffects: EntityState<SoundEffect>;
   variables: EntityState<Variable>;
+  constants: EntityState<Constant>;
   engineFieldValues: EntityState<EngineFieldValue>;
 }
 

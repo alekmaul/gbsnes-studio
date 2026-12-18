@@ -34,6 +34,7 @@ import { SliderField } from "../ui/form/SliderField";
 import { CheckboxField } from "../ui/form/CheckboxField";
 import { Input } from "../ui/form/Input";
 import { Select } from "../ui/form/Select";
+import { constantSelectors } from "../../store/features/entities/entitiesState";
 import compilerTarget from "../../lib/compiler/targets";
 
 const argValue = (arg) => {
@@ -55,7 +56,7 @@ class ScriptEventFormInput extends Component {
       // Toggle direction
       newValue = "";
     }
-    if (type === "select") {
+    if (type === "select" || type === "constant") {
       newValue = newValue.value;
     }
     if (updateFn) {
@@ -78,7 +79,10 @@ class ScriptEventFormInput extends Component {
       let replaceValue = null;
       const defaultValue = field.defaultValue[newType];
 
-      if (defaultValue === "LAST_VARIABLE") {
+      if (newType === "constant") {
+        const first = this.props.constants && this.props.constants[0];
+        replaceValue = first ? first.id : "";
+      } else if (defaultValue === "LAST_VARIABLE") {
         replaceValue = scope === "customEvents" ? "0" : "L0";
       } else if (defaultValue !== undefined) {
         replaceValue = defaultValue;
@@ -184,6 +188,22 @@ class ScriptEventFormInput extends Component {
           id={id}
           name={id}
           value={currentValue}
+          options={options}
+          onChange={this.onChange}
+        />
+      );
+    }
+    if (type === "constant") {
+      const options = (this.props.constants || []).map((c) => ({
+        value: c.id,
+        label: `${c.name || "Constant"} (${c.value})`
+      }));
+      const currentConstant = options.find((o) => o.value === value) || options[0];
+      return (
+        <Select
+          id={id}
+          name={id}
+          value={currentConstant}
           options={options}
           onChange={this.onChange}
         />
@@ -361,6 +381,7 @@ class ScriptEventFormInput extends Component {
               args={args}
               onChange={this.onChangeUnionValue}
               scope={scope}
+              constants={this.props.constants}
             />
           </div>
           <DropdownButton
@@ -369,7 +390,9 @@ class ScriptEventFormInput extends Component {
             showArrow={false}
             label={<ConnectIcon connected={currentType !== "number"} />}
           >
-            {field.types.map((type) =>
+            {(field.types.indexOf("number") > -1 && field.types.indexOf("constant") === -1
+              ? field.types.concat(["constant"])
+              : field.types).map((type) =>
               <MenuItem key={type} onClick={this.onChangeUnionType(type)}>
                 {type === currentType ? <CheckIcon /> : <BlankIcon />} {type}
               </MenuItem>
@@ -412,6 +435,7 @@ function mapStateToProps(state) {
     : "global";
   return {
     scope,
+    constants: constantSelectors.selectAll(state),
   };
 }
 

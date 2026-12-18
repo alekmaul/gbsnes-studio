@@ -101,6 +101,10 @@
   "SIDEBAR_ON_UPDATE": "On Update",
   "SIDEBAR_SCENES": "Scenes",
   "SIDEBAR_VARIABLES": "Variables",
+  "SIDEBAR_CONSTANTS": "Constants",
+  "SIDEBAR_ADD_CONSTANT": "Add Constant",
+  "MENU_DELETE_CONSTANT": "Delete Constant",
+  "FIELD_CONSTANT": "Constant",
   "SIDEBAR_VARIABLE_USES": "Variable Uses",
 
   "// 6": "Form Fields ----------------------------------------------",
