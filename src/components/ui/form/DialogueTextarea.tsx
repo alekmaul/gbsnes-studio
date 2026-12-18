@@ -6,7 +6,7 @@ import keyBy from "lodash/keyBy";
 import { Dictionary } from "@reduxjs/toolkit";
 import { totalLength } from "../../../lib/helpers/trimlines";
 import l10n from "../../../lib/helpers/l10n";
-import { Font } from "../../../store/features/entities/entitiesTypes";
+import { Constant, Font } from "../../../store/features/entities/entitiesTypes";
 
 const speedCodes = [
   {
@@ -149,6 +149,13 @@ const DialogueTextareaWrapper = styled.div`
     color: ${(props) => props.theme.colors.token.text};
   }
 
+  .Mentions__TokenConstant {
+    background: #ce93d8;
+    box-shadow: 0 0 0px 1px #ce93d8;
+    border-radius: 5px;
+    color: ${(props) => props.theme.colors.token.text};
+  }
+
   .Mentions__TokenSpeed,
   .Mentions__TokenFont {
     background: ${(props) => props.theme.colors.token.speed};
@@ -194,12 +201,26 @@ const searchVariables = (variables: NamedVariable[], wrapper: string) => (
     }));
 };
 
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// The constants whose name matches what is typed after "@"
+const searchConstants = (constants: Constant[]) => (
+  query: string
+): SuggestionDataItem[] => {
+  const upperSearch = query.toUpperCase();
+  return constants
+    .filter((c) => c.name && c.name.toUpperCase().indexOf(upperSearch) > -1)
+    .slice(0, 5)
+    .map((c) => ({ id: c.name, display: `@${c.name}@ : ${c.value}` }));
+};
+
 export interface DialogueTextareaProps {
   id?: string;
   value: string;
   placeholder?: string;
   variables: NamedVariable[];
   fonts?: Font[];
+  constants?: Constant[];
   maxlength?: number;
   onChange: (newValue: string) => void;
 }
@@ -210,6 +231,7 @@ export const DialogueTextarea: FC<DialogueTextareaProps> = ({
   onChange,
   variables,
   fonts = [],
+  constants = [],
   maxlength,
   placeholder,
 }) => {
@@ -250,6 +272,25 @@ export const DialogueTextarea: FC<DialogueTextareaProps> = ({
           displayTransform={(variable) =>
             "#" + (variablesLookup[variable]?.name || variable + "#")
           }
+        />
+        <Mention
+          className="Mentions__TokenConstant"
+          trigger={/(@([^@\s]*))$/}
+          markup="@__id__@"
+          data={searchConstants(constants)}
+          regex={
+            constants.some((c) => c.name)
+              ? new RegExp(
+                  "@(" +
+                    constants
+                      .filter((c) => c.name)
+                      .map((c) => escapeRegex(c.name))
+                      .join("|") +
+                    ")@"
+                )
+              : /(?!)()/
+          }
+          displayTransform={(name) => "@" + name + "@"}
         />
         <Mention
           className="Mentions__TokenSpeed"
