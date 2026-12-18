@@ -7,6 +7,9 @@ import lightThemeWin from "./lightThemeWin";
 import darkThemeWin from "./darkThemeWin";
 import neonTheme from "./neonTheme";
 import settings from "electron-settings";
+import merge from "lodash/merge";
+import cloneDeep from "lodash/cloneDeep";
+import { findThemePlugin } from "../../../lib/plugins/themePlugins";
 import { ThemeInterface } from "./ThemeInterface";
 
 const { nativeTheme } = remote;
@@ -40,10 +43,18 @@ const Provider: FC = ({ children }) => {
   const [theme, setTheme] = useState<ThemeInterface>(lightTheme);
   useEffect(() => {
     const updateAppTheme = () => {
-      const themeId = toThemeId(
-        settings.get?.("theme"),
-        nativeTheme?.shouldUseDarkColors
-      );
+      const wanted = settings.get?.("theme");
+      const userData = remote?.app?.getPath("userData");
+      const pluginTheme = userData ? findThemePlugin(userData, wanted) : undefined;
+      if (pluginTheme) {
+        // a theme plugin: the colours it gives over the standard dark/light theme
+        const base = (process.platform === "darwin" ? themes : windowsThemes)[
+          pluginTheme.type
+        ];
+        setTheme(merge(cloneDeep(base), pluginTheme.colors));
+        return;
+      }
+      const themeId = toThemeId(wanted, nativeTheme?.shouldUseDarkColors);
       if (process.platform === "darwin") {
         setTheme(themes[themeId]);
       } else {

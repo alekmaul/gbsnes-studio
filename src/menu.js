@@ -13,6 +13,13 @@ const buildMenu = async (plugins = []) => {
   const l10nHelpers = require("./lib/helpers/l10n");
   const l10n = l10nHelpers.default;
   const locales = l10nHelpers.locales;
+  // theme plugins, installed once for the user
+  // eslint-disable-next-line global-require
+  const { listThemePlugins } = require("./lib/plugins/themePlugins");
+  const themePlugins = listThemePlugins(
+    // eslint-disable-next-line global-require
+    require("electron").app.getPath("userData")
+  );
 
   const template = [
     {
@@ -246,7 +253,18 @@ const buildMenu = async (plugins = []) => {
                 notifyListeners("updateSetting", "theme", "dark");
               }
             }
-          ]
+          ].concat(
+            themePlugins.length > 0 ? [{ type: "separator" }] : [],
+            themePlugins.map(t => ({
+              id: `theme-${t.id}`,
+              label: t.name,
+              type: "checkbox",
+              checked: settings.get("theme") === t.id,
+              click() {
+                notifyListeners("updateSetting", "theme", t.id);
+              }
+            }))
+          )
         },
         {
           label: l10n("MENU_LANGUAGE"),
@@ -266,7 +284,7 @@ const buildMenu = async (plugins = []) => {
             locales.map(locale => {
               return {
                 id: `locale-${locale}`,
-                label: locale,
+                label: l10nHelpers.localeLabel(locale),
                 type: "checkbox",
                 checked: settings.get("locale") === locale,
                 click() {

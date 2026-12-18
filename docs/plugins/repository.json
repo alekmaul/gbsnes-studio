@@ -7,6 +7,18 @@
   "url": "https://github.com/alekmaul/gbsnes-studio",
   "plugins": [
     {
+      "id": "example-lang",
+      "type": "lang",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "English (pirate)",
+      "author": "alekmaul",
+      "description": "A few menu texts in pirate English. An example of a language plugin: lang.json only needs the texts it changes, the others stay in English.",
+      "license": "MIT",
+      "filename": "example-lang-1.0.0.zip",
+      "sha256": "3fcdfcda178d89af1c38ab56ecfe08a79aadb81a0f91510c09e390d4b5cb073f"
+    },
+    {
       "id": "example-native-event",
       "type": "enginePlugin",
       "version": "1.0.0",
@@ -32,6 +44,30 @@
       "license": "MIT",
       "filename": "example-sound-pack-1.0.0.zip",
       "sha256": "6025cb6fbb978864a89a93161bc7e7ec470943eba8868d086c14e0db8c63c889"
+    },
+    {
+      "id": "example-template",
+      "type": "template",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "Example blank project",
+      "author": "alekmaul",
+      "description": "A copy of the blank SNES project. An example of a template plugin: project.gbsproj, its assets and an optional thumbnail.png.",
+      "license": "MIT",
+      "filename": "example-template-1.0.0.zip",
+      "sha256": "14ecd065594f81871d6d67d34b3e78b5ad54e509ae131cfa430a34a6dd975d1c"
+    },
+    {
+      "id": "example-theme",
+      "type": "theme",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "Example theme (green)",
+      "author": "alekmaul",
+      "description": "A dark theme with a green accent. An example of a theme plugin: theme.json only holds the colours it changes.",
+      "license": "MIT",
+      "filename": "example-theme-1.0.0.zip",
+      "sha256": "0601a346c16bb732581d0766566feda9929d456bd530a3de1eb612b6c07bc704"
     }
   ]
 }

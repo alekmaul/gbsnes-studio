@@ -3,6 +3,7 @@
  * installed plugins, install/update from the repository, remove.
  */
 import { listInstalledPlugins } from "./pluginManifest";
+import { rootForPluginType } from "./globalPlugins";
 import {
   RepositoryPlugin,
   PluginRepository,
@@ -27,10 +28,19 @@ export interface PluginRow {
 export const rowsFor = (
   repository: PluginRepository,
   projectRoot: string,
-  appVersion: string
+  appVersion: string,
+  globalRoot: string = projectRoot
 ): PluginRow[] => {
-  const installed = listInstalledPlugins(projectRoot, appVersion).plugins;
+  const installedProject = listInstalledPlugins(projectRoot, appVersion).plugins;
+  const installedGlobal =
+    globalRoot === projectRoot
+      ? installedProject
+      : listInstalledPlugins(globalRoot, appVersion).plugins;
   return repository.plugins.map((plugin) => {
+    const installed =
+      rootForPluginType(plugin.type, projectRoot, globalRoot) === projectRoot
+        ? installedProject
+        : installedGlobal;
     const found = installed.find((i) => i.manifest.id === plugin.id);
     const compatible = listCompatible(plugin, appVersion);
     if (!found) {

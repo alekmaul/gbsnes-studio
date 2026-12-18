@@ -1,0 +1,10 @@
+{
+  "id": "example-lang",
+  "type": "lang",
+  "version": "1.0.0",
+  "gbsVersion": "^2.0.0",
+  "name": "English (pirate)",
+  "author": "alekmaul",
+  "description": "A few menu texts in pirate English. An example of a language plugin: lang.json only needs the texts it changes, the others stay in English.",
+  "license": "MIT"
+}

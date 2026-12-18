@@ -1,11 +1,14 @@
 import React, { FC, useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import settings from "electron-settings";
+import { remote } from "electron";
 import styled from "styled-components";
 import { RootState } from "../../store/configureStore";
 import projectActions from "../../store/features/project/projectActions";
 import { Button } from "../../components/ui/buttons/Button";
 import { OFFICIAL_REPOSITORY_URL } from "../../lib/plugins/pluginRepository";
+import { rootForPluginType } from "../../lib/plugins/globalPlugins";
+import { isGlobalPluginType } from "../../lib/plugins/pluginManifest";
 import {
   PluginRow,
   rowsFor,
@@ -63,6 +66,7 @@ const userRepositories = (): string[] => {
 const PluginsPage: FC = () => {
   const dispatch = useDispatch();
   const projectRoot = useSelector((state: RootState) => state.document.root);
+  const globalRoot: string = remote.app.getPath("userData");
   const [repos, setRepos] = useState<string[]>(userRepositories());
   const [repoUrl, setRepoUrl] = useState<string>(OFFICIAL_REPOSITORY_URL);
   const [repoName, setRepoName] = useState<string>("");
@@ -79,7 +83,7 @@ const PluginsPage: FC = () => {
     try {
       const repository = await loadRepository(repoUrl);
       setRepoName(repository.name);
-      setRows(rowsFor(repository, projectRoot, VERSION));
+      setRows(rowsFor(repository, projectRoot, VERSION, globalRoot));
       return true;
     } catch (e) {
       setRows([]);
@@ -88,7 +92,7 @@ const PluginsPage: FC = () => {
     } finally {
       setBusy(false);
     }
-  }, [repoUrl, projectRoot]);
+  }, [repoUrl, projectRoot, globalRoot]);
 
   useEffect(() => {
     setMessage("");
@@ -140,7 +144,7 @@ const PluginsPage: FC = () => {
     setBusy(false);
     try {
       const repository = await loadRepository(repoUrl);
-      setRows(rowsFor(repository, projectRoot, VERSION));
+      setRows(rowsFor(repository, projectRoot, VERSION, globalRoot));
     } catch (e) {
       // keep the message of the action
     }
@@ -156,12 +160,28 @@ const PluginsPage: FC = () => {
         return;
       }
     }
-    run(() => installFromRepository(repoUrl, projectRoot, row.plugin, VERSION, allow));
+    run(() => installFromRepository(
+        repoUrl,
+        rootForPluginType(row.plugin.type, projectRoot, globalRoot),
+        row.plugin,
+        VERSION,
+        allow
+      ));
   };
 
   const onRemove = (row: PluginRow) => {
-    if (window.confirm(`Remove "${row.plugin.name}" from this project?`)) {
-      run(() => removePlugin(projectRoot, row.plugin.id));
+    const global = isGlobalPluginType(row.plugin.type);
+    if (
+      window.confirm(
+        `Remove "${row.plugin.name}" ${global ? "from this computer" : "from this project"}?`
+      )
+    ) {
+      run(() =>
+        removePlugin(
+          rootForPluginType(row.plugin.type, projectRoot, globalRoot),
+          row.plugin.id
+        )
+      );
     }
   };
 
@@ -238,14 +258,15 @@ const PluginsPage: FC = () => {
             <h2>{selected.plugin.name}</h2>
             <Small>
               {repoName} - {selected.plugin.author} - version {selected.plugin.version}
-              {selected.installedVersion && ` (in this project: ${selected.installedVersion})`}
+              {selected.installedVersion &&
+                ` (${isGlobalPluginType(selected.plugin.type) ? "installed" : "in this project"}: ${selected.installedVersion})`}
               {!selected.compatible && ` - made for ${selected.plugin.gbsVersion}`}
             </Small>
             <p>{selected.plugin.description}</p>
             <p>
               {selected.status === "available" && (
                 <Button variant="primary" disabled={busy} onClick={() => onInstall(selected)}>
-                  Add to Project
+                  {isGlobalPluginType(selected.plugin.type) ? "Install" : "Add to Project"}
                 </Button>
               )}
               {selected.status === "update" && (
@@ -255,7 +276,7 @@ const PluginsPage: FC = () => {
               )}{" "}
               {selected.status !== "available" && (
                 <Button disabled={busy} onClick={() => onRemove(selected)}>
-                  Remove from Project
+                  {isGlobalPluginType(selected.plugin.type) ? "Remove" : "Remove from Project"}
                 </Button>
               )}
             </p>

@@ -35,6 +35,7 @@ import contributors from "../../../contributors.json";
 import sneshtmlPreview from "../../assets/templatePreview/sneshtml.mp4";
 import snesblankPreview from "../../assets/templatePreview/snesblank.png";
 import snesgbs2Preview from "../../assets/templatePreview/snesgbs2.mp4";
+import { listTemplatePlugins } from "../../lib/plugins/templatePlugins";
 import useWindowFocus from "../ui/hooks/use-window-focus";
 
 const { dialog, shell } = remote;
@@ -114,6 +115,17 @@ export default () => {
   const forceTab = urlParams.get("tab");
   const initialTab = toSplashTab(forceTab || getLastUsedTab());
 
+  const globalRoot = remote.app.getPath("userData");
+  const allTemplates = React.useMemo(
+    () => [
+      ...templates,
+      ...listTemplatePlugins(globalRoot).map((t) => ({
+        ...t,
+        videoPreview: false,
+      })),
+    ],
+    [globalRoot]
+  );
   const [templateId, setTemplateId] = useState("snesgbs2");
   const [section, setSection] = useState<SplashTab>(initialTab);
   const [recentProjects, setRecentProjects] = useState<ProjectInfo[]>([]);
@@ -197,6 +209,7 @@ export default () => {
         name,
         target: templateId,
         path,
+        globalRoot,
       });
       ipcRenderer.send("open-project", { projectPath });
     } catch (err) {
@@ -284,7 +297,7 @@ export default () => {
                 >
                   <SplashTemplateSelect
                     name="template"
-                    templates={templates}
+                    templates={allTemplates}
                     value={templateId}
                     onChange={setTemplateId}
                   />

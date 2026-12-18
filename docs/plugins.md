@@ -188,3 +188,46 @@ The repository lists each plugin with the fields of its `plugin.json` plus:
 
 The source code of the project has a tool which builds the official repository from the
 plugin folders in `plugins-src/` (`yarn plugins:build`). It can be used as a model.
+
+## Global plugins: themes, languages and project templates
+
+Three types of plugin are installed once for you, not in a project. The Plugin Manager shows
+**Install** / **Remove** for them instead of "Add to Project". They are stored in the
+`plugins` folder of the application's data folder.
+
+Restart the editor after installing or removing one, so the menus and the New Project page
+show it.
+
+### Theme (`"type": "theme"`)
+
+```
+plugin.json
+theme.json     {"name": "My theme", "type": "dark", "colors": {"highlight": "#2e9e5b"}}
+theme.css      (optional) extra CSS for the older parts of the editor
+```
+
+`type` is `dark` or `light`: it is the standard theme your colours are applied over, so
+`theme.json` only lists what you change. The colour names are the ones of
+`src/components/ui/theme/darkTheme.ts`. Choose it in **View > Theme**.
+
+### Language (`"type": "lang"`)
+
+```
+plugin.json
+lang.json      {"SIDEBAR_SCENES": "Islands", ...}
+```
+
+The keys are those of `src/lang/en.json`. A key you leave out stays in English. Choose it in
+**View > Language**.
+
+### Project template (`"type": "template"`)
+
+```
+plugin.json
+project.gbsproj    like appData/templates/*/project.gbsproj (___PROJECT_NAME___ is replaced)
+assets/...         the rest of the project
+thumbnail.png      (optional) shown on the New Project page
+```
+
+Examples of the three are in `plugins-src/example-theme`, `example-lang` and `example-template`.
+

@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Global plugins**: themes (`theme.json`), languages (`lang.json`) and project templates
+  (`project.gbsproj`) can now be installed from the Plugin Manager, once for you instead of in a
+  project. Themes and languages are chosen in the menu, templates on the New Project page.
+  Three examples are in the official repository.
 - **Run From Here**: right-click on a scene in the World editor to build and play the game
   from that scene, with the player on the tile under the mouse. The project's start settings
   are not changed.

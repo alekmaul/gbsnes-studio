@@ -1,0 +1,8 @@
+{
+  "name": "Example green",
+  "type": "dark",
+  "colors": {
+    "highlight": "#2e9e5b",
+    "highlightText": "#ffffff"
+  }
+}

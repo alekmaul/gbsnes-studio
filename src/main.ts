@@ -517,6 +517,15 @@ menu.on("updateSetting", (setting: string, value: any) => {
     menu.ref().getMenuItemById("themeDefault").checked = value === undefined;
     menu.ref().getMenuItemById("themeLight").checked = value === "light";
     menu.ref().getMenuItemById("themeDark").checked = value === "dark";
+    // theme plugins (items are "theme-plugin:<folder>")
+    require("./lib/plugins/themePlugins")
+      .listThemePlugins(app.getPath("userData"))
+      .forEach((t: { id: string }) => {
+        const item = menu.ref().getMenuItemById(`theme-${t.id}`);
+        if (item) {
+          item.checked = value === t.id;
+        }
+      });
     splashWindow && splashWindow.webContents.send("update-theme", value);
     mainWindow && mainWindow.webContents.send("update-theme", value);
   } else if (setting === "locale") {

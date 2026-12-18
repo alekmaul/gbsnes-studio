@@ -1,0 +1,10 @@
+{
+  "id": "example-template",
+  "type": "template",
+  "version": "1.0.0",
+  "gbsVersion": "^2.0.0",
+  "name": "Example blank project",
+  "author": "alekmaul",
+  "description": "A copy of the blank SNES project. An example of a template plugin: project.gbsproj, its assets and an optional thumbnail.png.",
+  "license": "MIT"
+}

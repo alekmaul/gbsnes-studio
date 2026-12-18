@@ -3,6 +3,7 @@
 /* eslint-disable no-console */
 import electron from "electron";
 import glob from "glob";
+import fs from "fs";
 import Path from "path";
 import settings from "electron-settings";
 import en from "../../lang/en.json";
@@ -10,16 +11,69 @@ import { localesRoot } from "../../consts";
 
 const localesPath = `${localesRoot}/*.json`;
 
+const app = electron.app || (electron.remote && electron.remote.app);
+
+// Language plugins (type "lang"), installed once for the user:
+// <userData>/plugins/<id>/plugin.json + lang.json (the same keys as src/lang/en.json)
+export const PLUGIN_LOCALE_PREFIX = "plugin:";
+
+export const pluginLocales = () => {
+  try {
+    const dir = Path.join(app.getPath("userData"), "plugins");
+    return fs
+      .readdirSync(dir)
+      .map(folder => {
+        try {
+          const manifest = JSON.parse(
+            fs.readFileSync(Path.join(dir, folder, "plugin.json"), "utf8")
+          );
+          if (
+            manifest.type !== "lang" ||
+            !fs.existsSync(Path.join(dir, folder, "lang.json"))
+          ) {
+            return null;
+          }
+          return {
+            locale: PLUGIN_LOCALE_PREFIX + folder,
+            name: manifest.name || folder,
+            file: Path.join(dir, folder, "lang.json")
+          };
+        } catch (e) {
+          return null;
+        }
+      })
+      .filter(Boolean);
+  } catch (e) {
+    return [];
+  }
+};
+
 export const locales = glob
   .sync(localesPath)
-  .map(path => Path.basename(path, ".json"));
+  .map(path => Path.basename(path, ".json"))
+  .concat(pluginLocales().map(p => p.locale));
 
-const app = electron.app || (electron.remote && electron.remote.app);
+/** What the language menu shows for a locale */
+export const localeLabel = locale => {
+  const plugin = pluginLocales().find(p => p.locale === locale);
+  return plugin ? plugin.name : locale;
+};
 const settingsLocale = app && settings.get("locale");
 const systemLocale = app ? app.getLocale() : "en";
 const appLocale = settingsLocale || systemLocale;
 
 export const languageOverrides = locale => {
+  if (typeof locale === "string" && locale.startsWith(PLUGIN_LOCALE_PREFIX)) {
+    const plugin = pluginLocales().find(p => p.locale === locale);
+    if (plugin) {
+      try {
+        return JSON.parse(fs.readFileSync(plugin.file, "utf8"));
+      } catch (e) {
+        console.warn("Cannot read the language plugin, falling back to en");
+      }
+    }
+    return {};
+  }
   if (locale && locale !== "en") {
     try {
       return __non_webpack_require__(`${localesRoot}/${locale}.json`);

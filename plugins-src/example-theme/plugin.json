@@ -1,0 +1,10 @@
+{
+  "id": "example-theme",
+  "type": "theme",
+  "version": "1.0.0",
+  "gbsVersion": "^2.0.0",
+  "name": "Example theme (green)",
+  "author": "alekmaul",
+  "description": "A dark theme with a green accent. An example of a theme plugin: theme.json only holds the colours it changes.",
+  "license": "MIT"
+}
