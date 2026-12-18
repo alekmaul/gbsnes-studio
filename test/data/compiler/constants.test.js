@@ -88,3 +88,23 @@ describe("constants with spaces in their name", () => {
     expect(out.text).toBe("a@b 3 c");
   });
 });
+
+describe("constants in a plain number field", () => {
+  const fields = [
+    { key: "time", type: "number" },
+    { key: "x", type: "union" },
+  ];
+  test("a plain field gets the number, a union field a number object", () => {
+    const out = resolveConstantArgs(
+      {
+        time: { type: "constant", value: "c1" },
+        x: { type: "constant", value: "c2" },
+      },
+      constants,
+      undefined,
+      fields
+    );
+    expect(out.time).toBe(5);
+    expect(out.x).toEqual({ type: "number", value: -3 });
+  });
+});

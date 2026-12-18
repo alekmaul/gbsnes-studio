@@ -84,7 +84,8 @@ const compileEntityEvents = (input = [], options = {}) => {
           resolveConstantArgs(
             { ...input[i].args, ...input[i].children },
             options.constants,
-            warnings
+            warnings,
+            events[command].fields
           ),
           {
             ...helpers,

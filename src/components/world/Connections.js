@@ -40,9 +40,9 @@ const calculateTransitionCoords = ({
   const destY = destScene.y;
 
   const x1 = startX + (entityX + entityWidth / 2) * 8;
-  const x2 = destX + (event.args.x || 0) * 8 + 5;
+  const x2 = destX + (Number(event.args.x) || 0) * 8 + 5;
   const y1 = 20 + startY + (entityY + entityHeight / 2) * 8;
-  const y2 = 20 + destY + (event.args.y || 0) * 8 + 5;
+  const y2 = 20 + destY + (Number(event.args.y) || 0) * 8 + 5;
 
   const xDiff = Math.abs(x1 - x2);
   const yDiff = Math.abs(y1 - y2);

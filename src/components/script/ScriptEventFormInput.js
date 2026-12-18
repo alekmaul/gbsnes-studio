@@ -39,7 +39,7 @@ import compilerTarget from "../../lib/compiler/targets";
 
 const argValue = (arg) => {
   if(arg && arg.value !== undefined) {
-    if(arg.type === "variable" || arg.type === "property") {
+    if(arg.type === "variable" || arg.type === "property" || arg.type === "constant") {
       return undefined;
     }
     return arg.value;
@@ -139,7 +139,24 @@ class ScriptEventFormInput extends Component {
       );
     }
     if (type === "number") {
-      return (
+      const constants = this.props.constants || [];
+      const isConstant = !!value && typeof value === "object" && value.type === "constant";
+      const numberInput = isConstant ? (
+        <Select
+          id={id}
+          name={id}
+          value={
+            constants
+              .map((c) => ({ value: c.id, label: `${c.name || "Constant"} (${c.value})` }))
+              .find((o) => o.value === value.value)
+          }
+          options={constants.map((c) => ({
+            value: c.id,
+            label: `${c.name || "Constant"} (${c.value})`
+          }))}
+          onChange={(o) => this.props.onChange({ type: "constant", value: o.value }, this.props.index)}
+        />
+      ) : (
         <Input
           id={id}
           type="number"
@@ -150,6 +167,33 @@ class ScriptEventFormInput extends Component {
           placeholder={field.placeholder || defaultValue}
           onChange={this.onChange}
         />
+      );
+      if (this.props.noConstant || (constants.length === 0 && !isConstant)) {
+        return numberInput;
+      }
+      return (
+        <div style={{display: "flex", alignItems:"center"}}>
+          <div style={{flexGrow:1, marginRight: 2}}>{numberInput}</div>
+          <DropdownButton
+            transparent
+            small
+            showArrow={false}
+            label={<ConnectIcon connected={isConstant} />}
+          >
+            <MenuItem onClick={() => this.props.onChange(
+              field.defaultValue !== undefined && typeof field.defaultValue !== "object" ? field.defaultValue : 0,
+              this.props.index
+            )}>
+              {!isConstant ? <CheckIcon /> : <BlankIcon />} number
+            </MenuItem>
+            <MenuItem onClick={() => this.props.onChange(
+              { type: "constant", value: constants[0] ? constants[0].id : "" },
+              this.props.index
+            )}>
+              {isConstant ? <CheckIcon /> : <BlankIcon />} constant
+            </MenuItem>
+          </DropdownButton>
+        </div>
       );
     }
     if (type === "slider") {
@@ -382,6 +426,7 @@ class ScriptEventFormInput extends Component {
               onChange={this.onChangeUnionValue}
               scope={scope}
               constants={this.props.constants}
+              noConstant
             />
           </div>
           <DropdownButton

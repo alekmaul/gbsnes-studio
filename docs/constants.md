@@ -11,7 +11,7 @@ to remove it.
 
 ## Using a constant
 
-- In any field that accepts a number or a variable, click the small connector icon next to the
+- In any number field, click the small connector icon next to the
   field and choose **constant**, then pick one from the list.
 - In a dialogue text, write `@NAME@` and it is replaced by the value, for example `You have @LIVES@ lives`. A name that does not exist is left as typed.
 - In a math expression, write the name between `@` signs, for example `$L0$ + @SPEED@`.
@@ -21,4 +21,5 @@ to remove it.
 - Constants are replaced by their value when the game is built. Nothing about them exists in the ROM,
   and they cannot be changed while the game runs (use a variable for that).
 - If a constant is deleted while a script still uses it, the build uses 0 and shows a warning.
-- Only the fields that already accept a variable can take a constant.
+- Number fields (time, speed, position...) can take a constant too: when at least one constant exists, a small connector icon appears next to the field.
+- Other kinds of fields (lists, checkboxes, sliders) cannot.

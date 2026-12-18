@@ -3,7 +3,7 @@
 
 // {type:"constant", value:"<id>"} -> {type:"number", value:N}, at any depth
 // of an event's args. Unknown constant: 0 and a warning.
-export const resolveConstantArgs = (args, constants = [], warnings) => {
+export const resolveConstantArgs = (args, constants = [], warnings, fields) => {
   if (typeof args === "string") {
     // @NAME@ in a text (dialogue...): only the names that exist are replaced,
     // any other "@" stays as typed. Names may contain spaces.
@@ -35,6 +35,23 @@ export const resolveConstantArgs = (args, constants = [], warnings) => {
   const out = {};
   Object.keys(args).forEach((key) => {
     const v = args[key];
+    // a plain number field (not a union): the constant becomes the number itself
+    const field = fields && fields.find((f) => f.key === key);
+    if (
+      field &&
+      field.type !== "union" &&
+      v &&
+      typeof v === "object" &&
+      v.type === "constant"
+    ) {
+      const constant = constants.find((c) => c.id === v.value);
+      if (!constant && warnings) {
+        warnings(`Constant "${v.value}" not found, 0 used instead.`);
+      }
+      out[key] = constant ? constant.value : 0;
+      changed = true;
+      return;
+    }
     // children (script arrays) are compiled later with their own events
     if (key === "true" || key === "false" || key === "script") {
       out[key] = v;

@@ -14,7 +14,7 @@ const TILE_SIZE = 8;
 
 const argValue = (arg) => {
   if(arg && arg.value) {
-    if(arg.type === "variable" || arg.type === "property") {
+    if(arg.type === "variable" || arg.type === "property" || arg.type === "constant") {
       return undefined;
     }
     return arg.value;
