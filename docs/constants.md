@@ -13,6 +13,7 @@ to remove it.
 
 - In any field that accepts a number or a variable, click the small connector icon next to the
   field and choose **constant**, then pick one from the list.
+- In a dialogue text, write `@NAME@` and it is replaced by the value, for example `You have @LIVES@ lives`. A name that does not exist is left as typed.
 - In a math expression, write the name between `@` signs, for example `$L0$ + @SPEED@`.
 
 ## Good to know

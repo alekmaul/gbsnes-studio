@@ -4,6 +4,16 @@
 // {type:"constant", value:"<id>"} -> {type:"number", value:N}, at any depth
 // of an event's args. Unknown constant: 0 and a warning.
 export const resolveConstantArgs = (args, constants = [], warnings) => {
+  if (typeof args === "string") {
+    // @NAME@ in a text (dialogue...): only the names that exist are replaced,
+    // any other "@" stays as typed
+    return args.indexOf("@") === -1
+      ? args
+      : args.replace(/@([^@\s]+)@/g, (match, name) => {
+          const constant = constants.find((c) => c.name === name);
+          return constant ? `${constant.value}` : match;
+        });
+  }
   if (!args || typeof args !== "object") {
     return args;
   }

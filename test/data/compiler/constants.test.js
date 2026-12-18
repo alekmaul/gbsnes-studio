@@ -37,6 +37,16 @@ describe("resolveConstantArgs", () => {
   });
 });
 
+describe("constants in texts", () => {
+  test("known names are replaced, others stay", () => {
+    const out = resolveConstantArgs(
+      { text: ["Speed @SPEED@ and @UNKNOWN@ and a@b"] },
+      constants
+    );
+    expect(out.text[0]).toBe("Speed 5 and @UNKNOWN@ and a@b");
+  });
+});
+
 describe("replaceConstantTokens", () => {
   test("replaces @NAME@ by the value", () => {
     expect(replaceConstantTokens("$L0$ + @SPEED@", constants)).toBe("$L0$ + 5");
