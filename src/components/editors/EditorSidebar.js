@@ -7,6 +7,7 @@ import { SceneEditor } from "./SceneEditor";
 import { WorldEditor } from "./WorldEditor";
 import CustomEventEditor from "./CustomEventEditor";
 import { VariableEditor } from "./VariableEditor";
+import { ConstantEditor } from "./ConstantEditor";
 
 class EditorSidebar extends Component {
   render() {
@@ -28,6 +29,9 @@ class EditorSidebar extends Component {
     }
     if (type === "variable") {
       return <VariableEditor id={entityId} />;
+    }
+    if (type === "constant") {
+      return <ConstantEditor key={entityId} id={entityId} />;
     }
     return <div />;
   }

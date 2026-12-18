@@ -44,6 +44,7 @@ const fontsSchema = new schema.Entity("fonts");
 const emotesSchema = new schema.Entity("emotes");
 const soundEffectsSchema = new schema.Entity("soundEffects");
 const variablesSchema = new schema.Entity("variables");
+const constantsSchema = new schema.Entity("constants");
 const sceneSchema = new schema.Entity("scenes", {
   actors: [actorSchema],
   triggers: [triggerSchema],
@@ -61,6 +62,7 @@ const projectSchema = {
   emotes: [emotesSchema],
   soundEffects: [soundEffectsSchema],
   variables: [variablesSchema],
+  constants: [constantsSchema],
   customEvents: [customEventsSchema],
   engineFieldValues: [engineFieldValuesSchema]
 };
@@ -84,6 +86,7 @@ export const denormalizeEntities = (
     emotes: state.emotes.ids,
     soundEffects: state.soundEffects.ids,
     variables: state.variables.ids,
+    constants: state.constants.ids,
     engineFieldValues: state.engineFieldValues.ids,
   };
   const entities: Record<EntityKey, Dictionary<any>> = {
@@ -102,6 +105,7 @@ export const denormalizeEntities = (
     emotes: state.emotes.entities,
     soundEffects: state.soundEffects.entities,
     variables: state.variables.entities,
+    constants: state.constants.entities,
     engineFieldValues: state.engineFieldValues.entities
   };
   return denormalize(input, projectSchema, entities);

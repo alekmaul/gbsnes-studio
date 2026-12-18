@@ -14,6 +14,7 @@ import { NavigatorCustomEvents } from "./NavigatorCustomEvents";
 import { Button } from "../ui/buttons/Button";
 import { PlusIcon } from "../ui/icons/Icons";
 import { NavigatorVariables } from "./NavigatorVariables";
+import { NavigatorConstants } from "./NavigatorConstants";
 
 const COLLAPSED_SIZE = 30;
 const REOPEN_SIZE = 205;
@@ -41,7 +42,7 @@ export const Navigator = () => {
   const [onDragStart, togglePane] = useSplitPane({
     sizes: splitSizes,
     setSizes: updateSplitSizes,
-    minSizes: [COLLAPSED_SIZE, COLLAPSED_SIZE, COLLAPSED_SIZE],
+    minSizes: [COLLAPSED_SIZE, COLLAPSED_SIZE, COLLAPSED_SIZE, COLLAPSED_SIZE],
     collapsedSize: COLLAPSED_SIZE,
     reopenSize: REOPEN_SIZE,
     maxTotal: height,
@@ -60,6 +61,16 @@ export const Navigator = () => {
     dispatch(entitiesActions.addCustomEvent());
     if (Math.floor(splitSizes[1]) <= COLLAPSED_SIZE) {
       togglePane(1);
+    }
+  };
+
+  const onAddConstant = (
+    e: React.MouseEvent<HTMLButtonElement, MouseEvent>
+  ) => {
+    e.stopPropagation();
+    dispatch(entitiesActions.addConstant());
+    if (Math.floor(splitSizes[3]) <= COLLAPSED_SIZE) {
+      togglePane(3);
     }
   };
 
@@ -113,6 +124,26 @@ export const Navigator = () => {
           {l10n("SIDEBAR_VARIABLES")}
         </SplitPaneHeader>
         <NavigatorVariables height={splitSizes[2] - 30} />
+      </Pane>
+      <SplitPaneVerticalDivider onMouseDown={onDragStart(2)} />
+      <Pane style={{ height: splitSizes[3] }}>
+        <SplitPaneHeader
+          onToggle={() => togglePane(3)}
+          collapsed={Math.floor(splitSizes[3]) <= COLLAPSED_SIZE}
+          buttons={
+            <Button
+              variant="transparent"
+              size="small"
+              title={l10n("SIDEBAR_ADD_CONSTANT")}
+              onClick={onAddConstant}
+            >
+              <PlusIcon />
+            </Button>
+          }
+        >
+          {l10n("SIDEBAR_CONSTANTS")}
+        </SplitPaneHeader>
+        <NavigatorConstants height={splitSizes[3] - 30} />
       </Pane>
     </Wrapper>
   );

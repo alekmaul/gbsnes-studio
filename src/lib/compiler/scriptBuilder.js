@@ -145,6 +145,7 @@ import trimlines, {
 } from "../helpers/trimlines";
 import { is16BitCType } from "../helpers/engineFields";
 import target from "./targets";
+import { replaceConstantTokens } from "./constants";
 import rpnTokenizer from "../helpers/rpn/tokenizer";
 import rpnShuntingYard from "../helpers/rpn/shuntingYard";
 import snesTarget from "./targets/snes";
@@ -1200,7 +1201,13 @@ class ScriptBuilder {
   _rpnEmit = (expression) => {
     const output = this.output;
     const { variables } = this.options;
-    const tokens = rpnTokenizer(expression || "0");
+    const tokens = rpnTokenizer(
+      replaceConstantTokens(
+        expression || "0",
+        this.options.constants,
+        this.options.warnings
+      )
+    );
     const rpnTokens = rpnShuntingYard(tokens);
     if (rpnTokens.length === 0) {
       output.push(cmd(RPN_PUSH_CONST));

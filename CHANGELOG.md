@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Run From Here**: right-click on a scene in the World editor to build and play the game
   from that scene, with the player on the tile under the mouse. The project's start settings
   are not changed.
+- **Project constants**: a new **Constants** list in the navigator (name + number, from -32768 to
+  32767). Any field that accepts a number or a variable can now take a constant too (choose
+  "constant" in the small menu next to the field), and a math expression can use `@NAME@`. The
+  constant is replaced by its value when the game is built, so it costs nothing in the ROM.
 - **Plugin Manager** (menu **Plugins > Plugin Manager**, Ctrl+9): browse a plugin repository,
   add a plugin to the project, update it and remove it. The official repository is used by
   default and you can add your own (https). Downloads are checked (SHA-256, compatibility,

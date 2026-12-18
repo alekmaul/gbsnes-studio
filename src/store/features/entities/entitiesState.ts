@@ -60,6 +60,7 @@ import {
   Emote,
   SoundEffect,
   Variable,
+  Constant,
   CustomEvent,
   ScriptEvent,
   CustomEventVariable,
@@ -128,6 +129,7 @@ const soundEffectsAdapter = createEntityAdapter<SoundEffect>({
   sortComparer: sortByFilename,
 });
 const variablesAdapter = createEntityAdapter<Variable>();
+const constantsAdapter = createEntityAdapter<Constant>();
 const engineFieldValuesAdapter = createEntityAdapter<EngineFieldValue>();
 
 export const initialState: EntitiesState = {
@@ -146,6 +148,7 @@ export const initialState: EntitiesState = {
   emotes: emotesAdapter.getInitialState(),
   soundEffects: soundEffectsAdapter.getInitialState(),
   variables: variablesAdapter.getInitialState(),
+  constants: constantsAdapter.getInitialState(),
   engineFieldValues: engineFieldValuesAdapter.getInitialState(),
 };
 
@@ -403,6 +406,7 @@ const loadProject: CaseReducer<
   soundEffectsAdapter.setAll(state.soundEffects, entities.soundEffects || {});
   customEventsAdapter.setAll(state.customEvents, entities.customEvents || {});
   variablesAdapter.setAll(state.variables, entities.variables || {});
+  constantsAdapter.setAll(state.constants, entities.constants || {});
   engineFieldValuesAdapter.setAll(state.engineFieldValues, entities.engineFieldValues || {});
   fixAllScenesWithModifiedBackgrounds(state);
 };
@@ -2280,6 +2284,48 @@ const renameVariable: CaseReducer<
 };
 
 /**************************************************************************
+ * Constants
+ */
+
+const addConstant: CaseReducer<
+  EntitiesState,
+  PayloadAction<{ constantId: string; name: string }>
+> = (state, action) => {
+  constantsAdapter.addOne(state.constants, {
+    id: action.payload.constantId,
+    name: action.payload.name,
+    value: 0,
+  });
+};
+
+const editConstant: CaseReducer<
+  EntitiesState,
+  PayloadAction<{ constantId: string; changes: Partial<Omit<Constant, "id">> }>
+> = (state, action) => {
+  const constant = state.constants.entities[action.payload.constantId];
+  if (!constant) {
+    return;
+  }
+  const changes = { ...action.payload.changes };
+  if (changes.value !== undefined) {
+    // a whole number, as the variables are
+    const value = Math.round(Number(changes.value));
+    changes.value = Number.isNaN(value) ? 0 : Math.max(-32768, Math.min(32767, value));
+  }
+  constantsAdapter.updateOne(state.constants, {
+    id: action.payload.constantId,
+    changes,
+  });
+};
+
+const removeConstant: CaseReducer<
+  EntitiesState,
+  PayloadAction<{ constantId: string }>
+> = (state, action) => {
+  constantsAdapter.removeOne(state.constants, action.payload.constantId);
+};
+
+/**************************************************************************
  * Custom Events
  */
 
@@ -2652,6 +2698,22 @@ const entitiesSlice = createSlice({
     renameVariable,
 
     /**************************************************************************
+     * Constants
+     */
+
+    addConstant: {
+      reducer: addConstant,
+      prepare: (payload: { name?: string } = {}) => ({
+        payload: {
+          constantId: uuid(),
+          name: payload.name || "",
+        },
+      }),
+    },
+    editConstant,
+    removeConstant,
+
+    /**************************************************************************
      * Custom Events
      */
 
@@ -2891,6 +2953,9 @@ export const emoteSelectors = emotesAdapter.getSelectors(
 );
 export const sfxSelectors = soundEffectsAdapter.getSelectors(
   (state: RootState) => state.project.present.entities.soundEffects
+);
+export const constantSelectors = constantsAdapter.getSelectors(
+  (state: RootState) => state.project.present.entities.constants
 );
 export const variableSelectors = variablesAdapter.getSelectors(
   (state: RootState) => state.project.present.entities.variables

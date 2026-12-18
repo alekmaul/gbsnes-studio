@@ -663,6 +663,7 @@ const compileSnesData = async (
       // (above) - not the project-wide sprite index PLAYER_SET_SPRITE uses.
       spriteSlots: sceneSpriteIds[sceneIndex] || [],
       stateOrder,
+      constants: projectData.constants || [],
       backgrounds,
       music: projectData.music || [],
       soundEffects: projectData.soundEffects || [],

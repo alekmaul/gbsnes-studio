@@ -38,7 +38,8 @@ export type EditorSelectionType =
   | "actor"
   | "trigger"
   | "customEvent"
-  | "variable";
+  | "variable"
+  | "constant";
 
 export type ZoomSection =
   | "world"
@@ -158,7 +159,7 @@ export const initialState: EditorState = {
   navigatorSidebarWidth: 200,
   filesSidebarWidth: 300,
   clipboardVariables: [],
-  navigatorSplitSizes: [300, 100, 100],
+  navigatorSplitSizes: [300, 100, 100, 100],
   focusSceneId: "",
   zoomSpriteTiles: 400,
   selectedSpriteSheetId: "",
@@ -273,6 +274,12 @@ const editorSlice = createSlice({
       state.type = "variable";
       state.scene = "";
       state.entityId = action.payload.variableId;
+    },
+
+    selectConstant: (state, action: PayloadAction<{ constantId: string }>) => {
+      state.type = "constant";
+      state.scene = "";
+      state.entityId = action.payload.constantId;
     },
 
     selectActor: (

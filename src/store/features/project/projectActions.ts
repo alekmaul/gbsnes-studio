@@ -9,6 +9,7 @@ import {
   Emote,
   SoundEffect,
   Variable,
+  Constant,
   Actor,
   Trigger,
   CustomEvent,
@@ -46,6 +47,7 @@ export type ProjectData = {
   emotes: Emote[];
   soundEffects: SoundEffect[];
   variables: Variable[];
+  constants: Constant[];
   settings: SettingsState;
 };
 
