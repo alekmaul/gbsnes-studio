@@ -10,6 +10,7 @@ import {
   SoundEffect,
   Variable,
   Constant,
+  Note,
   Actor,
   Trigger,
   CustomEvent,
@@ -48,6 +49,7 @@ export type ProjectData = {
   soundEffects: SoundEffect[];
   variables: Variable[];
   constants: Constant[];
+  worldNotes: Note[];
   settings: SettingsState;
 };
 

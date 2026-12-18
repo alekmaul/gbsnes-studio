@@ -85,6 +85,16 @@ export type Constant = {
   value: number;
 };
 
+/** A text note placed in the world editor, not part of the game */
+export type Note = {
+  id: string;
+  name: string;
+  content: string;
+  x: number;
+  y: number;
+  color?: string;
+};
+
 export type CustomEventVariable = {
   id: string;
   name: string;
@@ -291,6 +301,7 @@ export type ProjectEntitiesData = {
   soundEffects: SoundEffect[];
   variables: Variable[];
   constants: Constant[];
+  worldNotes: Note[];
 };
 
 export interface EntitiesState {
@@ -310,6 +321,7 @@ export interface EntitiesState {
   soundEffects: EntityState<SoundEffect>;
   variables: EntityState<Variable>;
   constants: EntityState<Constant>;
+  worldNotes: EntityState<Note>;
   engineFieldValues: EntityState<EngineFieldValue>;
 }
 

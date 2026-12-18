@@ -15,6 +15,12 @@ are typically made of many scenes, connected together with the **Scene: Change S
 Click the Add Scene tool, then click in the Game World to place it. Use the sidebar on the
 right to name the scene and pick a background from your `assets/backgrounds` folder.
 
+## World notes
+
+Pick **Add > Notes** in the tool bar (or press `N`), then click in the Game World to place a
+note. Drag it to move it. Select it to write its title and text in the sidebar, or to delete it.
+Notes are only for you: they are saved in the project but never put in the game.
+
 ## Scene properties
 
 <img src="/gbsnes-studio/assets/images/screenshots/scene-properties.png" alt="Scene properties" width="300" />

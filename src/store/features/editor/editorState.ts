@@ -27,6 +27,7 @@ export type Tool =
   | "collisions"
   | "colors"
   | "scene"
+  | "notes"
   | "eraser"
   | "select";
 
@@ -39,7 +40,8 @@ export type EditorSelectionType =
   | "trigger"
   | "customEvent"
   | "variable"
-  | "constant";
+  | "constant"
+  | "note";
 
 export type ZoomSection =
   | "world"
@@ -280,6 +282,12 @@ const editorSlice = createSlice({
       state.type = "constant";
       state.scene = "";
       state.entityId = action.payload.constantId;
+    },
+
+    selectNote: (state, action: PayloadAction<{ noteId: string }>) => {
+      state.type = "note";
+      state.scene = "";
+      state.entityId = action.payload.noteId;
     },
 
     selectActor: (

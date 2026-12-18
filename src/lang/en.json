@@ -104,6 +104,8 @@
   "SIDEBAR_CONSTANTS": "Constants",
   "SIDEBAR_ADD_CONSTANT": "Add Constant",
   "MENU_DELETE_CONSTANT": "Delete Constant",
+  "MENU_DELETE_NOTE": "Delete Note",
+  "TOOL_ADD_NOTE_LABEL": "Add Note",
   "FIELD_CONSTANT": "Constant",
   "SIDEBAR_VARIABLE_USES": "Variable Uses",
 

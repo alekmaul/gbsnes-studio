@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **World notes**: place text notes anywhere in the World editor (Add > Notes, or `N`) to
+  annotate your scenes. They are saved with the project and never go in the game.
 - **Set Default Font** event, **Pause / Resume Logic For Scene Type** events (the scene's
   player and game logic stop while scripts keep running), and the **`!W:30f!` / `!W:2s!`**
   text code that makes the typewriter wait a number of frames or seconds.

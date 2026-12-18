@@ -61,6 +61,7 @@ import {
   SoundEffect,
   Variable,
   Constant,
+  Note,
   CustomEvent,
   ScriptEvent,
   CustomEventVariable,
@@ -130,6 +131,7 @@ const soundEffectsAdapter = createEntityAdapter<SoundEffect>({
 });
 const variablesAdapter = createEntityAdapter<Variable>();
 const constantsAdapter = createEntityAdapter<Constant>();
+const notesAdapter = createEntityAdapter<Note>();
 const engineFieldValuesAdapter = createEntityAdapter<EngineFieldValue>();
 
 export const initialState: EntitiesState = {
@@ -149,6 +151,7 @@ export const initialState: EntitiesState = {
   soundEffects: soundEffectsAdapter.getInitialState(),
   variables: variablesAdapter.getInitialState(),
   constants: constantsAdapter.getInitialState(),
+  worldNotes: notesAdapter.getInitialState(),
   engineFieldValues: engineFieldValuesAdapter.getInitialState(),
 };
 
@@ -215,6 +218,8 @@ const removeSelectedEntity = () => (
     dispatch(actions.removeTrigger({ sceneId: scene, triggerId: entityId }));
   } else if (editorType === "actor") {
     dispatch(actions.removeActor({ sceneId: scene, actorId: entityId }));
+  } else if (editorType === "note") {
+    dispatch(actions.removeNote({ noteId: entityId }));
   }
 };
 
@@ -407,6 +412,7 @@ const loadProject: CaseReducer<
   customEventsAdapter.setAll(state.customEvents, entities.customEvents || {});
   variablesAdapter.setAll(state.variables, entities.variables || {});
   constantsAdapter.setAll(state.constants, entities.constants || {});
+  notesAdapter.setAll(state.worldNotes, entities.worldNotes || {});
   engineFieldValuesAdapter.setAll(state.engineFieldValues, entities.engineFieldValues || {});
   fixAllScenesWithModifiedBackgrounds(state);
 };
@@ -2326,6 +2332,53 @@ const removeConstant: CaseReducer<
 };
 
 /**************************************************************************
+ * Notes
+ */
+
+const addNote: CaseReducer<
+  EntitiesState,
+  PayloadAction<{ noteId: string; x: number; y: number }>
+> = (state, action) => {
+  notesAdapter.addOne(state.worldNotes, {
+    id: action.payload.noteId,
+    name: "",
+    content: "",
+    x: Math.max(0, Math.round(action.payload.x)),
+    y: Math.max(0, Math.round(action.payload.y)),
+  });
+};
+
+const editNote: CaseReducer<
+  EntitiesState,
+  PayloadAction<{ noteId: string; changes: Partial<Omit<Note, "id">> }>
+> = (state, action) => {
+  notesAdapter.updateOne(state.worldNotes, {
+    id: action.payload.noteId,
+    changes: action.payload.changes,
+  });
+};
+
+const moveNote: CaseReducer<
+  EntitiesState,
+  PayloadAction<{ noteId: string; x: number; y: number }>
+> = (state, action) => {
+  notesAdapter.updateOne(state.worldNotes, {
+    id: action.payload.noteId,
+    changes: {
+      x: Math.max(0, Math.round(action.payload.x)),
+      y: Math.max(0, Math.round(action.payload.y)),
+    },
+  });
+};
+
+const removeNote: CaseReducer<
+  EntitiesState,
+  PayloadAction<{ noteId: string }>
+> = (state, action) => {
+  notesAdapter.removeOne(state.worldNotes, action.payload.noteId);
+};
+
+/**************************************************************************
  * Custom Events
  */
 
@@ -2714,6 +2767,20 @@ const entitiesSlice = createSlice({
     removeConstant,
 
     /**************************************************************************
+     * Notes
+     */
+
+    addNote: {
+      reducer: addNote,
+      prepare: (payload: { x: number; y: number }) => ({
+        payload: { ...payload, noteId: uuid() },
+      }),
+    },
+    editNote,
+    moveNote,
+    removeNote,
+
+    /**************************************************************************
      * Custom Events
      */
 
@@ -2956,6 +3023,9 @@ export const sfxSelectors = soundEffectsAdapter.getSelectors(
 );
 export const constantSelectors = constantsAdapter.getSelectors(
   (state: RootState) => state.project.present.entities.constants
+);
+export const noteSelectors = notesAdapter.getSelectors(
+  (state: RootState) => state.project.present.entities.worldNotes
 );
 export const variableSelectors = variablesAdapter.getSelectors(
   (state: RootState) => state.project.present.entities.variables

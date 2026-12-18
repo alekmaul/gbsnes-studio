@@ -154,6 +154,8 @@ export const dummyProjectData: ProjectData = {
   fonts: [],
   emotes: [],
   soundEffects: [],
+  constants: [],
+  worldNotes: [],
   settings: {
     startSceneId: "",
     startX: 0,
