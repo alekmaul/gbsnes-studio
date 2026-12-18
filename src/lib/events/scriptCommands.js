@@ -139,6 +139,10 @@ export const RNG_SEED = "RNG_SEED";
 export const IF_ACTOR_DISTANCE_FROM_ACTOR = "IF_ACTOR_DISTANCE_FROM_ACTOR";
 export const ACTOR_MOVE_CANCEL = "ACTOR_MOVE_CANCEL";
 export const PLUGIN_CMD = "PLUGIN_CMD";
+// GB Studio 4: Set Font, Pause/Resume Logic For Scene Type
+export const SET_FONT = "SET_FONT";
+export const SCENE_UPDATE_PAUSE = "SCENE_UPDATE_PAUSE";
+export const SCENE_UPDATE_RESUME = "SCENE_UPDATE_RESUME";
 
 export const scriptCommands = [
   END,
@@ -270,6 +274,9 @@ export const scriptCommands = [
   IF_ACTOR_DISTANCE_FROM_ACTOR,
   ACTOR_MOVE_CANCEL,
   PLUGIN_CMD,
+  SET_FONT,
+  SCENE_UPDATE_PAUSE,
+  SCENE_UPDATE_RESUME,
 ];
 
 export const commandIndex = key => {

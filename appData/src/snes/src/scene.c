@@ -34,6 +34,10 @@ u8 scene_type = 0;
 /* Set by SceneInit, consumed by main() one frame later: hold the screen
  * force-blanked until the scene's opening script has run and reached VRAM. */
 u8 scene_unblank_pending = 0;
+/* SCENE_UPDATE_PAUSE / _RESUME: while 1 the scene type's own update (player
+ * movement, physics, triggers of Update_*) does not run; scripts, input
+ * scripts and the actors' own updates still do. Cleared when a scene loads. */
+u8 scene_update_paused = 0;
 u8 scene_num_actors = 0;
 u8 actor_move_cancel[MAX_ACTORS];
 u8 scene_num_triggers = 0;
@@ -1160,6 +1164,7 @@ void SceneInit(void)
      * frame before the curtain is up. A pending SWITCH_SCENE fade-in still
      * ramps from black via FadeUpdate, unchanged. */
     scene_unblank_pending = 1;
+    scene_update_paused = 0;
 
     /* v2 M5a: per-genre setup (camera deadzone, movement-mode reset, ...) -
      * see states.h. Runs before the scene's own opening script so a script
@@ -2920,7 +2925,10 @@ void SceneHandleInput(void)
      * here on (Top Down's tile-locked d-pad + facing-tile interact vs., e.g.,
      * Point and Click's cursor-hover interact with no movement at all) -
      * see states.h. */
-    updateFuncs[scene_type]();
+    if (!scene_update_paused)
+    {
+        updateFuncs[scene_type]();
+    }
 }
 
 // v2 M5c: shared "walk onto a trigger" primitive (GB's own ActivateTriggerAt,

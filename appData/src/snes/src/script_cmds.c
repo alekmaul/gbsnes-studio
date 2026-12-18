@@ -444,6 +444,29 @@ void Script_FadeIn_b(void)
     script_action_complete = 0;
 }
 
+/* SET_FONT. args: the font's place in ui_font_ptrs */
+void Script_SetFont_b(void)
+{
+    UISetDefaultFont(script_cmd_args[0]);
+    ADVANCE();
+    script_continue = 1;
+}
+
+/* SCENE_UPDATE_PAUSE / SCENE_UPDATE_RESUME (GB Studio 4: pause_state_update) */
+void Script_SceneUpdatePause_b(void)
+{
+    scene_update_paused = 1;
+    ADVANCE();
+    script_continue = 1;
+}
+
+void Script_SceneUpdateResume_b(void)
+{
+    scene_update_paused = 0;
+    ADVANCE();
+    script_continue = 1;
+}
+
 /* MOSAIC_SET. args: size (0-15), bgMask (REG_MOSAIC bits 0-3), speed
  * (frames between size steps), wait (1 = block the script until the ramp
  * reaches size, mirroring Script_FadeIn_b/Script_FadeOut_b above; 0 = start
@@ -1462,7 +1485,10 @@ void Script_PluginCmd_b(void)
     X(Script_RngSeed_b, 0) /* 0x7D RNG_SEED */ \
     X(Script_IfActorDistance_b, 7) /* 0x7E IF_ACTOR_DISTANCE_FROM_ACTOR */ \
     X(Script_ActorMoveCancel_b, 0) /* 0x7F ACTOR_MOVE_CANCEL */ \
-    X(Script_PluginCmd_b, 9) /* 0x80 PLUGIN_CMD - a C function of an engine plugin, see plugin_cmds.c */
+    X(Script_PluginCmd_b, 9) /* 0x80 PLUGIN_CMD - a C function of an engine plugin, see plugin_cmds.c */ \
+    X(Script_SetFont_b, 1) /* 0x81 SET_FONT */ \
+    X(Script_SceneUpdatePause_b, 0) /* 0x82 SCENE_UPDATE_PAUSE */ \
+    X(Script_SceneUpdateResume_b, 0) /* 0x83 SCENE_UPDATE_RESUME */
 
 #define X(fn, n) fn,
 const SCRIPT_CMD_FN script_cmds[SCRIPT_CMD_COUNT] = {SCRIPT_CMD_TABLE};

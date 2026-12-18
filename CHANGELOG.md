@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Set Default Font** event, **Pause / Resume Logic For Scene Type** events (the scene's
+  player and game logic stop while scripts keep running), and the **`!W:30f!` / `!W:2s!`**
+  text code that makes the typewriter wait a number of frames or seconds.
 - **Global plugins**: themes (`theme.json`), languages (`lang.json`) and project templates
   (`project.gbsproj`) can now be installed from the Plugin Manager, once for you instead of in a
   project. Themes and languages are chosen in the menu, templates on the New Project page.

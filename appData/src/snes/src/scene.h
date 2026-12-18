@@ -103,6 +103,7 @@ extern u8 scene_loaded;
  * updateFuncs[]. */
 extern u8 scene_type;
 extern u8 scene_unblank_pending;
+extern u8 scene_update_paused;
 
 extern u8 scene_num_actors;
 /* ACTOR_MOVE_CANCEL: set for an actor; ActorMoveAim ends its scripted move

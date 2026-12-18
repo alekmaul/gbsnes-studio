@@ -114,6 +114,9 @@ import {
   IF_ACTOR_DISTANCE_FROM_ACTOR,
   ACTOR_MOVE_CANCEL,
   PLUGIN_CMD,
+  SET_FONT,
+  SCENE_UPDATE_PAUSE,
+  SCENE_UPDATE_RESUME,
 } from "../events/scriptCommands";
 import {
   getActorIndex,
@@ -142,6 +145,7 @@ import { hi, lo } from "../helpers/8bit";
 import trimlines, {
   encodeTextFontCodes,
   encodeTextSpeedCodes,
+  encodeTextWaitCodes,
 } from "../helpers/trimlines";
 import { is16BitCType } from "../helpers/engineFields";
 import target from "./targets";
@@ -574,6 +578,7 @@ class ScriptBuilder {
     // after trimlines() above, which still needs the literal "!Sx!" text to
     // correctly exclude it from line-wrap math (see encodeTextSpeedCodes's
     // own comment).
+    text = encodeTextWaitCodes(text);
     text = encodeTextSpeedCodes(text);
 
     let stringIndex = strings.indexOf(text);
@@ -1522,6 +1527,25 @@ class ScriptBuilder {
     output.push(bgMask);
     output.push(speed);
     output.push(wait ? 1 : 0);
+  };
+
+  // Set Font: the font the next texts start with. Its place in the ROM is the
+  // same as for a !F:id! code in a text.
+  setFont = (fontId) => {
+    const index = this._fontIndex(fontId);
+    if (index === undefined) {
+      return;
+    }
+    this.output.push(cmd(SET_FONT));
+    this.output.push(index);
+  };
+
+  sceneUpdatePause = () => {
+    this.output.push(cmd(SCENE_UPDATE_PAUSE));
+  };
+
+  sceneUpdateResume = () => {
+    this.output.push(cmd(SCENE_UPDATE_RESUME));
   };
 
   // Music

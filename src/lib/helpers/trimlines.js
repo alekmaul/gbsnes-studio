@@ -10,6 +10,8 @@ export const varCharRegex = new RegExp("#[VLT]?[0-9]+#", "g");
 export const commandRegex = new RegExp("\\!S[0-5]\\!", "g");
 // !F:<font id>! changes the font of the rest of a text
 export const fontRegex = /!F:([^!\s]+)!/g;
+// !W:<n>f! waits n frames, !W:<n>s! n seconds (GB Studio 4)
+export const waitRegex = /!W:([0-9]+)([fs])!/g;
 export const newlineRegex = new RegExp("\n", "g");
 
 export const dummyText = (text) => {
@@ -17,6 +19,7 @@ export const dummyText = (text) => {
     .replace(varRegex, "$$$$$")
     .replace(varCharRegex, "#")
     .replace(fontRegex, "")
+    .replace(waitRegex, "")
     .replace(commandRegex, "");
 };
 
@@ -56,15 +59,26 @@ export const encodeTextFontCodes = (text, getFontIndex) =>
     return index === undefined ? "" : String.fromCharCode(2, 0x80 + index);
   });
 
+// A wait compiles to 3 bytes: 0x03, then the frames as two 7 bit halves, each
+// plus 0x80 (never a 0 byte, never a line break). 30 frames is the default.
+export const encodeTextWaitCodes = (text) =>
+  text.replace(waitRegex, (match, n, unit) => {
+    const frames = Math.min(16383, Number(n) * (unit === "s" ? 60 : 1));
+    return String.fromCharCode(3, 0x80 + (frames >> 7), 0x80 + (frames & 127));
+  });
+
 // The bytes a text takes in the engine
 const compiledLength = (text) =>
-  text.replace(fontRegex, "  ").replace(commandRegex, "  ").length;
+  text
+    .replace(fontRegex, "  ")
+    .replace(waitRegex, "   ")
+    .replace(commandRegex, "  ").length;
 
 // Crops a text to what the engine's buffer holds, never inside a code
 const cropToBuffer = (text) => {
   let cropped = text;
   while (compiledLength(cropped) > STRING_MAX) {
-    const code = cropped.match(/(!F:[^!\s]+!|!S[0-5]!)$/);
+    const code = cropped.match(/(!F:[^!\s]+!|!W:[0-9]+[fs]!|!S[0-5]!)$/);
     cropped = cropped.slice(0, cropped.length - (code ? code[0].length : 1));
   }
   return cropped;
@@ -75,6 +89,7 @@ export const lineLength = (line) => {
     .replace(varRegex, "255")
     .replace(varCharRegex, "C")
     .replace(fontRegex, "")
+    .replace(waitRegex, "")
     .replace(commandRegex, "").length;
 };
 
@@ -84,6 +99,7 @@ export const totalLength = (line) => {
     .replace(varRegex, "255")
     .replace(varCharRegex, "C")
     .replace(fontRegex, "")
+    .replace(waitRegex, "")
     .replace(commandRegex, "").length;
 };
 

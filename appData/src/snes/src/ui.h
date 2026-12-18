@@ -34,6 +34,7 @@ void UIOverlayHide(void);
 void UISetTextAnimSpeed(u8 speed_in, u8 speed_out, u8 text_speed);
 /* whether pressing A or B shows the rest of a text being typed at once */
 void UISetTextFastForward(u8 allow);
+void UISetDefaultFont(u8 font);             /* SET_FONT */
 void UITextMulti(u8 mode); /* TEXT_MULTI - compiler-internal, see ui.c */
 void UIUpdate(void);                        /* per frame: typewriter + input */
 void UIFlush(void);                         /* per frame in VBlank: DMA if dirty */
