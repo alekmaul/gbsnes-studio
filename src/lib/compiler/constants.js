@@ -6,13 +6,17 @@
 export const resolveConstantArgs = (args, constants = [], warnings) => {
   if (typeof args === "string") {
     // @NAME@ in a text (dialogue...): only the names that exist are replaced,
-    // any other "@" stays as typed
-    return args.indexOf("@") === -1
-      ? args
-      : args.replace(/@([^@\s]+)@/g, (match, name) => {
-          const constant = constants.find((c) => c.name === name);
-          return constant ? `${constant.value}` : match;
-        });
+    // any other "@" stays as typed. Names may contain spaces.
+    if (args.indexOf("@") === -1) {
+      return args;
+    }
+    let text = args;
+    constants.forEach((c) => {
+      if (c.name) {
+        text = text.split(`@${c.name}@`).join(`${c.value}`);
+      }
+    });
+    return text;
   }
   if (!args || typeof args !== "object") {
     return args;

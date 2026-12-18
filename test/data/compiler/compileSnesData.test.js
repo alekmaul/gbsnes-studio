@@ -299,6 +299,14 @@ describe("compileSnesData - sprites", () => {
     expect(actor[7]).toBe(3);
   });
 
+  test("@NAME@ of a project constant is replaced in a dialogue text", async () => {
+    const text = { id: "t", command: "EVENT_TEXT", args: { text: ["Lives @LIVES@"] } };
+    const p = project([sheet("p", 1)], [], [text]);
+    p.constants = [{ id: "c1", name: "LIVES", value: 7 }];
+    const { out } = await compile(p);
+    expect(out.assetsC).toMatch(/string_0\[8\] = \{\s*76,\s*105,\s*118,\s*101,\s*115,\s*32,\s*55,\s*0/);
+  });
+
   test("a hit script which only waits for itself runs beside the game (flag 0x8000 in its index)", async () => {
     const wait = { id: "w", command: "EVENT_WAIT", args: { time: 0.5 } };
     const text = { id: "t", command: "EVENT_TEXT", args: { text: ["Hi"] } };

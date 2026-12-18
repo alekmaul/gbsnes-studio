@@ -78,3 +78,13 @@ describe("constants reducers", () => {
     expect(state.constants.ids).toHaveLength(0);
   });
 });
+
+describe("constants with spaces in their name", () => {
+  test("replaced in a text", () => {
+    const out = resolveConstantArgs(
+      { text: "a@b @MAX LIVES@ c" },
+      [{ id: "x", name: "MAX LIVES", value: 3 }]
+    );
+    expect(out.text).toBe("a@b 3 c");
+  });
+});
