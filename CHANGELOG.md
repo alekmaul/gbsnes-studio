@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **World right-click menu**: right-click on an empty place of the World editor to add a scene
+  or a note right there.
 - **World notes**: place text notes anywhere in the World editor (Add > Notes, or `N`) to
   annotate your scenes. They are saved with the project and never go in the game.
 - **Set Default Font** event, **Pause / Resume Logic For Scene Type** events (the scene's
