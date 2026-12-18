@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import PropTypes from "prop-types";
-import { clipboard } from "electron";
+import { clipboard, remote } from "electron";
+import l10n from "../../lib/helpers/l10n";
 import { connect } from "react-redux";
 import throttle from "lodash/throttle";
 import Scene from "./Scene";
@@ -256,6 +257,30 @@ class World extends Component {
     setTool({ tool: "select" });
   };
 
+  // Right click on an empty place of the world: add a scene or a note there,
+  // or paste a copied scene
+  onContextMenu = e => {
+    if (e.target !== this.worldRef.current || !this.scrollContentsRef.current) {
+      return;
+    }
+    e.preventDefault();
+    const { addScene, addNote, zoomRatio, sceneDefaults, clipboardVariables } = this.props;
+    const rect = this.scrollContentsRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / zoomRatio;
+    const y = (e.clientY - rect.top) / zoomRatio;
+    const template = [
+      {
+        label: l10n("TOOL_ADD_SCENE_LABEL"),
+        click: () => addScene({ x: x - 128, y: y - 128, defaults: sceneDefaults, variables: clipboardVariables })
+      },
+      {
+        label: l10n("TOOL_ADD_NOTE_LABEL"),
+        click: () => addNote({ x, y })
+      }
+    ];
+    remote.Menu.buildFromTemplate(template).popup({ window: remote.getCurrentWindow() });
+  };
+
   render() {
     const {
       scenes,
@@ -285,6 +310,7 @@ class World extends Component {
         <div
           ref={this.scrollContentsRef}
           className="World__Content"
+          onContextMenu={this.onContextMenu}
           style={tool === "notes" ? { cursor: "crosshair" } : undefined}
           onClick={tool === "notes" ? this.onAddNote : undefined}
         >
