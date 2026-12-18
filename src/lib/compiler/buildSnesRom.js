@@ -316,14 +316,31 @@ const spawnTool = (label, cmd, args, cwd, { progress, warnings }) =>
     child.on("error", (err) =>
       reject(new Error(`${label}: could not run ${cmd} (${err.message})`))
     );
-    child.on("close", (code) => {
+    child.on("close", (code, signal) => {
       if (code === 0) resolve();
-      else reject(new Error(`${label} failed (exit ${code})\n${stderr.trim()}`));
+      else reject(new Error(`${label} failed (${describeExit(code, signal)})\n${stderr.trim()}`));
     });
   });
 
 // Some tools return before the OS has flushed their output file when the build
 // dir is on a network/shared mount. Give it a beat before the next step reads it.
+// When a tool is killed (exit code null) Node gives the signal instead: say
+// which one and what it usually means, so that a report from a machine we
+// cannot test on tells us something.
+export const describeExit = (code, signal) => {
+  if (code !== null && code !== undefined) {
+    return `exit ${code}`;
+  }
+  const meaning = {
+    SIGILL: "the CPU does not support an instruction the program uses",
+    SIGSEGV: "the program crashed (memory access)",
+    SIGBUS: "the program crashed (memory access)",
+    SIGKILL: "the system stopped it, often for lack of memory",
+    SIGABRT: "the program stopped itself after an error",
+  }[signal];
+  return `killed by ${signal || "an unknown signal"}${meaning ? ` - ${meaning}` : ""}`;
+};
+
 const waitForFile = async (file, tries = 40) => {
   for (let i = 0; i < tries; i++) {
     if (await pathExists(file)) return;

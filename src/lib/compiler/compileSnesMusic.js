@@ -20,7 +20,7 @@ import fs from "fs-extra";
 import Path from "path";
 import { assetFilename } from "../helpers/gbstudio";
 import { pathExists } from "../helpers/fsCopy";
-import { resolvePvsHome } from "./buildSnesRom";
+import { resolvePvsHome, describeExit } from "./buildSnesRom";
 import { modToIt } from "./mod2it";
 import validateIt from "./itValidate";
 
@@ -35,10 +35,10 @@ const run = (cmd, args, cwd) =>
       out += d.toString();
     });
     child.on("error", reject);
-    child.on("close", (code) =>
+    child.on("close", (code, signal) =>
       code === 0
         ? resolve(out)
-        : reject(new Error(`smconv failed (exit ${code})\n${out.trim()}`))
+        : reject(new Error(`smconv failed (${describeExit(code, signal)})\n${out.trim()}`))
     );
   });
 

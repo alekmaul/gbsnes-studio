@@ -116,6 +116,9 @@ changes below are relative to 1.1.9.
 - New application identifier on macOS (`dev.gb2snes.gb2snesstudio`): the system sees it as a
   new application.
 
+### Changed
+- When a build tool is killed (Linux), the error now says which signal and what it usually means, instead of "exit null".
+
 ### Fixed
 - The update check and its "Download" buttons point to this project, not to GB Studio.
 - Dialogue is no longer cut to the lines of the Game Boy text box.
