@@ -43,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Documentation page about plugins, and an example plugin with a native event.
 
 ### Changed
+- Documentation: the Constants page is now in the menu, and the right-click menu and the Notes tool
+  of the Game World are described.
 - **If Color Supported** is no longer offered when adding an event: it is always true on a Super
   Nintendo. Projects that already use it still work.
 

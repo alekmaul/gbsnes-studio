@@ -15,6 +15,12 @@ are typically made of many scenes, connected together with the **Scene: Change S
 Click the Add Scene tool, then click in the Game World to place it. Use the sidebar on the
 right to name the scene and pick a background from your `assets/backgrounds` folder.
 
+## Right-click in the Game World
+
+Right-click on an empty place of the Game World to get a menu with **Add Scene** and **Add
+Note**: the new scene or note is placed right under the mouse. Right-click on a scene to
+[run the game from that scene](build.html).
+
 ## World notes
 
 Pick **Add > Notes** in the tool bar (or press `N`), then click in the Game World to place a
