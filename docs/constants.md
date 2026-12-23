@@ -1,3 +1,9 @@
+---
+title: Constants
+parent: Project Editor
+nav_order: 3
+---
+
 # Constants
 
 A constant is a name for a number that you use in several places, for example the speed of an

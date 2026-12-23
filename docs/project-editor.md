@@ -22,12 +22,15 @@ The menu in the top left switches between:
 | Build & Run | [Building your game](build.html) |
 | Settings | [Project settings](settings.html) |
 
+The navigator also lists your [constants](constants.html), named numbers you can use in any script.
+
 ## Editor tools
 
 | Tool | Key | Purpose |
 | --- | --- | --- |
 | Select | `V` | Click a scene, actor or trigger to edit it in the sidebar |
 | Add Actor / Trigger / Scene | `A` / `T` / `S` | Place a new element with your mouse |
+| Add Note | `N` | Place a [note](scenes.html#world-notes) in the Game World, only for you |
 | Eraser | `E` | Remove collisions, actors and triggers (not scenes) by clicking or dragging |
 | Collisions | `C` | Draw collision tiles onto a scene |
 | Priority | `Z` | Mark background tiles which are drawn [in front of sprites](scenes.html#priority-tiles) |
