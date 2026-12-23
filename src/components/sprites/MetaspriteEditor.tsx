@@ -87,6 +87,12 @@ const GridWrapper = styled.div`
 const MetaspriteDraggableTile = styled.div<MetaspriteDraggableTileProps>`
   position: absolute;
 
+  /* An inline canvas sits on the text baseline, which pushes an 8 pixel tile
+   * about a tile below its frame (a 16 pixel one hides it) */
+  canvas {
+    display: block;
+  }
+
   :hover::after {
     content: "";
     position: absolute;

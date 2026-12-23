@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with `_callNative("name", bytes...)`, through a new script command.
 - Documentation page about plugins, and an example plugin with a native event.
 
+### Fixed
+- Sprite editor: with 8x8 tiles, a tile put in the frame was drawn one tile below its red
+  frame (GitHub issue #1).
+
 ## [2.0.0] - 2026-12-13
 
 A new generation of the editor and of the SNES engine, now called **GB2SNES Studio**. The
