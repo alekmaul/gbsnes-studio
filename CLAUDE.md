@@ -875,6 +875,21 @@ by target, `undefined` target still falls back to gb).
   rule for each tool name; the full suite (429 tests, including the toolchain-gated end-to-end
   ROM builds) stays green with them gone. Decisions log + roadmap live in Claude memory
   (`snes-port-effort`).
+  **Linux binaries: where they come from (2026-12-23).** `buildTools/linux-x64/.../{bin,tools}`
+  (`816-tcc`, `wla-65816`, `wlalink`, `816-opt`, `constify`, `smconv`, `snesbrr`) are built by the
+  PVSnesLib GitHub workflow (`alekmaul/pvsneslib`, `.github/workflows/pvsneslib_build_package.yml`,
+  Linux matrix entry). They must be **static** and run on a plain x86-64 CPU: the entry has to be
+  `os: ubuntu-22.04` (glibc 2.35), never `ubuntu-latest`, and no `-march=native`. With
+  `ubuntu-latest` the static `libc.a` was x86-64-v3, so glibc's own startup (`__libc_start_main`)
+  executed AVX2 and every tool died with SIGILL ("Illegal instruction", shown by the app as
+  `smconv failed (exit null)`) on any CPU or VM without AVX2 (VirtualBox, some Hyper-V/WSL2
+  hosts). To check new binaries, disassemble `__libc_start_main`, `__libc_setup_tls`, `_IO_cleanup`
+  and `_dl_non_dynamic_init`: no `v*` instruction (vmovdqa, vpbroadcastq...) may appear there. The
+  `*_avx2` / `*_evex` functions glibc keeps for runtime dispatch (memchr, memcmp...) are fine.
+  `snesbrr` is stripped (no symbols): compare its count of `v*` instructions with `smconv`'s
+  instead. `snesbrr` is also run by the app now (sound effect `.wav` encoding), so the sentence above
+  saying it is never part of a build is out of date. After replacing a binary, keep the exec bit
+  (`git update-index --chmod=+x`).
 - **`appData/snes-js-emulator/`** — M10 (Play button / web export), the SNES counterpart of
   `appData/js-emulator` (GameBoy-Online, the GB target's bundled JS emulator). Vendors
   [angelo-wf/SnesJs](https://github.com/angelo-wf/SnesJs) (MIT, pure JS, LoROM-only — matches
