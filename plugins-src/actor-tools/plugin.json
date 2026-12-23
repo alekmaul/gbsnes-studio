@@ -1,0 +1,11 @@
+{
+  "id": "actor-tools",
+  "type": "enginePlugin",
+  "version": "1.0.0",
+  "gbsVersion": "^2.0.0",
+  "name": "Actor Tools",
+  "author": "alekmaul",
+  "description": "Two events on actors: Set Actor Collision Group changes the group of an actor while the game runs, Get Actor Position (pixels) reads its position to the pixel into variables.",
+  "license": "MIT",
+  "nativeCommands": ["plugin_set_collision_group", "plugin_get_actor_position"]
+}

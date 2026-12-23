@@ -7,6 +7,22 @@
   "url": "https://github.com/alekmaul/gbsnes-studio",
   "plugins": [
     {
+      "id": "actor-tools",
+      "type": "enginePlugin",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "Actor Tools",
+      "author": "alekmaul",
+      "description": "Two events on actors: Set Actor Collision Group changes the group of an actor while the game runs, Get Actor Position (pixels) reads its position to the pixel into variables.",
+      "license": "MIT",
+      "nativeCommands": [
+        "plugin_set_collision_group",
+        "plugin_get_actor_position"
+      ],
+      "filename": "actor-tools-1.0.0.zip",
+      "sha256": "16db804b72f1dd192092b74795745417b74a9cfb77bc8b56cc374e5955741dcf"
+    },
+    {
       "id": "example-lang",
       "type": "lang",
       "version": "1.0.0",
@@ -68,6 +84,51 @@
       "license": "MIT",
       "filename": "example-theme-1.0.0.zip",
       "sha256": "0601a346c16bb732581d0766566feda9929d456bd530a3de1eb612b6c07bc704"
+    },
+    {
+      "id": "input-tools",
+      "type": "enginePlugin",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "Input Tools",
+      "author": "alekmaul",
+      "description": "The event Store Buttons In Variable puts the buttons held right now into a variable, one bit per button, to test combinations or write your own input code.",
+      "license": "MIT",
+      "nativeCommands": [
+        "plugin_store_buttons"
+      ],
+      "filename": "input-tools-1.0.0.zip",
+      "sha256": "7438e35b45a6504eda6d7edf6a52f7b6dac77994711647efc6ada077363898f6"
+    },
+    {
+      "id": "retro-sound-pack",
+      "type": "assetPack",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "Retro sound pack",
+      "author": "alekmaul",
+      "description": "Eight short sound effects made for this editor: jump, coin, hit, laser, explosion, power up, select and error. Play them with Sound: Play Effect.",
+      "license": "MIT",
+      "filename": "retro-sound-pack-1.0.0.zip",
+      "sha256": "9142f558cae656cb48f900183b474b18ac3ff5c663a689007ae972642d5690c4"
+    },
+    {
+      "id": "scene-info",
+      "type": "enginePlugin",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "Scene Info",
+      "author": "alekmaul",
+      "description": "Four events which read the scene into variables: its size in tiles, the position of the camera in pixels, the number of actors and the number of the scene.",
+      "license": "MIT",
+      "nativeCommands": [
+        "plugin_get_scene_size",
+        "plugin_get_camera_position",
+        "plugin_get_actor_count",
+        "plugin_get_scene_number"
+      ],
+      "filename": "scene-info-1.0.0.zip",
+      "sha256": "762cd177afbf6d4509dd364b0d3c07e922c623bd77c550811725754983accd99"
     },
     {
       "id": "theme-blueprint",

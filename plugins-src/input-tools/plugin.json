@@ -1,0 +1,11 @@
+{
+  "id": "input-tools",
+  "type": "enginePlugin",
+  "version": "1.0.0",
+  "gbsVersion": "^2.0.0",
+  "name": "Input Tools",
+  "author": "alekmaul",
+  "description": "The event Store Buttons In Variable puts the buttons held right now into a variable, one bit per button, to test combinations or write your own input code.",
+  "license": "MIT",
+  "nativeCommands": ["plugin_store_buttons"]
+}
