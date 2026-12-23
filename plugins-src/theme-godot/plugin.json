@@ -1,0 +1,10 @@
+{
+  "id": "theme-godot",
+  "type": "theme",
+  "version": "1.0.0",
+  "gbsVersion": "^2.0.0",
+  "name": "Godot Theme",
+  "author": "Chris Maltby",
+  "description": "The colours of the Godot editor. Made by Chris Maltby for GB Studio (MIT licence).",
+  "license": "MIT"
+}

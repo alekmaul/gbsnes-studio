@@ -1,0 +1,10 @@
+{
+  "id": "theme-one-dark",
+  "type": "theme",
+  "version": "1.0.0",
+  "gbsVersion": "^2.0.0",
+  "name": "One Dark Theme",
+  "author": "Chris Maltby",
+  "description": "Atom's One Dark colours. Made by Chris Maltby for GB Studio (MIT licence).",
+  "license": "MIT"
+}

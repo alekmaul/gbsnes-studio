@@ -1,0 +1,10 @@
+{
+  "id": "theme-blueprint",
+  "type": "theme",
+  "version": "1.0.0",
+  "gbsVersion": "^2.0.0",
+  "name": "Blueprint Theme",
+  "author": "Chris Maltby",
+  "description": "A blue \"blueprint\" theme. Made by Chris Maltby for GB Studio (MIT licence).",
+  "license": "MIT"
+}
