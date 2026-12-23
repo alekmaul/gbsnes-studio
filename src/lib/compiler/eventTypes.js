@@ -141,7 +141,10 @@ export const EventsHidden = [
   EVENT_ACTOR_SET_POSITION_TO_VALUE,
   EVENT_ACTOR_MOVE_TO_VALUE,
   EVENT_ACTOR_SET_DIRECTION_TO_VALUE,
-  EVENT_ACTOR_SET_FRAME_TO_VALUE
+  EVENT_ACTOR_SET_FRAME_TO_VALUE,
+  // always true on a Super Nintendo: kept so old projects still compile, but
+  // not offered when adding an event
+  "EVENT_IF_COLOR_SUPPORTED"
 ];
 
 export const EventFields = {

@@ -42,6 +42,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with `_callNative("name", bytes...)`, through a new script command.
 - Documentation page about plugins, and an example plugin with a native event.
 
+### Changed
+- **If Color Supported** is no longer offered when adding an event: it is always true on a Super
+  Nintendo. Projects that already use it still work.
+
+### Fixed
+- Platformer scenes: the player's idle animation now plays when it has several frames; it
+  stayed on its first frame (walking was fine).
+
 ## [2.0.0] - 2026-12-13
 
 A new generation of the editor and of the SNES engine, now called **GB2SNES Studio**. The
