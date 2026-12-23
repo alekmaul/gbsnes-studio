@@ -68,6 +68,42 @@
       "license": "MIT",
       "filename": "example-theme-1.0.0.zip",
       "sha256": "0601a346c16bb732581d0766566feda9929d456bd530a3de1eb612b6c07bc704"
+    },
+    {
+      "id": "theme-blueprint",
+      "type": "theme",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "Blueprint Theme",
+      "author": "Chris Maltby",
+      "description": "A blue \"blueprint\" theme. Made by Chris Maltby for GB Studio (MIT licence).",
+      "license": "MIT",
+      "filename": "theme-blueprint-1.0.0.zip",
+      "sha256": "2a04b18e89a1e45aaf300a4ea50dec105a0477e956726395ef26f48fed384b49"
+    },
+    {
+      "id": "theme-godot",
+      "type": "theme",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "Godot Theme",
+      "author": "Chris Maltby",
+      "description": "The colours of the Godot editor. Made by Chris Maltby for GB Studio (MIT licence).",
+      "license": "MIT",
+      "filename": "theme-godot-1.0.0.zip",
+      "sha256": "c1d7377d22354f7e4484a22458a2272d4168d8e315e8cfdb4f23e50dc34968ea"
+    },
+    {
+      "id": "theme-one-dark",
+      "type": "theme",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "One Dark Theme",
+      "author": "Chris Maltby",
+      "description": "Atom's One Dark colours. Made by Chris Maltby for GB Studio (MIT licence).",
+      "license": "MIT",
+      "filename": "theme-one-dark-1.0.0.zip",
+      "sha256": "5fbddc0ea242dab0df7c706c5d621a3ced0380d7a88d08ae63e9eb3e1078a6d1"
     }
   ]
 }

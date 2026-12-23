@@ -231,3 +231,8 @@ thumbnail.png      (optional) shown on the New Project page
 
 Examples of the three are in `plugins-src/example-theme`, `example-lang` and `example-template`.
 
+The official repository also has three ready-made themes, **One Dark**, **Godot** and **Blueprint**,
+taken from the GB Studio plugins (MIT licence, by Chris Maltby). A few of their colours do not exist
+in this editor (the nesting colours of scripts, the music tracker) and are ignored. Each one also
+has a `theme.css`, so that the older parts of the editor (toolbar, panels, scripts) take the colours too.
+

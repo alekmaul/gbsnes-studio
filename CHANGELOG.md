@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Three themes in the official plugin repository: **One Dark**, **Godot** and **Blueprint**, taken from
+  the GB Studio plugins (MIT licence, by Chris Maltby). Install them from the Plugin Manager, then
+  choose them in **View > Theme**.
 - **Camera: Lock To Player** can follow the player on one axis only (**Lock Axis**, H and V).
 - **Wait**, **Camera: Shake** and **Timer: Set Timer Script** can take a duration in frames, not
   only in seconds (a **Units** choice).
