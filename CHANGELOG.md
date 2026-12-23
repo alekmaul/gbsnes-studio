@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Retro sound pack** plugin in the official repository: eight short sound effects (jump, coin, hit,
+  laser, explosion, power up, select, error) for **Sound: Play Effect**.
 - **Actor Tools** plugin in the official repository: **Set Actor Collision Group** (changes the group of an
   actor while the game runs) and **Get Actor Position (pixels)**.
 - **Scene Info** plugin in the official repository: the events **Get Scene Size**, **Get Camera Position**

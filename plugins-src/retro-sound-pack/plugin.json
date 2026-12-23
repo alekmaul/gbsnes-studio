@@ -1,0 +1,10 @@
+{
+  "id": "retro-sound-pack",
+  "type": "assetPack",
+  "version": "1.0.0",
+  "gbsVersion": "^2.0.0",
+  "name": "Retro sound pack",
+  "author": "alekmaul",
+  "description": "Eight short sound effects made for this editor: jump, coin, hit, laser, explosion, power up, select and error. Play them with Sound: Play Effect.",
+  "license": "MIT"
+}
