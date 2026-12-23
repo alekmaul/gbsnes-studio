@@ -14,6 +14,8 @@ Waiting, timer scripts, and the buttons: the D-Pad, A, B, X, Y, L, R, Start and 
 **Wait** - pauses the script. Choose the **Units**: seconds, or **frames** for an exact length
 (60 frames make a second).
 
+<img src="/gbsnes-studio/assets/images/screenshots/event-wait-units.png" alt="Wait with the Units choice" width="300" />
+
 **Idle** - pauses the script for a single frame.
 
 **Timer: Set Timer Script** - runs a script again and again at a given interval (0.25 to 60

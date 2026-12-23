@@ -21,11 +21,15 @@ Right-click on an empty place of the Game World to get a menu with **Add Scene**
 Note**: the new scene or note is placed right under the mouse. Right-click on a scene to
 [run the game from that scene](build.html).
 
+<img src="/gbsnes-studio/assets/images/screenshots/world-context-menu.png" alt="The right-click menu of the Game World" width="700" />
+
 ## World notes
 
 Pick **Add > Notes** in the tool bar (or press `N`), then click in the Game World to place a
 note. Drag it to move it. Select it to write its title and text in the sidebar, or to delete it.
 Notes are only for you: they are saved in the project but never put in the game.
+
+<img src="/gbsnes-studio/assets/images/screenshots/world-notes.png" alt="A note in the Game World" width="700" />
 
 ## Scene properties
 

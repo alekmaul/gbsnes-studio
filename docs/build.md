@@ -21,6 +21,8 @@ Right-click on the **picture** of the scene, on the tile where you want the play
 right-click on the scene's **name** also works, but it starts the player on the top row of the
 scene, which is often a wall or outside of the playable area, so the player may be stuck there.
 
+<img src="/gbsnes-studio/assets/images/screenshots/run-from-here.png" alt="Run From Here in the right-click menu of a scene" width="700" />
+
 ## Build & Run
 
 The **Build & Run** page gives you full control over building your game:
