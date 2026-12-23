@@ -236,6 +236,11 @@ tiles), **Get Camera Position** (the left and top edge of the screen in pixels) 
 Count** (the actors of the scene, the player is not counted). Each one stores its result in the
 variables you choose.
 
+The **Actor Tools** plugin adds two events in the Actor group: **Set Actor Collision Group** (None,
+Player, Group 1, 2 or 3, while the game runs: it decides which projectiles can hit the actor and
+which "On Hit" script runs) and **Get Actor Position (pixels)** (the position of the actor to the
+pixel, in two variables; **Actor: Get Position** gives tiles).
+
 The official repository also has three ready-made themes, **One Dark**, **Godot** and **Blueprint**,
 taken from the GB Studio plugins (MIT licence, by Chris Maltby). A few of their colours do not exist
 in this editor (the nesting colours of scripts, the music tracker) and are ignored. Each one also

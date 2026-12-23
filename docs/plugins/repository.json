@@ -7,6 +7,22 @@
   "url": "https://github.com/alekmaul/gbsnes-studio",
   "plugins": [
     {
+      "id": "actor-tools",
+      "type": "enginePlugin",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "Actor Tools",
+      "author": "alekmaul",
+      "description": "Two events on actors: Set Actor Collision Group changes the group of an actor while the game runs, Get Actor Position (pixels) reads its position to the pixel into variables.",
+      "license": "MIT",
+      "nativeCommands": [
+        "plugin_set_collision_group",
+        "plugin_get_actor_position"
+      ],
+      "filename": "actor-tools-1.0.0.zip",
+      "sha256": "16db804b72f1dd192092b74795745417b74a9cfb77bc8b56cc374e5955741dcf"
+    },
+    {
       "id": "example-lang",
       "type": "lang",
       "version": "1.0.0",

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Actor Tools** plugin in the official repository: **Set Actor Collision Group** (changes the group of an
+  actor while the game runs) and **Get Actor Position (pixels)**.
 - **Scene Info** plugin in the official repository: the events **Get Scene Size**, **Get Camera Position**
   and **Get Actor Count** put what the running scene knows into variables.
 - Three themes in the official plugin repository: **One Dark**, **Godot** and **Blueprint**, taken from
