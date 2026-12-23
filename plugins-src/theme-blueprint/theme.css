@@ -1,0 +1,39 @@
+/* Colours of the older parts of the editor, taken from theme.json
+   (Chris Maltby, MIT licence, see LICENSE). */
+:root {
+  --highlight-color: #6d9a43;
+  --toolbar-top-color: #242424;
+  --toolbar-bottom-color: #242424;
+  --toolbar-background-color: #242424;
+  --toolbar-border-color: #181a1f;
+  --toolbar-inactive-color: #21252b;
+  --toolbar-inactive-border-color: #000000;
+  --toolbar-text-color: #bfbfbf;
+  --toolbar-button-top-color: #111111;
+  --toolbar-button-bottom-color: #111111;
+  --toolbar-button-active-top-color: #14151a;
+  --toolbar-button-active-bottom-color: #14151a;
+  --toolbar-button-text-color: #abb2bf;
+  --toolbar-button-nested-color: #292929;
+  --button-top-color: #111111;
+  --button-bottom-color: #111111;
+  --button-text-color: #abb2bf;
+  --menu-bg-color: #393939;
+  --menu-hover-color: #016fdf;
+  --input-bg-color: #101210;
+  --input-border-color: #343434;
+  --input-text-color: #abb2bf;
+  --input-active-color: #111;
+  --input-button-hover-color: #181818;
+  --main-text-color: #bfbfbf;
+  --main-bg-color: #222222;
+  --sidebar-bg-color: #1c1c1c;
+  --sidebar-border-color: #111111;
+  --sidebar-edge-color: #111111;
+  --sidebar-hover-color: #1b1d23;
+  --sidebar-selected-color: #016fdf;
+  --script-command-text-color: #e2e2e2;
+  --script-command-bg-color: #4e4e4e;
+  --script-command-bg-color-alt: #4e4e4e;
+  --script-editor-bg-color: #000000;
+}
