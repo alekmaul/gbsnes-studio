@@ -1485,11 +1485,19 @@ class ScriptBuilder {
     output.push(speedFlag);
   };
 
-  cameraLock = (speed = 0) => {
+  // axis: which axes follow the player, ["x"], ["y"] or both (default).
+  // Sent as a mask, bit 0 = horizontal, bit 1 = vertical.
+  cameraLock = (speed = 0, axis = ["x", "y"]) => {
     const output = this.output;
     const speedFlag = speed > 0 ? 32 + (1 << (speed - 1)) - 1 : 0;
+    const axes = Array.isArray(axis) ? axis : [axis];
+    let axisMask = (axes.indexOf("x") > -1 ? 1 : 0) | (axes.indexOf("y") > -1 ? 2 : 0);
+    if (axisMask === 0) {
+      axisMask = 3;
+    }
     output.push(cmd(CAMERA_LOCK));
     output.push(speedFlag);
+    output.push(axisMask);
   };
 
   cameraShake = (shouldShakeX, shouldShakeY, frames) => {

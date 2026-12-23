@@ -38,7 +38,7 @@ extern u8 camera_script_wait;   /* CAMERA_MOVE_TO / CAMERA_LOCK is blocking */
 
 void CameraInit(void);                          /* lock, snap to player */
 void CameraMoveTo(s16 px, s16 py, u8 settings); /* unlock, pan to a point */
-void CameraLock(u8 settings);                   /* follow the player again */
+void CameraLock(u8 settings, u8 axes);          /* follow the player again (axes: 1 = X, 2 = Y) */
 void CameraUpdate(void);                        /* once per frame */
 
 #endif

@@ -868,14 +868,20 @@ test("Should be able to lock camera to player position", () => {
   const output = [];
   const sb = new ScriptBuilder(output);
   sb.cameraLock(0);
-  expect(output).toEqual([cmd(CAMERA_LOCK), 0]);
+  expect(output).toEqual([cmd(CAMERA_LOCK), 0, 3]);
 });
 
 test("Should be able to lock camera with speed flag", () => {
   const output = [];
   const sb = new ScriptBuilder(output);
   sb.cameraLock(3);
-  expect(output).toEqual([cmd(CAMERA_LOCK), 35]);
+  expect(output).toEqual([cmd(CAMERA_LOCK), 35, 3]);
+  output.length = 0;
+  sb.cameraLock(0, ["x"]);
+  expect(output).toEqual([cmd(CAMERA_LOCK), 0, 1]);
+  output.length = 0;
+  sb.cameraLock(0, ["y"]);
+  expect(output).toEqual([cmd(CAMERA_LOCK), 0, 2]);
 });
 
 test("Should be able to shake camera for a number of frames", () => {
