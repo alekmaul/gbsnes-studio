@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-23
+
 ### Added
 - **Input Tools** plugin in the official repository: **Store Buttons In Variable** puts the buttons held
   right now into a variable, one bit per button.
