@@ -17,6 +17,8 @@ cannot work here: see *Engine plugins* below for the SNES version.
 
 Open **Plugins > Plugin Manager** (Ctrl+9) with a project open.
 
+<img src="/gbsnes-studio/assets/images/screenshots/plugin-manager.png" alt="The Plugin Manager" width="700" />
+
 - The list on the left shows the plugins of the selected repository. Type in the search box to
   filter it by name, author or description.
 - Click a plugin to read its description, then **Add to Project**. The plugin is downloaded,
@@ -254,4 +256,6 @@ The official repository also has three ready-made themes, **One Dark**, **Godot*
 taken from the GB Studio plugins (MIT licence, by Chris Maltby). A few of their colours do not exist
 in this editor (the nesting colours of scripts, the music tracker) and are ignored. Each one also
 has a `theme.css`, so that the older parts of the editor (toolbar, panels, scripts) take the colours too.
+
+<img src="/gbsnes-studio/assets/images/screenshots/theme-blueprint.png" alt="The Blueprint theme" width="700" />
 

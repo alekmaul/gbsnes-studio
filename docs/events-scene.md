@@ -34,6 +34,8 @@ camera then stays there.
 chooses which directions follow the player: with only **H**, the camera scrolls left and right
 but keeps its height; with only **V**, it keeps its place sideways. Both are on by default.
 
+<img src="/gbsnes-studio/assets/images/screenshots/event-camera-lock-axis.png" alt="Camera: Lock To Player with Lock Axis" width="300" />
+
 **Camera: Shake** - shakes the camera for a while (in seconds or in frames), horizontally, vertically or both. At the
 edge of a background, the shake can show a few pixels from beyond it.
 
