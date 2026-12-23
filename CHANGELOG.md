@@ -51,6 +51,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stayed on its first frame (walking was fine).
 - Sprite editor: with 8x8 tiles, a tile put in the frame was drawn one tile below its red
   frame (GitHub issue #1).
+- Linux: the build tools (816-tcc, wla-65816, wlalink, 816-opt, constify, smconv) crashed with
+  "Illegal instruction" (shown as `smconv failed (exit null)`) on CPUs and virtual machines
+  without AVX2. They are rebuilt for a baseline x86-64 CPU.
 
 ## [2.0.0] - 2026-12-13
 
