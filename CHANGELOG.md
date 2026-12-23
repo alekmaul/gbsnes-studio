@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Scene Info** plugin in the official repository: the events **Get Scene Size**, **Get Camera Position**
+  and **Get Actor Count** put what the running scene knows into variables.
 - Three themes in the official plugin repository: **One Dark**, **Godot** and **Blueprint**, taken from
   the GB Studio plugins (MIT licence, by Chris Maltby). Install them from the Plugin Manager, then
   choose them in **View > Theme**.

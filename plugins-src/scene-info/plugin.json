@@ -1,0 +1,15 @@
+{
+  "id": "scene-info",
+  "type": "enginePlugin",
+  "version": "1.0.0",
+  "gbsVersion": "^2.0.0",
+  "name": "Scene Info",
+  "author": "alekmaul",
+  "description": "Three events which read the scene into variables: its size in tiles, the position of the camera in pixels and the number of actors.",
+  "license": "MIT",
+  "nativeCommands": [
+    "plugin_get_scene_size",
+    "plugin_get_camera_position",
+    "plugin_get_actor_count"
+  ]
+}

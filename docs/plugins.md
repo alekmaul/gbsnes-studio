@@ -231,6 +231,11 @@ thumbnail.png      (optional) shown on the New Project page
 
 Examples of the three are in `plugins-src/example-theme`, `example-lang` and `example-template`.
 
+The **Scene Info** plugin adds three events (group Variables): **Get Scene Size** (width and height in
+tiles), **Get Camera Position** (the left and top edge of the screen in pixels) and **Get Actor
+Count** (the actors of the scene, the player is not counted). Each one stores its result in the
+variables you choose.
+
 The official repository also has three ready-made themes, **One Dark**, **Godot** and **Blueprint**,
 taken from the GB Studio plugins (MIT licence, by Chris Maltby). A few of their colours do not exist
 in this editor (the nesting colours of scripts, the music tracker) and are ignored. Each one also

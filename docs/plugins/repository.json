@@ -70,6 +70,23 @@
       "sha256": "0601a346c16bb732581d0766566feda9929d456bd530a3de1eb612b6c07bc704"
     },
     {
+      "id": "scene-info",
+      "type": "enginePlugin",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "Scene Info",
+      "author": "alekmaul",
+      "description": "Three events which read the scene into variables: its size in tiles, the position of the camera in pixels and the number of actors.",
+      "license": "MIT",
+      "nativeCommands": [
+        "plugin_get_scene_size",
+        "plugin_get_camera_position",
+        "plugin_get_actor_count"
+      ],
+      "filename": "scene-info-1.0.0.zip",
+      "sha256": "c6620fe8198bb15246afd4d6d223daa039a2259e8bb333610350e2c816aa57d8"
+    },
+    {
       "id": "theme-blueprint",
       "type": "theme",
       "version": "1.0.0",
