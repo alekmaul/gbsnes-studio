@@ -8,12 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Input Tools** plugin in the official repository: **Store Buttons In Variable** puts the buttons held
+  right now into a variable, one bit per button.
 - **Retro sound pack** plugin in the official repository: eight short sound effects (jump, coin, hit,
   laser, explosion, power up, select, error) for **Sound: Play Effect**.
 - **Actor Tools** plugin in the official repository: **Set Actor Collision Group** (changes the group of an
   actor while the game runs) and **Get Actor Position (pixels)**.
-- **Scene Info** plugin in the official repository: the events **Get Scene Size**, **Get Camera Position**
-  and **Get Actor Count** put what the running scene knows into variables.
+- **Scene Info** plugin in the official repository: the events **Get Scene Size**, **Get Camera Position**,
+  **Get Actor Count** and **Get Scene Number** put what the running scene knows into variables.
 - Three themes in the official plugin repository: **One Dark**, **Godot** and **Blueprint**, taken from
   the GB Studio plugins (MIT licence, by Chris Maltby). Install them from the Plugin Manager, then
   choose them in **View > Theme**.

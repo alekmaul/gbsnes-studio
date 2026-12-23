@@ -86,6 +86,21 @@
       "sha256": "0601a346c16bb732581d0766566feda9929d456bd530a3de1eb612b6c07bc704"
     },
     {
+      "id": "input-tools",
+      "type": "enginePlugin",
+      "version": "1.0.0",
+      "gbsVersion": "^2.0.0",
+      "name": "Input Tools",
+      "author": "alekmaul",
+      "description": "The event Store Buttons In Variable puts the buttons held right now into a variable, one bit per button, to test combinations or write your own input code.",
+      "license": "MIT",
+      "nativeCommands": [
+        "plugin_store_buttons"
+      ],
+      "filename": "input-tools-1.0.0.zip",
+      "sha256": "7438e35b45a6504eda6d7edf6a52f7b6dac77994711647efc6ada077363898f6"
+    },
+    {
       "id": "retro-sound-pack",
       "type": "assetPack",
       "version": "1.0.0",
@@ -104,15 +119,16 @@
       "gbsVersion": "^2.0.0",
       "name": "Scene Info",
       "author": "alekmaul",
-      "description": "Three events which read the scene into variables: its size in tiles, the position of the camera in pixels and the number of actors.",
+      "description": "Four events which read the scene into variables: its size in tiles, the position of the camera in pixels, the number of actors and the number of the scene.",
       "license": "MIT",
       "nativeCommands": [
         "plugin_get_scene_size",
         "plugin_get_camera_position",
-        "plugin_get_actor_count"
+        "plugin_get_actor_count",
+        "plugin_get_scene_number"
       ],
       "filename": "scene-info-1.0.0.zip",
-      "sha256": "c6620fe8198bb15246afd4d6d223daa039a2259e8bb333610350e2c816aa57d8"
+      "sha256": "762cd177afbf6d4509dd364b0d3c07e922c623bd77c550811725754983accd99"
     },
     {
       "id": "theme-blueprint",

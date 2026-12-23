@@ -231,10 +231,15 @@ thumbnail.png      (optional) shown on the New Project page
 
 Examples of the three are in `plugins-src/example-theme`, `example-lang` and `example-template`.
 
-The **Scene Info** plugin adds three events (group Variables): **Get Scene Size** (width and height in
+The **Scene Info** plugin adds four events (group Variables): **Get Scene Size** (width and height in
 tiles), **Get Camera Position** (the left and top edge of the screen in pixels) and **Get Actor
-Count** (the actors of the scene, the player is not counted). Each one stores its result in the
+Count** (the actors of the scene, the player is not counted) and **Get Scene Number** (the order of
+the scene in the project). Each one stores its result in the
 variables you choose.
+
+The **Input Tools** plugin adds the event **Store Buttons In Variable** (group Input): the buttons held
+right now, one bit each. Add the values you need: right 1, left 2, up 4, down 8, A 16, B 32, Select 64,
+Start 128, X 256, Y 512, L 1024, R 2048. For example 17 means right and A together.
 
 The **Retro sound pack** plugin puts eight short effects in `assets/sounds`: `rs_jump`, `rs_coin`,
 `rs_hit`, `rs_laser`, `rs_explosion`, `rs_powerup`, `rs_select` and `rs_error`. Choose them in

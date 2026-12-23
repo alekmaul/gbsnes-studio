@@ -12,6 +12,7 @@ const NATIVE = [
   "plugin_get_scene_size",
   "plugin_get_camera_position",
   "plugin_get_actor_count",
+  "plugin_get_scene_number",
 ];
 
 const run = (file, input) => {
@@ -33,7 +34,7 @@ describe("the Scene Info plugin", () => {
   });
   afterEach(() => fs.removeSync(root));
 
-  test("its three functions are collected", async () => {
+  test("its four functions are collected", async () => {
     expect(await collectNativeCommands(root, "2.0.0")).toEqual(NATIVE);
   });
 
@@ -60,6 +61,15 @@ describe("the Scene Info plugin", () => {
       2,
       0,
       1, // variable "5" is the second one used
+    ]);
+  });
+
+  test("Get Scene Number sends one variable", () => {
+    expect(run("eventPluginGetSceneNumber.js", { variable: "3" }).slice(0, 4)).toEqual([
+      commandIndex("PLUGIN_CMD"),
+      3,
+      0,
+      0,
     ]);
   });
 

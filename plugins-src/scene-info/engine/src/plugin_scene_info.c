@@ -36,3 +36,9 @@ void plugin_get_actor_count(void)
 {
     set_var(script_cmd_args[1], script_cmd_args[2], (s16)scene_num_actors);
 }
+
+/* args: sceneVar (2 bytes). Number of the running scene (its order in the project). */
+void plugin_get_scene_number(void)
+{
+    set_var(script_cmd_args[1], script_cmd_args[2], (s16)scene_index);
+}
