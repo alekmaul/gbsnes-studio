@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Camera: Lock To Player** can follow the player on one axis only (**Lock Axis**, H and V).
+- **Wait**, **Camera: Shake** and **Timer: Set Timer Script** can take a duration in frames, not
+  only in seconds (a **Units** choice).
 - **World right-click menu**: right-click on an empty place of the World editor to add a scene
   or a note right there.
 - **World notes**: place text notes anywhere in the World editor (Add > Notes, or `N`) to

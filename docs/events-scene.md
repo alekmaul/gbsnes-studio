@@ -30,9 +30,11 @@ stack.
 **Camera: Move To** - moves the camera to a position; the script waits until it arrives. The
 camera then stays there.
 
-**Camera: Lock To Player** - makes the camera follow the player again.
+**Camera: Lock To Player** - makes the camera follow the player again. **Lock Axis** (H and V)
+chooses which directions follow the player: with only **H**, the camera scrolls left and right
+but keeps its height; with only **V**, it keeps its place sideways. Both are on by default.
 
-**Camera: Shake** - shakes the camera for a while, horizontally, vertically or both. At the
+**Camera: Shake** - shakes the camera for a while (in seconds or in frames), horizontally, vertically or both. At the
 edge of a background, the shake can show a few pixels from beyond it.
 
 ## Screen effects

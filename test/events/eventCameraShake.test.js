@@ -80,3 +80,14 @@ test("Should be able to shake camera for one and a half seconds", () => {
   expect(mockCameraShake).toBeCalledWith(true, true, 60);
   expect(mockCameraShake).toBeCalledWith(true, true, 30);
 });
+
+test("Should shake for an exact number of frames", () => {
+  const mockCameraShake = jest.fn();
+  compile(
+    { units: "frames", frames: 90, shakeDirection: "vertical" },
+    { cameraShake: mockCameraShake }
+  );
+  const total = mockCameraShake.mock.calls.reduce((n, c) => n + c[2], 0);
+  expect(total).toBe(90);
+  expect(mockCameraShake).toBeCalledWith(false, true, 60);
+});

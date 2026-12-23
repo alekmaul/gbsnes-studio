@@ -92,10 +92,15 @@ void CameraMoveTo(s16 px, s16 py, u8 settings)
     camera_dest_y = clamp16(py, 0, cam_max_y());
 }
 
-void CameraLock(u8 settings)
+void CameraLock(u8 settings, u8 axes)
 {
-    camera_settings = CAMERA_LOCK_FLAG;
+    axes &= CAMERA_LOCK_FLAG;
+    if (axes == 0) axes = CAMERA_LOCK_FLAG;
+    camera_settings = axes;
     camera_speed = settings & CAMERA_SPEED_MASK;
+    /* An axis that is not followed stays where the camera is now. */
+    if ((axes & CAMERA_LOCK_X_FLAG) == 0) camera_dest_x = camera_x;
+    if ((axes & CAMERA_LOCK_Y_FLAG) == 0) camera_dest_y = camera_y;
 }
 
 static void cam_step(s16 *cur, s16 dest, s16 amount)

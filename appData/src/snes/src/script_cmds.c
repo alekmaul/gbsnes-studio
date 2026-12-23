@@ -498,10 +498,11 @@ void Script_CameraMoveTo_b(void)
     script_action_complete = 0;
 }
 
-// CAMERA_LOCK. args: settings (speed). Re-follow the player.
+// CAMERA_LOCK. args: settings (speed), axis mask (1 = horizontal, 2 =
+// vertical). Re-follow the player on those axes.
 void Script_CameraLock_b(void)
 {
-    CameraLock(script_cmd_args[0]);
+    CameraLock(script_cmd_args[0], script_cmd_args[1]);
     camera_script_wait = 1;
     ADVANCE();
     script_action_complete = 0;
@@ -1367,7 +1368,7 @@ void Script_PluginCmd_b(void)
     X(Script_ActorSetDir_b, 1) /* 0x07 ACTOR_SET_DIRECTION */ \
     X(Script_ActorActivate_b, 1) /* 0x08 ACTOR_SET_ACTIVE */ \
     X(Script_CameraMoveTo_b, 3) /* 0x09 CAMERA_MOVE_TO */ \
-    X(Script_CameraLock_b, 1) /* 0x0A CAMERA_LOCK */ \
+    X(Script_CameraLock_b, 2) /* 0x0A CAMERA_LOCK */ \
     X(Script_Wait_b, 1) /* 0x0B WAIT */ \
     X(Script_FadeOut_b, 1) /* 0x0C FADE_OUT */ \
     X(Script_FadeIn_b, 1) /* 0x0D FADE_IN */ \

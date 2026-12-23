@@ -34,6 +34,7 @@ import { SliderField } from "../ui/form/SliderField";
 import { CheckboxField } from "../ui/form/CheckboxField";
 import { Input } from "../ui/form/Input";
 import { Select } from "../ui/form/Select";
+import ToggleButtons from "../ui/form/ToggleButtons";
 import { constantSelectors, fontSelectors } from "../../store/features/entities/entitiesState";
 import compilerTarget from "../../lib/compiler/targets";
 
@@ -220,6 +221,20 @@ class ScriptEventFormInput extends Component {
         checked={typeof value === "boolean" ? value : defaultValue || false}
         onChange={this.onChange}
       />
+    }
+    if (type === "togglebuttons") {
+      return (
+        <div>
+          <ToggleButtons
+            name={id}
+            options={field.options}
+            value={Array.isArray(value) ? value : defaultValue}
+            allowMultiple={field.allowMultiple}
+            allowNone={field.allowNone}
+            onChange={this.onChange}
+          />
+        </div>
+      );
     }
     if (type === "select") {
       const options = field.options.map(([value, label]) => ({

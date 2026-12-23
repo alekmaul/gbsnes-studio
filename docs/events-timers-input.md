@@ -11,12 +11,14 @@ Waiting, timer scripts, and the buttons: the D-Pad, A, B, X, Y, L, R, Start and 
 
 ## Timers
 
-**Wait** - pauses the script for a number of seconds.
+**Wait** - pauses the script. Choose the **Units**: seconds, or **frames** for an exact length
+(60 frames make a second).
 
 **Idle** - pauses the script for a single frame.
 
 **Timer: Set Timer Script** - runs a script again and again at a given interval (0.25 to 60
-seconds). A scene has **4 timers**.
+seconds, or in frames). A scene has **4 timers**. The timer counts in steps of 16 frames, so
+the duration is rounded to the nearest step.
 
 **Timer: Restart Timer** - starts a timer's countdown again.
 

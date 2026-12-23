@@ -20,13 +20,43 @@ const fields = [
     defaultValue: 0
   },
   {
-    key: "duration",
-    type: "number",
-    label: l10n("FIELD_TIMER_DURATION"),
-    min: 0.25,
-    max: 60,
-    step: 0.25,
-    defaultValue: 10.0
+    type: "group",
+    fields: [
+      {
+        key: "units",
+        type: "select",
+        label: l10n("FIELD_UNITS"),
+        width: "50%",
+        options: [
+          ["time", l10n("FIELD_SECONDS")],
+          ["frames", l10n("FIELD_FRAMES")]
+        ],
+        defaultValue: "time"
+      },
+      {
+        key: "duration",
+        type: "number",
+        label: l10n("FIELD_TIMER_DURATION"),
+        width: "50%",
+        min: 0.25,
+        max: 60,
+        step: 0.25,
+        defaultValue: 10.0,
+        conditions: [{ key: "units", ne: "frames" }]
+      },
+      {
+        // The timer counts in steps of 16 frames: the value is rounded to them
+        key: "frames",
+        type: "number",
+        label: l10n("FIELD_TIMER_DURATION"),
+        width: "50%",
+        min: 16,
+        max: 3600,
+        step: 16,
+        defaultValue: 160,
+        conditions: [{ key: "units", eq: "frames" }]
+      }
+    ]
   },
   {
     key: "__scriptTabs",
@@ -51,6 +81,10 @@ const fields = [
 const compile = (input, helpers) => {
   const { timerScriptSet } = helpers;
   let duration = (typeof input.duration === "number") ? input.duration : 10.0;
+  if (input.units === "frames") {
+    const frames = typeof input.frames === "number" ? input.frames : 160;
+    duration = frames / 60;
+  }
   timerScriptSet(duration, input.script, input.timer || 0);
 };
 

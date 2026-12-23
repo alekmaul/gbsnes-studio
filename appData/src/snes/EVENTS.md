@@ -21,7 +21,7 @@ so nothing here *fails to compile* — the question is only what the SNES engine
 | Event | SNES | Notes |
 | --- | --- | --- |
 | If / If Not, Switch, Loop, Label + Goto | ✅ | Pure control flow (`IF_TRUE` / `IF_VALUE` / `JUMP`), target-independent. |
-| Wait | ✅ | |
+| Wait | ✅ | Seconds or exact frames (`units`); same for Camera Shake and Set Timer Script (compiler only, no opcode change; the timer still counts in 16 frame steps). |
 | Stop Script | ✅ | |
 | Call Custom Event, Group, Comment | ✅ | Compiler-side — inlined before any target sees them. |
 | Attach Script to Button (`SET_INPUT_SCRIPT` / remove) | ✅ | All 12 SNES buttons — d-pad, A, B, Select, Start, **and X / Y / L / R** (the input opcodes carry a 2-byte mask on SNES). |
@@ -88,7 +88,7 @@ position or a frame number is kept within 0..255.
 | Event | SNES | Notes |
 | --- | --- | --- |
 | Camera Move To | ✅ | Clamped to the SNES screen size (32×28 tiles), not the GB 20×18. |
-| Camera Lock, Camera Shake | ✅ | Shake: horizontal, vertical or both, 2 pixels. |
+| Camera Lock, Camera Shake | ✅ | Shake: horizontal, vertical or both, 2 pixels. Lock has a **Lock Axis** (H / V): `CAMERA_LOCK` carries a 2nd byte (bit 0 = X, bit 1 = Y), `CameraLock(settings, axes)`; an axis that is not followed stays where the camera is. |
 
 **Camera deadzone/offset (v4).** Not a scripting event on either engine - GB 3.2.1's own
 `camera_deadzone_x/y` (a follow-window pixel half-width around the player) and
