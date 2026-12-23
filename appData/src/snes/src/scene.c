@@ -2184,7 +2184,9 @@ static void PlatformAnimate(void)
     else
     {
         anim = facing_left ? 3 : 1; /* idle */
-        actors[0].animate = 0;
+        /* an idle animation of several frames must play (animate = cycle the
+         * frames while standing still); a one frame idle is not affected */
+        actors[0].animate = 1;
         if (plat_vel_x != 0)
         {
             anim += 4; /* moving */
